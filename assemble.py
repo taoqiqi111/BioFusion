@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Fetch fixed upstream versions; copy authorized resources; never modify inputs."""
+import argparse, json, shutil, subprocess, tempfile
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+SOURCES={
+ 'bodycord':('https://github.com/soduiz/SillyTavern-Bodycord.git','6ef80e057ae84737f10e992045ac77d633378130'),
+ 'biotracker':('https://github.com/Liuuuu54/st_bs_biotracker.git','26740da249ef1e72898000450089dea96053f0c9'),
+}
+def run(*a):subprocess.run(a,check=True)
+def copy(src,dst):
+ if src.is_symlink():raise RuntimeError(f'Symlink: {src}')
+ if dst.exists():raise RuntimeError(f'Collision: {dst}')
+ dst.parent.mkdir(parents=True,exist_ok=True)
+ if src.is_dir():
+  dst.mkdir()
+  for p in src.iterdir():copy(p,dst/p.name)
+ else:shutil.copy2(src,dst)
+def patch(path,old,new):
+ s=path.read_text(encoding='utf-8')
+ if s.count(old)!=1:raise RuntimeError(f'Unexpected source structure: {path}')
+ path.write_text(s.replace(old,new),encoding='utf-8')
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--out',required=True);args=p.parse_args()
+ out=Path(args.out).resolve()
+ if out.exists():raise RuntimeError('Output exists')
+ out.parent.mkdir(parents=True,exist_ok=True)
+ with tempfile.TemporaryDirectory(prefix='biofusion-',dir=out.parent) as td:
+  base=Path(td);roots={}
+  for key,(url,sha) in SOURCES.items():
+   src=base/key;run('git','init',str(src));run('git','-C',str(src),'fetch','--depth=1',url,sha);run('git','-C',str(src),'checkout','--detach','FETCH_HEAD')
+   actual=subprocess.check_output(['git','-C',str(src),'rev-parse','HEAD'],text=True).strip()
+   if actual!=sha:raise RuntimeError('Source hash mismatch')
+   roots[key]=src
+  b,s=roots['bodycord'],roots['biotracker']
+  stage=base/'output';shutil.copytree(ROOT/'extension',stage)
+  for src,key in [(b,'bodycord'),(s,'biotracker')]:
+   for a,z in [('index.js',key+'-entry.js'),('style.css',key+'-style.css'),('LICENSE','LICENSE-'+key+'.txt'),('README.md','README-'+key+'.md')]:copy(src/a,stage/z)
+  copy(b/'settings.html',stage/'bodycord-settings.html');copy(s/'settings.html',stage/'settings.html')
+  copy(b/'src',stage/'src');copy(s/'scripts',stage/'scripts')
+  copy(s/'assets',stage/'assets')
+  for item in (b/'assets').iterdir():copy(item,stage/'assets'/item.name)
+  copy(s/'docs',stage/'docs');copy(s/'Changelog.md',stage/'Changelog.md')
+  patch(stage/'bodycord-entry.js',"renderTemplate('settings.html')","renderTemplate('bodycord-settings.html')")
+  patch(stage/'src/st.js',"return list.some((n) => /bodycord/i.test(String(n)));","return list.some((n) => String(n).split('/').at(-1).toLowerCase() === decodeURIComponent(new URL('../', import.meta.url).pathname.split('/').filter(Boolean).at(-1)).toLowerCase());")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.3.0','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.3.0','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'exclusive','sharedState':'read-only overview'},indent=2))
+  for f in sorted(stage.rglob('*')):
+   if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
+  stage.rename(out)
+ print('Assembled:',out)
+if __name__=='__main__':main()

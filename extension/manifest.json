@@ -1,0 +1,15 @@
+{
+  "display_name": "BioFusion · 生理状态整合",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "fusion.css",
+  "author": "soduiz / Liuuuu54 / taoqiqi111",
+  "version": "0.3.0",
+  "homePage": "https://github.com/taoqiqi111/BioFusion",
+  "auto_update": false,
+  "hooks": {
+    "disable": "onDisable"
+  }
+}

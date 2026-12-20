@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readOverview,normalizeMode,disabled,legacyRunning,saveMode} from '../extension/core.mjs';
+test('unknown mode defaults off',()=>assert.equal(normalizeMode('both'),'off'));
+test('disabled exact directory',()=>{assert.equal(disabled({disabledExtensions:['third-party/BioFusion']},'BioFusion'),true);assert.equal(disabled({disabledExtensions:['otherBioFusion']},'BioFusion'),false)});
+test('legacy guard',()=>assert.equal(legacyRunning({__bodycord:{}}),true));
+test('save rollback',async()=>{const c={extensionSettings:{biofusion_v010:{mode:'off'}},saveSettingsDebounced:()=>{throw Error('fail')}};await assert.rejects(saveMode(c,'bodycord'));assert.equal(c.extensionSettings.biofusion_v010.mode,'off')});
+test('same name retains separate records and no mutation',()=>{const c={chatId:'x',name1:'甲',chatMetadata:{bodycord_state:{targets:{a:{name:'{{user}}'},b:{name:'甲'}}}},extensionSettings:{bs_biotracker:{chatStates:{x:{characters:{甲:{name:'甲'}},minutesPassed:7},y:{characters:{乙:{}}}}}}};const before=JSON.stringify(c);const v=readOverview(c);assert.equal(v.rows.length,1);assert.deepEqual(v.rows[0].bodycord,['a','b']);assert.deepEqual(v.rows[0].biotracker,['甲']);assert.equal(v.time.biotracker,7);assert.equal(JSON.stringify(c),before)});
+test('no key never leaks stale chat',()=>assert.deepEqual(readOverview({chatMetadata:{bodycord_state:{targets:{a:{name:'甲'}}}}}).rows,[]));
+test('missing source marked unavailable',()=>assert.deepEqual(readOverview({chatId:'x'}).sources,{bodycord:false,biotracker:false}));
+test('prototype names safe',()=>{const c={chatId:'x',chatMetadata:{bodycord_state:{targets:{a:{name:'__proto__'}}}}};assert.equal(readOverview(c).rows[0].name,'__proto__')});
