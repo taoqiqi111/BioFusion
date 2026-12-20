@@ -1,17 +1,19 @@
-// Fictional character sensory health observations; no invented scores or responses.
+// Anatomical health observations for fictional characters. No inferred or sexual response scoring.
 export const SENSORY_FIELDS=Object.freeze([
- ['头面部敏感','头皮、面颊、耳周与口腔周围'],
- ['颈肩敏感','颈部、肩部与锁骨附近'],
- ['胸背敏感','胸壁、背部与肩胛周围'],
- ['腹部敏感','上腹、下腹及腹壁'],
- ['腰髋敏感','腰部、髋部及骨盆周围'],
- ['上肢敏感','手臂、手掌及指端'],
- ['下肢敏感','大腿、小腿、足部及足趾'],
- ['触觉与敏感变化','全身触觉变化、分布、影响及恢复']
-].map(([name,region])=>Object.freeze({name,region})));
-export const SENSORY_GUIDE=SENSORY_FIELDS.map(({name,region})=>'*'+name+'|'+region+'；仅依据人物已有健康档案和剧情，记录确切位置、触觉增强或减退、压痛、刺痛、麻木、冷热感、诱因、持续时间及缓解情况。未确认的细节不推断，不编造评分或检查结果，使用客观健康记录措辞。').join('\n');
+ ['乳房健康','乳房及周围组织','胀痛、肿块、肿胀、皮肤变化'],
+ ['乳头与乳晕健康','乳头与乳晕','触痛、皮肤破损、异常分泌或哺乳相关不适'],
+ ['阴蒂健康','阴蒂及周围组织','疼痛、麻木、肿胀或持续不适'],
+ ['外阴健康','外阴组织','皮肤变化、瘙痒、红肿、疼痛'],
+ ['阴道健康','阴道及周围组织','疼痛、干涩、异常分泌、出血或不适'],
+ ['宫颈健康','宫颈与宫颈口','已有检查记录、异常出血或炎症相关信息'],
+ ['子宫健康','子宫及其相关组织','下腹疼痛、痉挛、出血、已知周期及孕期变化'],
+ ['肛门与直肠健康','肛门、直肠及周围组织','排便疼痛、出血、瘙痒、肿胀及其他不适']
+].map(([name,region,observations])=>Object.freeze({name,region,observations})));
+export const LEGACY_SENSORY_FIELDS=Object.freeze(['头面部敏感','颈肩敏感','胸背敏感','腹部敏感','腰髋敏感','上肢敏感','下肢敏感','触觉与敏感变化']);
+export const SENSORY_GUIDE=SENSORY_FIELDS.map(({name,region,observations})=>'*'+name+'|'+region+'；仅依据已有健康档案和剧情记录'+observations+'，注明已知位置、症状程度、持续时间、诱因与恢复情况。内部器官的检查结果不可凭空推断，缺失信息保留未知。仅使用客观、非色情的医学健康记录措辞。').join('\n');
 const names=new Set(SENSORY_FIELDS.map(x=>x.name));
-export const isSensoryField=name=>names.has(name);
+const archived=new Set(LEGACY_SENSORY_FIELDS);
+export const isSensoryField=name=>names.has(name)||archived.has(name);
 export function sensoryRows(rows){
  const source=Array.isArray(rows)?rows:[];
  return SENSORY_FIELDS.map(({name,region})=>{
