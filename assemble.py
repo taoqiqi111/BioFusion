@@ -39,7 +39,10 @@ def main():
   copy(b/'settings.html',stage/'bodycord-settings.html');copy(s/'settings.html',stage/'settings.html')
   copy(b/'src',stage/'src');copy(s/'scripts',stage/'scripts')
   copy(s/'assets',stage/'assets')
-  for item in (b/'assets').iterdir():copy(item,stage/'assets'/item.name)
+  for item in (b/'assets').iterdir():
+   if item.name != 'stages':copy(item,stage/'assets'/item.name)
+  for art_dir in ['belly','branding']:
+   shutil.rmtree(stage/'assets'/art_dir,ignore_errors=True)
   copy(s/'docs',stage/'docs');copy(s/'Changelog.md',stage/'Changelog.md')
   patch(stage/'bodycord-entry.js',"renderTemplate('settings.html')","renderTemplate('bodycord-settings.html')")
   patch(stage/'src/st.js',"return list.some((n) => /bodycord/i.test(String(n)));","return list.some((n) => String(n).split('/').at(-1).toLowerCase() === decodeURIComponent(new URL('../', import.meta.url).pathname.split('/').filter(Boolean).at(-1)).toLowerCase());")
@@ -102,8 +105,13 @@ def main():
   inject("scripts/api.js","    assertSafeDirectApiBase(apiBase);","    assertSafeDirectApiBase(apiBase,settings);")
   inject("src/api.js","const arr = Array.isArray(data?.data) ? data.data : (Array.isArray(data) ? data : []);","const arr = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : (Array.isArray(data) ? data : []));")
   inject('scripts/api.js',"  const url = `${apiBase}/models`;\n  assertSafeDirectApiBase(apiBase);","  const url = `${apiBase}/models`;\n  assertSafeDirectApiBase(apiBase,settings);")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.6.3','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.6.3','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # No illustration UI or illustration assets in BioFusion. Keep native schema for old saves.
+  inject("src/settings.js","export function stagesOn() { return stagesCfg().on !== false; }","export function stagesOn() { return false; }")
+  inject("src/settings.js","export function stageTextOnly() { return stagesCfg().textOnly === true; }","export function stageTextOnly() { return true; }")
+  inject("src/stages.js","function resolveStageImage(mode, playerKey, builtinFile) {","function resolveStageImage(mode, playerKey, builtinFile) { return ''; }\nfunction legacyResolveStageImage(mode, playerKey, builtinFile) {")
+  inject("biotracker-entry.js","function renderBellyCloseupSection(viewModel) {","function renderBellyCloseupSection(viewModel) { return ''; }\nfunction legacyRenderBellyCloseupSection(viewModel) {")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.7.0','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.7.0','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

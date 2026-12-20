@@ -23,15 +23,16 @@ jobs:
           node-version: '22'
       - name: Test integration core
         run: node --test tests/core.test.mjs
-      - name: Assemble pinned sources and illustrations
+      - name: Assemble pinned sources without illustrations
         run: python3 assemble.py --out "$RUNNER_TEMP/BioFusion"
       - name: Publish generated extension to main
         if: github.ref == 'refs/heads/main'
         run: |
+          rm -rf assets/stages assets/belly assets/branding
           cp -a "$RUNNER_TEMP/BioFusion/." .
           git add .
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Build BioFusion v0.6.3 from pinned upstream sources"
+          git commit -m "Build BioFusion v0.7.0 from pinned upstream sources"
           git push origin HEAD:main

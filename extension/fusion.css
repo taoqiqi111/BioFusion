@@ -122,3 +122,9 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 
 /* v0.6.3: hidden must override the earlier !important generic button rule. */
 #bf-window button.bf-btn[hidden],#bf-window #bf-compat-back[hidden]{display:none!important}
+
+/* No original illustration previews; retain textual controls and normal icons. */
+#bf-window .bs-bt-belly-section,#bf-window [data-womb-slot],#bf-window [data-womb-replay],#bf-window [data-belly-host]{display:none!important}
+#bf-window .bf-work-card details{min-width:0;overflow:hidden;border:1px solid var(--bf-line);border-radius:8px;padding:8px;display:block}
+#bf-window .bf-work-card details>button{width:100%!important;inline-size:100%!important;margin:5px 0!important}
+#bf-window .bf-work-card details .bf-field-row{margin-top:6px}
