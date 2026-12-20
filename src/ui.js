@@ -3699,7 +3699,7 @@ function buildPanelShell() {
     //   ⚠️ 以后真有设备点不到，改这颗的位置和大小，别再添第三颗 ✗
     root.appendChild(head);
     root.appendChild(paneWrap);
-    document.body.appendChild(root);
+    (document.getElementById('bf-slot-bodycord') || document.body).appendChild(root);
 
     return { root, head, paneWrap, panes, clock, navBtn: head.querySelector('#bc-nav') };
 }
@@ -6409,7 +6409,7 @@ export function syncPresentation() {
     //   球和面板一旦脱离文档就**永远看不见**、也没有任何报错 ✗ ⇒ 心跳里发现掉了就挂回去 ✓
     try {
         if (!els.fab.isConnected) document.body.appendChild(els.fab);
-        if (els.root && !els.root.isConnected) document.body.appendChild(els.root);
+        if (els.root && !els.root.isConnected) (document.getElementById('bf-slot-bodycord') || document.body).appendChild(els.root);
     } catch { /* 忽略 */ }
 
     els.fab.style.display = fabNeeded() ? '' : 'none';
@@ -6488,6 +6488,13 @@ function toggleTheme() {
 // 开合
 // ---------------------------------------------------------------------------
 
+globalThis.__biofusion_body_page__ = (tab,sub) => {
+    if (!els) return false;
+    els.root.classList.add('show');
+    showPane(tab); applyTheme();
+    if (tab === 'settings' && sub) els.root.querySelector('.bc-setnav-item[data-sub='+sub+']')?.click();
+    return true;
+};
 export function openTab(tab) {
     if (!els) return;
     els.root.classList.add('show');
@@ -7532,6 +7539,7 @@ const PHONE_MQ = (typeof window !== 'undefined' && window.matchMedia) ? window.m
 export function isPhoneViewport() { return !!(PHONE_MQ && PHONE_MQ.matches); }
 
 function placeRoot(root) {
+    if (root.closest('#bf-slot-bodycord')) return;
     // ★ 手机形态（整屏）：面板铺满屏幕、也拖不动 ⇒ **存档里那对 panelX / panelY 必须让位**，
     //   否则从桌面拖过来的旧坐标会把整屏面板顶歪 ✗
     //   （style.css 那条 `.bc-root.bc-positioned{left:0!important}` 是同一件事的兜底 ✓）
@@ -7572,7 +7580,7 @@ function placeRoot(root) {
  */
 function clampRootIntoView() {
     const root = els?.root;
-    if (!root) return;
+    if (!root || root.closest('#bf-slot-bodycord')) return;
     // 手机形态铺满整屏，没什么可夹的 ✓
     if (isPhoneViewport()) return;
     const r = root.getBoundingClientRect();

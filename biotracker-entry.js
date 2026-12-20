@@ -13250,7 +13250,21 @@ function triggerFloatingSphereUpdateCue(detail = {}) {
 }
 
 
-globalThis.__biofusion_open_biotracker__ = () => openModal(getContextSafe());
+globalThis.__biofusion_tracker_page__ = async (view) => {
+    const c=getContextSafe(), modal=document.getElementById(MODAL_ID);
+    if (!c || !modal || !globalThis[BOOTSTRAP_RUNTIME_KEY]) return false;
+    modal.classList.add('is-open'); modal.setAttribute('aria-hidden','false');
+    if (view==='system') { applySettingsToForm(c); setView('system'); return true; }
+    if (view==='full-state') { openFullStateMenu(c); return true; }
+    if (view==='edit-gate') { setView(view); return true; }
+    const entry=document.querySelector('#bs-biotracker-settings [data-nav-view='+view+']');
+    if (entry) { entry.click(); return true; }
+    setView(view); return true;
+};
+globalThis.__biofusion_tracker_run__ = async () => {
+    const c=getContextSafe(); if(!c || !getSettings(c).enabled) return {skipped:true,reason:'健康追踪未启用'};
+    return await runTracker(c,trackerDeps,'manual');
+};
 function openModal(ctx) {
   const modal = document.getElementById(MODAL_ID);
   if (!modal) return;
@@ -13294,7 +13308,7 @@ async function ensureModal(ctx) {
   modal.className = 'bs-bt-modal';
   modal.setAttribute('aria-hidden', 'true');
   modal.innerHTML = `<div class="bs-bt-modal__backdrop"></div><div class="bs-bt-modal__dialog" role="dialog" aria-modal="false"><div class="bs-bt-modal__body">${html}</div></div>`;
-  document.body.appendChild(modal);
+  (document.getElementById('bf-slot-biotracker') || document.body).appendChild(modal);
   applySettingsToForm(ctx);
   document.querySelector('#bs-biotracker-settings .bs-bt-brand')?.classList.add('bs-bt-drag-handle');
   document.querySelector('#bs-biotracker-settings .bs-bt-screen-header')?.classList.add('bs-bt-drag-handle');
@@ -15244,7 +15258,7 @@ async function bootstrap() {
     installMainflowRequestCapture(ctx);
     installVariableIsolation(ctx);
     await ensureModal(ctx);
-    await registerMenuItem(ctx);
+    // Unified BioFusion wand owns the entry.
     showFloatingSphereIfAlways(ctx);
     trackerDeps.updateMainFlowPrompt = updateMainFlowPrompt;
     resetPoller(ctx, trackerDeps);

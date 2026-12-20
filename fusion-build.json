@@ -1,10 +1,10 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "upstream": {
     "bodycord": "6ef80e057ae84737f10e992045ac77d633378130",
     "biotracker": "26740da249ef1e72898000450089dea96053f0c9"
   },
   "artIncluded": true,
-  "mode": "dual-panel single-authority",
-  "sharedState": "explicit identity links and read-only projections"
+  "mode": "unified feature shell single-authority",
+  "sharedState": "linked role overview, independent native state"
 }

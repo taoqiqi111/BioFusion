@@ -729,8 +729,8 @@ try {
 
     onChatChanged();
     bindEvents();
-    installWandMenuEntryWhenReady();
-    mountDrawer().catch(e => console.warn('[Bodycord] 抽屉挂载失败', e));
+    // Unified BioFusion wand owns the entry.
+    // Unified BioFusion settings owns the entry.
 
     // ★★ 图鉴数据（757KB）**等页面画完再读** ——
     //   插件自己的启动（悬浮球 / 面板 / 注入）先跑完，别让它跟酒馆抢首屏的 CPU ✓
@@ -792,6 +792,10 @@ export { onDisable } from './src/lifecycle.js';
 import { startDisabledWatch } from './src/lifecycle.js';
 import { cleanStaleScriptInjects } from './src/compat.js';
 
+globalThis.__biofusion_body_run__ = async () => {
+    if (!settings().enabled) return {ok:false,error:'周期追踪未启用'};
+    return await doJudge('BioFusion manual');
+};
 // 提供给控制台调试用
 window.__bodycord = {
     settings, save, state, runJudge, rebuildInjection, clearInjection, openTab,
