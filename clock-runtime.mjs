@@ -1,11 +1,12 @@
 import {captureClock,clockPlan} from './clock-sync.mjs';
+import {beginActivity} from './activity.mjs';
 import {sameTicket} from './coordinator.mjs';
 import {registeredEntries,registeredPairs} from './registry.mjs';
 import {cloneJson,restoreObject} from './editor-actions.mjs';
 import {safeApiError} from './connections.mjs';
 export async function syncClock(runtime,before,currentTicket,ctx,primary,rows,log){
  if(runtime.autoClock===false||runtime.stop||!before?.clock||runtime.clockSync||runtime.lease||runtime.coordination)return;
- const lock={};runtime.clockSync=lock;
+ const lock={};runtime.clockSync=lock;const finish=beginActivity(runtime,'同步剧情时间',15);
  const record=(status,message)=>{runtime.clockStatus={key:before.key,status,message,at:Date.now()};log('时间同步：'+message)};
  const current=()=>sameTicket(before,currentTicket())&&!runtime.stop;
  try{
@@ -51,5 +52,5 @@ export async function syncClock(runtime,before,currentTicket,ctx,primary,rows,lo
    if(current())try{if(bodyChanged){B.commit();if(typeof host.saveMetadata==='function')await host.saveMetadata()}if(trackerChanged)await S.saveSettingsNow(host)}catch{log('时间同步回滚保存未确认，请检查档案')}
    record('error','补算失败：'+safeApiError(e,runtime.connection?.key));
   }
- }catch(e){record('error',safeApiError(e,runtime.connection?.key))}finally{if(runtime.clockSync===lock)runtime.clockSync=null}
+ }catch(e){record('error',safeApiError(e,runtime.connection?.key))}finally{if(runtime.clockSync===lock)runtime.clockSync=null;finish()}
 }
