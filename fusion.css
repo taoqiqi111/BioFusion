@@ -117,3 +117,5 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 
 #bf-window .bf-workbench textarea{font-size:13px!important;line-height:1.5!important;min-height:100px!important;resize:vertical}
 #bf-window .bf-workbench .bf-work-message:not(:empty){border:1px solid var(--bf-line);padding:8px;border-radius:8px;background:var(--bf-surface)}
+
+#bf-window #bf-api-independent .bf-check-row[hidden],#bf-window #bf-api-independent .bf-form-note[hidden]{display:none!important}

@@ -1,3 +1,4 @@
+import {permittedHttpBase as bfPermittedHttpBase} from '../connections.mjs';
 import {activeConnection as bfConnection, nativeTrackerConfig as bfTrackerConfig} from '../connections.mjs';
 import { API_FORMATS, DEFAULT_SYSTEM_PROMPT, GOOGLE_AI_STUDIO_BASE_URL, appendUrlQuery, getApiUrlForFormat, isFollowHostFormat, isGeminiApiFormat, isHostFallbackEnabled, normalizeApiBaseUrl, normalizeApiFormat, normalizeReplyFormat, normalizeWorldbookMode, normalizeReasoningEffort, normalizeTemperatureMode, redactApiUrl, REPLY_FORMATS, resolveUserTemperature, splitGeminiEndpointBase, usesNativeToolCalls } from './state.js';
 import { resolveHostWorldInfo } from './worldinfo_resolve.js';
@@ -371,7 +372,7 @@ function buildHostProxyConfig(apiBase, settings, sessionId = '') {
  * koboldcpp 是常规用法，封掉会直接让这些人不能用。
  * 相对路径/无 scheme 视为同源，交给浏览器自行解析。
  */
-export function assertSafeDirectApiBase(apiBase) {
+export function assertSafeDirectApiBase(apiBase, settings = null) {
   const raw = String(apiBase || '').trim();
   if (!raw) return;
   if (!/^https?:/i.test(raw)) {
@@ -397,7 +398,7 @@ export function assertSafeDirectApiBase(apiBase) {
   if (url.protocol !== 'http:') return;
   // WHATWG URL 对 IPv6 返回带方括号的 hostname
   const host = url.hostname.replace(/^\[|\]$/g, '').replace(/^::ffff:/, '').toLowerCase();
-  if (!isLocalNetworkHost(host)) {
+  if (!isLocalNetworkHost(host) && !bfPermittedHttpBase(raw,settings)) {
     throw new Error('API Base URL 使用 http:// 时仅允许本机或内网地址；公网地址请改用 https://，避免 API Key 明文传输。');
   }
 }
@@ -1851,7 +1852,7 @@ async function requestChatCompletion(apiBase, settings, body, runContext = {}) {
       if (!nativeText) nativeText = JSON.stringify(buildDirectPayload(fmt, requestBody));
       return nativeText;
     };
-    assertSafeDirectApiBase(apiBase);
+    assertSafeDirectApiBase(apiBase,settings);
     // 代理失败后改走浏览器直连时，记下代理那边的结果：直连多半又被 CORS 挡成 Failed to fetch，
     // 只报直连的错会把上游真正的状态码（401 key 错、404 模型或网址错…）丢掉
     let proxyFailure = null;
@@ -2379,7 +2380,7 @@ export async function fetchModelList(settings) {
   let response;
   let responseText = '';
   const url = `${apiBase}/models`;
-  assertSafeDirectApiBase(apiBase);
+  assertSafeDirectApiBase(apiBase,settings);
   const useHostProxy = shouldUseHostProxy(url);
   let transport = useHostProxy ? 'host-proxy' : 'direct';
   try {

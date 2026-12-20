@@ -368,7 +368,7 @@ async function modelsViaTavern(cfg, signal) {
 
 /** 兼容三种形状：{data:[{id}]}（标准）/ {data:["a","b"]} / ["a","b"] ✓ */
 function pickModels(data) {
-    const arr = Array.isArray(data?.data) ? data.data : (Array.isArray(data) ? data : []);
+    const arr = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : (Array.isArray(data) ? data : []));
     const models = arr
         .map((x) => String((x && (x.id || x.name || x.model)) || (typeof x === 'string' ? x : '')).trim())
         .filter(Boolean);
