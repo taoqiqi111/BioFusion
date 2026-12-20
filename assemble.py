@@ -88,8 +88,13 @@ def main():
   inject("src/store.js","export function findOrCreateLightTarget(name) {","export function findOrCreateLightTarget(name) {\n    const nm=stripNameDecor(String(name||'').trim());\n    const t=resolveExistingTargetByName(nm);\n    return t&&bfPairs(getCtx(),state().targets).has(t.key)?t:null;\n}\nfunction legacyFindOrCreateLightTarget(name) {")
   inject("src/judge.js","(s.targetMode === 'auto' || s.targetMode === 'autoFemale')\n            ? (() => {","false\n            ? (() => {")
   inject("src/judge.js","    let roster = trackingRoster();","    ensureBaseTargets();\n    let roster = trackingRoster();")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.5.4','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.5.4','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'unified feature shell single-authority','sharedState':'registered-only role overview, independent native state'},indent=2))
+  # Independent connection overrides only request arguments, never host or native saved credentials.
+  prepend('src/api.js',"import {activeConnection, nativeBodyConfig, hostBodyCompletion} from '../connections.mjs';")
+  prepend('scripts/api.js',"import {activeConnection as bfConnection, nativeTrackerConfig as bfTrackerConfig} from '../connections.mjs';")
+  inject("src/api.js","    const cfg = opts.cfg || currentApi() || {};","    const connection=activeConnection();\n    if(!opts.cfg && connection.source==='host') return hostBodyCompletion(globalThis.SillyTavern?.getContext?.()||globalThis.Luker?.getContext?.(),messages,opts.signal);\n    const cfg = opts.cfg || nativeBodyConfig(currentApi() || {},connection);")
+  inject("scripts/api.js","export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {","export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {\n  settings=bfTrackerConfig(settings,bfConnection());")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.5.5','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.5.5','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'unified feature shell single-authority','sharedState':'registered-only role overview, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)
