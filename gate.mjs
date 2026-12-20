@@ -5,6 +5,7 @@ export function planFor(mode,primary='biotracker'){
 }
 export function allowed(runtime,engine,kind='auto'){
  if(!runtime||runtime.stop||!runtime.plan?.engines.includes(engine))return false;
+ if(runtime.coordination)return kind==='manual'&&runtime.coordination.activeEngine===engine;
  if(kind==='manual')return runtime.plan.primary===engine||runtime.allowSecondaryManual===true;
  return runtime.plan.primary===engine;
 }

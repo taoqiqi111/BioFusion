@@ -12209,7 +12209,7 @@ function updateSignalIndicator(settings = getSettings(getContextSafe())) {
 function setView(view) {
   const root = document.getElementById(PANEL_ID);
   if (!root) return;
-  const requestedView = view === 'time-lapse' ? 'story-calendar' : view;
+  const requestedView = view === 'race-encyclopedia' ? 'home' : (view === 'time-lapse' ? 'story-calendar' : view);
   const normalizedView = (requestedView === 'wardrobe' && !extensionSystems.wardrobe) || (requestedView === 'skill-catalog' && !extensionSystems.skill)
     ? 'home'
     : requestedView;
@@ -13264,8 +13264,9 @@ globalThis.__biofusion_tracker_page__ = async (view) => {
     if (entry) { entry.click(); return true; }
     setView(view); return true;
 };
-globalThis.__biofusion_tracker_run__ = async () => {
+globalThis.__biofusion_tracker_run__ = async (auto=false) => {
     const c=getContextSafe(); if(!c || !getSettings(c).enabled) return {skipped:true,reason:'健康追踪未启用'};
+    if(auto&&getSettings(c).autoTrackEnabled===false)return {skipped:true,reason:'健康自动追踪已关闭'};
     return await runTracker(c,trackerDeps,'manual');
 };
 function openModal(ctx) {

@@ -2648,7 +2648,10 @@ export function recordPollSkip(ctx, deps, reason, message, opts = {}) {
 export async function runTracker(ctx,deps,reason='manual') {
   const blocked=()=>({skipped:true,reason:'biofusion_gate'});
   if (!bfPermit('biotracker',reason==='poll'?'auto':'manual')) return blocked();
-  return bfRun('biotracker',()=>runTrackerNative(ctx,deps,reason),blocked);
+  const ticket=globalThis.__biofusion_ticket__?.();
+  const result=await bfRun('biotracker',()=>runTrackerNative(ctx,deps,reason),blocked);
+  if(reason==='poll')await globalThis.__biofusion_after_primary__?.('biotracker',result,ticket);
+  return result;
 }
 async function runTrackerNative(ctx, deps, reason = 'manual') {
   const settings = getSettings(ctx);

@@ -1,3 +1,4 @@
+import {activeConnection as bfConnection, nativeBodyConfig as bfBodyConfig} from './connections.mjs';
 import {permit as bfPermit} from './gate.mjs';
 /**
  * index.js —— 插件入口
@@ -89,7 +90,13 @@ function ensurePlaceholder() {
 }
 
 async function doJudge(reason = '') {
-    if (!bfPermit('bodycord')) return;
+    const ticket=globalThis.__biofusion_ticket__?.();
+    const result=await doJudgeNative(reason);
+    if(reason!=='BioFusion coordinated'&&reason!=='BioFusion manual')await globalThis.__biofusion_after_primary__?.('bodycord',result,ticket);
+    return result;
+}
+async function doJudgeNative(reason = '') {
+    if (!bfPermit('bodycord',reason==='BioFusion coordinated'?'manual':'auto')) return {skipped:true,reason:'biofusion_gate'};
     const s = settings();
     if (!s.enabled) return;
     if (judging) return;
@@ -114,8 +121,8 @@ async function doJudge(reason = '') {
     // ⚠️ 判据必须读**当前那条渠道**（`currentApi()`）—— 老写法读 `s.api.baseUrl / model`，
     //   而那两个字段在「插件 API 改成多套」时被 normalizeApi 永久删掉（值只存在于 list[i] 里）
     //   ⇒ 条件恒真、**自动推演一次都不跑**（手动推演照常，极难自查 ✗）
-    const apiCfg = currentApi();
-    if (s.api.mode !== 'st'
+    const connection=bfConnection();const apiCfg=bfBodyConfig(currentApi()||{},connection);
+    if (connection.source!=='host' && (connection.source==='independent'||s.api.mode !== 'st')
         && (!apiCfg || !String(apiCfg.baseUrl || '').trim() || !String(apiCfg.model || '').trim())) {
         console.warn('[Bodycord] 还没配置插件自己的 API，跳过推演');
         return;
@@ -149,8 +156,10 @@ async function doJudge(reason = '') {
             //   多显示几秒，不然一句长报错还没读完就消失了
             toast('状态推演失败：' + r.error + (r.hint ? '｜' + r.hint : ''), 'error', { timeOut: 12000 });
         }
+        return r;
     } catch (e) {
         console.error('[Bodycord] 推演异常', e);
+        return {ok:false,error:String(e?.message||e)};
     } finally {
         // ⚠️ 要带上自己那份 signal：这次要是被别人（手动推演）抢了，
         //   `_runCtrl` 已经是它那次的了，清掉就等于把它的中止开关弄丢 ✗
@@ -792,9 +801,10 @@ export { onDisable } from './src/lifecycle.js';
 import { startDisabledWatch } from './src/lifecycle.js';
 import { cleanStaleScriptInjects } from './src/compat.js';
 
-globalThis.__biofusion_body_run__ = async () => {
-    if (!settings().enabled) return {ok:false,error:'周期追踪未启用'};
-    return await doJudge('BioFusion manual');
+globalThis.__biofusion_body_run__ = async (auto=false) => {
+    if (!settings().enabled) return {skipped:true,reason:'周期追踪未启用'};
+    if(auto&&(!settings().autoUpdate||isCardExcluded()))return {skipped:true,reason:'周期自动追踪已关闭或角色卡已排除'};
+    return await doJudge('BioFusion coordinated');
 };
 // 提供给控制台调试用
 window.__bodycord = {

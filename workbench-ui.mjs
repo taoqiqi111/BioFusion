@@ -1,6 +1,6 @@
 import {WORK_PAGES,list,projectRole,projectChat,selectRole,historyFor,safeNewName} from './workbench.mjs';
 import {trackerChat} from './registry.mjs';
-import {boundedDays,descriptionLines,skillReferenced,eventPatch,chatBackup,assertRegisteredClock,cloneJson,restoreObject} from './editor-actions.mjs';
+import {boundedDays,descriptionLines,skillReferenced,eventPatch,chatBackup,assertRegisteredClock,cloneJson,restoreObject,validateBackup} from './editor-actions.mjs';
 import {fieldRow,checkRow} from './form-layout.mjs';
 import {withEngine} from './gate.mjs';
 import {safeApiError} from './connections.mjs';
@@ -21,7 +21,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
  function itemList(values,formatter){const n=el('div',undefined,'bf-work-list');for(const value of values){const card=el('div',undefined,'bf-work-item');const [title,detail]=formatter(value);card.append(el('strong',title||'未命名'));if(detail)card.append(note(detail));n.append(card)}if(!n.childElementCount)n.append(empty('暂无记录'));return n}
  function roleHeader(c){const r=el('div',undefined,'bf-role-picker');const picker=choices('bf-selected-person',c.roles.map(x=>[x.id,x.name]),activeId);picker.disabled=!c.roles.length;if(!c.roles.length){const o=el('option','尚未注册人物');o.value='';picker.append(o)}picker.onchange=()=>{activeId=picker.value;void render(current)};r.append(row('当前人物',picker),button('人物管理',()=>navigate('characters')));return r}
  function assertChat(key){if(projectChat(ctx()).key!==key)throw Error('当前聊天已切换，请重新打开功能页')}
- function assertReady(){if(runtime.active!=='fusion'||runtime.stop)throw Error('请先启用融合功能并刷新酒馆');if(runtime.lease)throw Error('正在推演，请结束后操作')}
+ function assertReady(){if(runtime.active!=='fusion'||runtime.stop)throw Error('请先启用融合功能并刷新酒馆');if(runtime.lease||runtime.coordination)throw Error('正在推演，请结束后操作')}
  function guardRole(c,role){assertReady();assertIdentity(ctx(),c.key,role.id);if(activeId!==role.id)throw Error('人物已切换，请重新操作')}
  async function generateDraft(c,role,kind,options={}){
   guardRole(c,role);const R=await import('./scripts/registry.js');guardRole(c,role);
@@ -35,18 +35,18 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
   return await withEngine(runtime,'biotracker',async()=>{
    const host=ctx(),settings=S.getSettings(host),key=S.getChatKey(host),state=S.getChatState(host,settings),old=S.cloneValue(state);
    try{const result=await change(state,settings);assertIdentity(ctx(),c.key,role.id);S.recordChatStateSnapshot(host,state,{reason});await S.saveSettingsNow(host);globalThis.__biofusion_refresh_tracker__?.();return result}
-   catch(e){settings.chatStates[key]=old;S.saveSettings(host);throw e}
+   catch(e){settings.chatStates[key]=old;if(projectChat(ctx()).key===c.key)S.saveSettings(host);else log('聊天切换，已恢复原内存档案，请核对原聊天');throw e}
   },()=>{throw Error('其他推演正在运行')});
  }
  async function advanceBoth(c,days){
-  const [B,S,T]=await Promise.all([import('./src/store.js'),import('./scripts/state.js'),import('./scripts/tools.js')]);assertReady();assertChat(c.key);
+  const [B,S,T,J]=await Promise.all([import('./src/store.js'),import('./scripts/state.js'),import('./scripts/tools.js'),import('./src/judge.js')]);assertReady();assertChat(c.key);
   const host=ctx(),settings=S.getSettings(host),key=S.getChatKey(host),state=S.getChatState(host,settings),body=B.state();
   assertRegisteredClock(host,body,state);const oldBody=cloneJson(body),oldTracker=S.cloneValue(state),next=S.cloneValue(state);
   await withEngine(runtime,'biotracker',async()=>{
    let moved=false;try{
     const result=T.applyToolCall(next,{name:'bsPassedTime',arguments:{day:days}},{diaryEnabled:S.isDiarySystemEnabled(settings)});
     if(!result?.applied)throw Error(result?.message||'健康时间推进失败');
-    assertChat(c.key);moved=true;const shift=B.shiftDateForward(days,{bodyExperienced:true});if(!shift?.ok)throw Error(shift?.error||'周期日期推进失败');
+    assertChat(c.key);moved=true;const shift=B.shiftDateForward(days,{bodyExperienced:true});if(!shift?.ok)throw Error(shift?.error||'周期日期推进失败');B.decayTracesForElapsedDays(days);J.settleAfterTimeShift();
     settings.chatStates[key]=next;S.recordChatStateSnapshot(host,next,{reason:'biofusion_manual_time'});await S.saveSettingsNow(host);
     if(projectChat(ctx()).key===c.key)globalThis.__biofusion_refresh_tracker__?.();log('已同步手动推进 '+days+' 天');
    }catch(e){
@@ -57,6 +57,18 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
     throw e;
    }
   },()=>{throw Error('其他推演正在运行')});
+ }
+ function downloadBackup(c){assertReady();assertChat(c.key);const backup=chatBackup(ctx());const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='BioFusion-chat-'+new Date().toISOString().slice(0,10)+'.json';doc.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);log('已生成当前聊天备份文件')}
+ async function restoreBackup(c,backup){
+  const [B,S]=await Promise.all([import('./src/store.js'),import('./scripts/state.js')]);assertReady();assertChat(c.key);
+  const host=ctx(),meta=host.chatMetadata,settings=S.getSettings(host),key=S.getChatKey(host),body=B.state(),oldBody=cloneJson(body),oldTracker=S.cloneValue(S.getChatState(host,settings)),oldLinks=meta.biofusion_links_v1,oldMemo=meta.biofusion_memo_v1;
+  if(typeof host.saveMetadata!=='function')throw Error('当前宿主不支持恢复聊天 metadata');
+  await withEngine(runtime,'biotracker',async()=>{try{
+    restoreObject(body,backup.bodycord);settings.chatStates[key]=backup.biotracker;meta.biofusion_links_v1=backup.links;meta.biofusion_memo_v1=backup.memo;
+    S.getChatState(host,settings);B.commit();await host.saveMetadata();assertChat(c.key);await S.saveSettingsNow(host);assertChat(c.key);globalThis.__biofusion_refresh_tracker__?.();log('备份恢复完成，请检查状态并刷新酒馆')
+  }catch(e){settings.chatStates[key]=oldTracker;restoreObject(body,oldBody);if(oldLinks===undefined)delete meta.biofusion_links_v1;else meta.biofusion_links_v1=oldLinks;if(oldMemo===undefined)delete meta.biofusion_memo_v1;else meta.biofusion_memo_v1=oldMemo;
+    if(projectChat(ctx()).key===c.key){try{B.commit();await host.saveMetadata();await S.saveSettingsNow(host)}catch{log('恢复失败且回滚保存未确认，请使用原备份')}}else log('恢复期间聊天切换，请检查原聊天');throw e}
+  },()=>{throw Error('其他推演正在运行')})
  }
  async function doRegistry(c,name,race,notes,bundle){
   assertReady();assertChat(c.key);name=safeNewName(name,projectChat(ctx()).roles);
@@ -99,7 +111,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
   }else if(page==='history'){
    if(!requireRole())return;const n=section('楼层记录');add(n);let rows=[];
    try{const S=await import('./scripts/state.js');if(token!==renderToken)return;const s=trackerChat(ctx());for(const x of c.trackerSnapshots.slice(-25).reverse()){if(S.getSnapshotCharacter(s,x.index,role.id))rows.push({...x,source:'健康记录'})}}catch(e){log('健康历史读取失败：'+safeApiError(e))}
-   if(token!==renderToken)return;const history=historyFor(ctx(),role.id,rows);for(const x of history){const block=el('details');block.append(el('summary','第 '+(x.floor??'?')+' 楼 · '+x.source),note([x.date,x.reason].filter(Boolean).join(' · ')||'未记录时间'));const detail=el('div');block.append(detail,button('查看状态详情',async()=>{assertIdentity(ctx(),c.key,role.id);detail.replaceChildren();if(x.source==='健康记录'){const S=await import('./scripts/state.js');assertIdentity(ctx(),c.key,role.id);const currentState=trackerChat(ctx());const snap=currentState?.snapshots?.[x.index];if(!snap||Number(snap.createdAt)!==Number(x.at))throw Error('历史列表已变化，请重新打开');const value=S.getSnapshotCharacter(currentState,x.index,role.id);const base=value?.profile?.base||{};detail.append(metrics(Object.fromEntries(['stage','days','vitality','psyStress','age'].filter(k=>base[k]!=null).map(k=>[k,base[k]]))));}else{detail.append(note('周期记录日期：'+(x.date||'未记录')),note('楼层：'+(x.floor??'?')+'；候选：'+(x.swipe??'未记录')))}}));n.append(block)}if(!history.length)n.append(empty('暂无历史记录'));n.append(note('仅列当前人物近期记录，健康快照可展开状态详情；不执行自动回退。'))
+   if(token!==renderToken)return;const history=historyFor(ctx(),role.id,rows);for(const x of history){const block=el('details');block.append(el('summary','第 '+(x.floor??'?')+' 楼 · '+x.source),note([x.date,x.reason].filter(Boolean).join(' · ')||'未记录时间'));const detail=el('div');block.append(detail,button('查看状态详情',async()=>{assertIdentity(ctx(),c.key,role.id);detail.replaceChildren();if(x.source==='健康记录'){const S=await import('./scripts/state.js');assertIdentity(ctx(),c.key,role.id);const currentState=trackerChat(ctx());const snap=currentState?.snapshots?.[x.index];if(!snap||Number(snap.createdAt)!==Number(x.at))throw Error('历史列表已变化，请重新打开');const value=S.getSnapshotCharacter(currentState,x.index,role.id);const base=value?.profile?.base||{};detail.append(metrics(Object.fromEntries(['stage','days','vitality','psyStress','age'].filter(k=>base[k]!=null).map(k=>[k,base[k]]))));}else{detail.append(note('周期记录日期：'+(x.date||'未记录')),note('楼层：'+(x.floor??'?')+'；候选：'+(x.swipe??'未记录')))}}));if(x.source==='周期记录'&&Number.isInteger(x.floor)&&x.floor>0){block.append(button('切换该楼排除状态（周期）',async()=>{assertReady();assertChat(c.key);const B=await import('./src/store.js');assertChat(c.key);const index=x.floor-1;B.setExcluded(index,!B.isExcluded(index));log('该楼周期推演排除状态已修改；健康引擎仍按其原规则追踪');await render(page)}))}n.append(block)}if(!history.length)n.append(empty('暂无历史记录'));n.append(note('仅列当前人物近期记录，健康快照可展开状态详情；不执行自动回退。'))
   }else if(page==='diary'){
    if(!requireRole())return;const n=section('人物日记');n.append(itemList(role.diary,x=>[x.time||x.date||x.title||'日记',x.content||x.text||x.summary]));add(n);
    const form=section('编写日记'),date=input('bf-diary-date',c.date),content=el('textarea');content.placeholder='日记正文（可编辑）';const prompt=input('bf-diary-prompt','','可选：日记风格或重点');form.append(row('日期',date),row('写作要求',prompt),content,button('AI 生成草稿',async()=>{const result=await generateDraft(c,role,'diary',{requestedDate:date.value,diaryWritingPrompt:prompt.value});if(!content.isConnected||current!=='diary'||activeId!==role.id)return;date.value=result.time;content.value=result.content}),button('保存日记',async()=>{const draft=diaryDraft(date.value,content.value);if(!globalThis.confirm('保存该日记？同一剧情日的旧日记将被替换。'))return;const T=await import('./scripts/tools.js');await saveRoleMutation(c,role,'manual_diary', (state,settings)=>{if(Number(settings.diaryRecentLimit)<=0)throw Error('日记系统已关闭');const result=T.writeDiaryEntry(state,role.id,draft,{replaceSameDay:true});if(!result?.applied)throw Error(result?.message||'日记写入失败');return result});await render(page)},true));add(form);
@@ -121,7 +133,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
   }else if(page==='family'){
    if(!requireRole())return;const n=section('家庭记录');n.append(itemList(role.children,x=>[x.name||x.registeredAs||'家庭成员',[x.age!=null?'年龄 '+x.age:'',x.registeredAs?'已注册 '+x.registeredAs:''].filter(Boolean).join(' · ')]));add(n);add(note('完整关系图和高级继承编辑暂保留在高级兼容工具。'))
   }else if(page==='backup'){
-   const n=section('当前聊天备份');n.append(note('导出两套原始聊天状态与关联信息，不包含全局 API 设置。文件可能含私人剧情，请妥善保存。'),button('导出聊天档案 JSON',async()=>{assertReady();assertChat(c.key);const backup=chatBackup(ctx());const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=el('a');link.href=url;link.download='BioFusion-chat-'+new Date().toISOString().slice(0,10)+'.json';doc.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);log('已生成当前聊天备份文件')},true),note('统一恢复及跨聊天迁移尚未开放；避免未经验证的数据覆盖原档案。'));add(n);
+   const n=section('当前聊天备份');n.append(note('导出两套原始聊天状态、随手记与关联信息，不包含全局 API 设置。文件可能包含私人剧情。'),button('导出聊天档案 JSON',()=>downloadBackup(c),true));const file=el('input');file.type='file';file.accept='.json,application/json';n.append(note('恢复仅支持当前聊天的完整 BioFusion 备份。覆盖当前两套状态但不修改正文。'),file,button('验证并恢复备份',async()=>{assertReady();assertChat(c.key);const chosen=file.files?.[0];if(!chosen)throw Error('请选择备份文件');if(chosen.size>50*1024*1024)throw Error('文件超过 50 MB');const backup=validateBackup(await chosen.text(),c.key);assertReady();assertChat(c.key);if(!globalThis.confirm('确定恢复当前聊天？现有状态将被覆盖。会先导出当前档案，请确认保存。'))return;downloadBackup(c);await restoreBackup(c,backup);refresh();await render(page)}),note('跨聊天迁移、异版本原版文件导入尚未支持。'));add(n);
   }else if(page==='rules'){
    const n=section('模块开关');add(n);try{const [S,B]=await Promise.all([import('./scripts/state.js'),import('./src/settings.js')]);if(token!==renderToken)return;const s=S.getSettings(ctx()),b=B.settings();
    const items=[['wardrobeSystemEnabled','衣柜',s.wardrobeSystemEnabled!==false],['skillSystemEnabled','技能与天赋',s.skillSystemEnabled!==false],['diaryRecentLimit','日记',S.isDiarySystemEnabled(s)],['cycleEnabled','周期模块',b.enabled!==false],['healthEnabled','健康模块',s.enabled!==false]];

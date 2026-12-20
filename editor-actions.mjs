@@ -15,7 +15,7 @@ export function eventPatch(title,note,start,end,allDay){
 }
 export function chatBackup(ctx){
  const key=currentChatId(ctx);if(!key)throw Error('请先打开聊天');
- return {format:'biofusion-chat-backup',version:1,chat:key,createdAt:new Date().toISOString(),bodycord:ctx?.chatMetadata?.bodycord_state??null,biotracker:trackerChat(ctx)??null,links:Array.isArray(ctx?.chatMetadata?.biofusion_links_v1)?ctx.chatMetadata.biofusion_links_v1.filter(x=>x?.chat===key):[]};
+ return {format:'biofusion-chat-backup',version:1,chat:key,createdAt:new Date().toISOString(),bodycord:ctx?.chatMetadata?.bodycord_state??null,biotracker:trackerChat(ctx)??null,memo:String(ctx?.chatMetadata?.biofusion_memo_v1||''),links:Array.isArray(ctx?.chatMetadata?.biofusion_links_v1)?ctx.chatMetadata.biofusion_links_v1.filter(x=>x?.chat===key):[]};
 }
 export function assertRegisteredClock(ctx,body,tracker){
  const entries=registeredEntries(ctx),pairs=registeredPairs(ctx,body?.targets);
@@ -25,3 +25,12 @@ export function assertRegisteredClock(ctx,body,tracker){
 }
 export function cloneJson(value){return JSON.parse(JSON.stringify(value))}
 export function restoreObject(target,backup){for(const k of Object.keys(target))delete target[k];Object.assign(target,cloneJson(backup))}
+
+export function validateBackup(raw,chat){
+ if(typeof raw!=='string'||raw.length>50*1024*1024)throw Error('备份文件超过 50 MB 或格式错误');
+ const v=JSON.parse(raw),obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(!obj(v)||v.format!=='biofusion-chat-backup'||v.version!==1||!chat||v.chat!==chat)throw Error('只允许恢复当前聊天的 BioFusion v1 备份');
+ if(!obj(v.bodycord)||!obj(v.bodycord.targets)||!Array.isArray(v.bodycord.order)||!obj(v.biotracker)||!obj(v.biotracker.characters)||!Array.isArray(v.biotracker.snapshots)||!Array.isArray(v.links))throw Error('备份缺少完整的两套档案');
+ const stack=[v];let count=0;while(stack.length){const x=stack.pop();if(++count>2000000)throw Error('备份结构过大');for(const k of Object.keys(x)){if(['__proto__','constructor','prototype'].includes(k))throw Error('备份含不安全字段');const value=x[k];if(value&&typeof value==='object')stack.push(value)}}
+ return {bodycord:v.bodycord,biotracker:v.biotracker,links:v.links.filter(x=>x&&x.chat===chat&&typeof x.b==='string'&&typeof x.s==='string'),memo:typeof v.memo==='string'?v.memo.slice(0,20000):''};
+}
