@@ -1,3 +1,4 @@
+import {registeredPairs as bfPairs, registeredEntries as bfRegistered} from '../registry.mjs';
 /**
  * store.js —— 按聊天独立的状态存储
  *
@@ -1608,8 +1609,8 @@ export function removeTarget(key) {
 }
 
 export function targetList() {
-    const s = state();
-    return s.order.map(k => s.targets[k]).filter(Boolean);
+    const s=state(), allowed=bfPairs(getCtx(),s.targets);
+    return s.order.filter(k=>allowed.has(k)).map(k=>s.targets[k]).filter(Boolean);
 }
 
 export function setActive(key) {
@@ -2075,7 +2076,8 @@ function writeNewFaceRace(t, race, src) {
  * @param {Array<{name?:string, race?:string, race_source?:string}>} list 契约顶层 `newFaces`
  * @returns {Array<{key:string,name:string}>} 这一轮**新建**的对象（给日志 / 界面用 ✓）
  */
-export function applyNewFacesReport(list) {
+export function applyNewFacesReport(list) { return []; }
+function legacyNewFacesReport(list) {
     const out = [];
     if (!Array.isArray(list)) return out;
     let made = 0;
@@ -2113,6 +2115,11 @@ export function applyNewFacesReport(list) {
  * 以后真有身体事实会自动升格 ✓
  */
 export function findOrCreateLightTarget(name) {
+    const nm=stripNameDecor(String(name||'').trim());
+    const t=resolveExistingTargetByName(nm);
+    return t&&bfPairs(getCtx(),state().targets).has(t.key)?t:null;
+}
+function legacyFindOrCreateLightTarget(name) {
     const nm = stripNameDecor(String(name || '').trim());
     if (!nm) return null;
     let t = null;
@@ -2200,6 +2207,7 @@ export function upsertTargetResult(res, opts = {}) {
         if (!key) return null;
     }
 
+    if (!bfPairs(getCtx(),s.targets).has(String(key))) return null;
     const t = createTarget(key === USER_KEY ? '{{user}}' : key, { key });
     if (!t) return null;
     // ★★ 轻档 / 升格：
@@ -2716,6 +2724,20 @@ export function upsertTargetResult(res, opts = {}) {
 
 /** 按设置里的模式，保证该有的基础对象都存在 */
 export function ensureBaseTargets() {
+    const st=state(); const c=getCtx();
+    const matched=new Set(bfPairs(c,st.targets).values());
+    // Seed only explicitly initialized characters, and only when the cycle engine is the authority.
+    if(globalThis.__biofusion_runtime__?.plan?.primary==='bodycord')for(const e of bfRegistered(c)){
+        if(matched.has(e.id)) continue;
+        const name=e.name;
+        if(!name||['__proto__','constructor','prototype','user','{{user}}','{{char}}'].includes(name)||Object.hasOwn(st.targets,name)||Object.values(st.targets).some(t=>t&&displayName(t)===name))continue;
+        if(bfRegistered(c).filter(x=>x.name===name).length!==1)continue;
+        createTarget(name);
+    }
+    const allowed=bfPairs(c,st.targets);if(!allowed.has(st.active))st.active=[...allowed.keys()][0]||null;
+    commit();
+}
+function legacyEnsureBaseTargets() {
     const s = settings();
     const st = state();
     // ★ 有一个"要不要追踪本人"的开关 ✓
@@ -2771,6 +2793,9 @@ export function addToTargetNames(name) {
 
 /** 本轮该交给推演的追踪对象名单 */
 export function trackingRoster() {
+    return targetList().filter(t=>!isTargetLoose(t.key));
+}
+function legacyTrackingRoster() {
     const s = settings();
     const all = targetList();
     // ★ 「不追踪本人」时，本人一律不进名单（任何模式都适用 ✓）

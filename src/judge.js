@@ -1,3 +1,4 @@
+import {ensureBaseTargets} from './store.js';
 import {permit as bfPermit, runExclusive as bfRun} from '../gate.mjs';
 /**
  * judge.js —— 插件自己的「状态推演」调用
@@ -2047,7 +2048,7 @@ export function buildJudgeMessages(roster, pool, presetText = '', rejudge = [], 
         '【本轮骰值】',
         poolPrompt(pool) || '（本轮无骰值）',
         '',
-        (s.targetMode === 'auto' || s.targetMode === 'autoFemale')
+        false
             ? (() => {
                 // ★ 2026-11-12：以前只说"可以在 targets 里加一条"，但没说不加会怎样，
                 //   也没说 newFaces 只建轻档 ⇒ 模型把新角色写进 newFaces 就以为完事了 ✗
@@ -3704,6 +3705,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     //   只影响**这一轮**的提示词（见 rejudgeBlock），不落盘 ✓
     const rejudgeKeys = Array.isArray(rejudge) ? rejudge.filter(Boolean) : [];
 
+    ensureBaseTargets();
     let roster = trackingRoster();
     if (!roster.length) {
         return { ok: false, error: '没有追踪对象，请先在设置里选好追踪模式' };
