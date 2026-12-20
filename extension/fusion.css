@@ -152,3 +152,5 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 #bf-fab[data-bf-busy="true"]::after{animation-delay:-1.2s!important}
 @keyframes bf-task-wave{0%{transform:scale(1);opacity:.58}100%{transform:scale(1.95);opacity:0}}
 @media(prefers-reduced-motion:reduce){#bf-task-notice .bf-task-spinner{animation:none!important}#bf-fab[data-bf-busy="true"]::before{animation:none!important;transform:scale(1.23);opacity:.55}#bf-fab[data-bf-busy="true"]::after{display:none!important}}
+
+#bf-window .bf-sensory-item{padding:7px 9px!important;background:var(--bf-surface)!important}#bf-window .bf-sensory-item>summary{font-size:13px!important;font-weight:600!important;cursor:pointer;white-space:normal!important}#bf-window .bf-sensory-text{font-size:13px!important;line-height:1.6!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:7px 0!important}
