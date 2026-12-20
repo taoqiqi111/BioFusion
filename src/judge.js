@@ -1,3 +1,4 @@
+import {permit as bfPermit, runExclusive as bfRun} from '../gate.mjs';
 /**
  * judge.js —— 插件自己的「状态推演」调用
  *
@@ -3662,7 +3663,12 @@ export function sexTimesOf(ev) {
  * 跑一次状态推演
  * @returns {Promise<{ok:boolean, error?:string, updated?:string[], usage?:object|null, raw?:string, log?:string}>}
  */
-export async function runJudge({ signal = null, force = false, rejudge = [], allowNoSystemFloor = false, floor = null } = {}) {
+export async function runJudge(options = {}) {
+    const blocked=()=>({ok:false,blocked:true,error:'BioFusion: 当前引擎未获手动推演权限，或另一引擎正在执行'});
+    if (!bfPermit('bodycord','manual')) return blocked();
+    return bfRun('bodycord',()=>runJudgeNative(options),blocked);
+}
+async function runJudgeNative({ signal = null, force = false, rejudge = [], allowNoSystemFloor = false, floor = null } = {}) {
     const s = settings();
     if (!s.enabled) return { ok: false, error: '插件总开关是关的' };
 

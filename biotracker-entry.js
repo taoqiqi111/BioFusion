@@ -1,3 +1,4 @@
+import {permit as bfPermit} from './gate.mjs';
 import { getStageProgress, formatProgressDays, formatProgressNumber } from './scripts/stage_progress.js';
 import { normalizeReproductiveSettings, COGNITION_METHODS, psychologySide } from './scripts/reproductive.js';
 import { abortActiveApiRequests, describeHostChatConnection, fetchModelList, isApiUserAbortError, CONNECTION_SIGNAL_EVENT, getConnectionSignal } from './scripts/api.js';
@@ -12895,12 +12896,12 @@ function updateMainFlowPrompt(ctx) {
   // 重新注册、在精方页建档变扶她这类追踪外的改动：旧身份的症状风味不再送（1.6.7）
   syncSymptomFlavorIdentity(getChatState(ctx, settings));
   // 总开关关掉时连状态都不注入；写空字串把先前注入的清掉
-  const prompt = settings.enabled ? buildMainFlowPrompt(ctx, settings) : '';
+  const prompt = settings.enabled && bfPermit('biotracker') ? buildMainFlowPrompt(ctx, settings) : '';
   const previousCapture = globalThis[MAINFLOW_PROMPT_TOKEN_INPUT_KEY]?.capturedAt || 0;
   globalThis[MAINFLOW_PROMPT_TOKEN_INPUT_KEY] = { capturedAt: Math.max(Date.now(), previousCapture + 1), prompt };
   try {
     ctx.setExtensionPrompt?.(MAINFLOW_PROMPT_KEY, prompt, 1, Math.max(2, Number(settings.contextSize) || 12), false);
-    ctx.setExtensionPrompt?.(MAINFLOW_CUE_KEY, settings.enabled ? buildMainFlowCuePrompt(ctx, settings) : '', 1, 1, false);
+    ctx.setExtensionPrompt?.(MAINFLOW_CUE_KEY, settings.enabled && bfPermit('biotracker') ? buildMainFlowCuePrompt(ctx, settings) : '', 1, 1, false);
   } catch (error) {
     console.warn('[BS BioTracker] setExtensionPrompt failed', error);
   }
@@ -13249,6 +13250,7 @@ function triggerFloatingSphereUpdateCue(detail = {}) {
 }
 
 
+globalThis.__biofusion_open_biotracker__ = () => openModal(getContextSafe());
 function openModal(ctx) {
   const modal = document.getElementById(MODAL_ID);
   if (!modal) return;

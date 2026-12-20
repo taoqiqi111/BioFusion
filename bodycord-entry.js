@@ -1,3 +1,4 @@
+import {permit as bfPermit} from './gate.mjs';
 /**
  * index.js —— 插件入口
  *
@@ -88,6 +89,7 @@ function ensurePlaceholder() {
 }
 
 async function doJudge(reason = '') {
+    if (!bfPermit('bodycord')) return;
     const s = settings();
     if (!s.enabled) return;
     if (judging) return;
@@ -285,6 +287,7 @@ function bindEvents() {
     const genGate = createGenGate();
 
     function scheduleJudge(reason) {
+        if (!bfPermit('bodycord')) return;
         const s = settings();
         // ★★ 被排除的角色卡：不排自动推演（2026-10-28）——
         //   这里是**自动推演唯一的入口**（GENERATION_ENDED / MESSAGE_RECEIVED 那几条都走它 ✓）

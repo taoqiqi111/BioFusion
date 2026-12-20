@@ -1,3 +1,4 @@
+import {permit as bfPermit} from '../gate.mjs';
 /**
  * intercept.js —— 发送前瘦身：只留最近 N 条状态栏
  *
@@ -109,7 +110,7 @@ export function installPromptInterceptor() {
         const evChat = ET.CHAT_COMPLETION_PROMPT_READY || 'CHAT_COMPLETION_PROMPT_READY';
         es.on(evChat, (data) => {
             try {
-                if (!data || !Array.isArray(data.chat)) return;
+                if (!bfPermit('bodycord') || !data || !Array.isArray(data.chat)) return;
                 const r = stripOldStateBlocks(data.chat, keepCount());
                 if (r.stripped) console.debug(`[Bodycord] 状态栏瘦身：留 ${r.kept} 条，剥掉 ${r.stripped} 条（省 ${r.chars} 字符）`);
             } catch (e) { console.warn('[Bodycord] 状态栏瘦身失败（聊天补全）', e); }
@@ -119,7 +120,7 @@ export function installPromptInterceptor() {
         const evText = ET.GENERATE_AFTER_COMBINE_PROMPTS || 'GENERATE_AFTER_COMBINE_PROMPTS';
         es.on(evText, (data) => {
             try {
-                if (!data || typeof data.prompt !== 'string') return;
+                if (!bfPermit('bodycord') || !data || typeof data.prompt !== 'string') return;
                 data.prompt = stripOldStateBlocksFromText(data.prompt, keepCount());
             } catch (e) { console.warn('[Bodycord] 状态栏瘦身失败（文本补全）', e); }
         });

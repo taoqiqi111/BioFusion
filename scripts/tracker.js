@@ -1,3 +1,4 @@
+import {permit as bfPermit, runExclusive as bfRun} from '../gate.mjs';
 import { describeProlapse } from './prolapse.js';
 import { EARTH_YEAR_DAYS, describeCalendarForPrompt, describeCalendarStructure, describeCalendarToday, formatBirthday, getActiveCalendar, legalAge, toLocalYears } from './calendar.js';
 import { describeSheathOffset, normalizeSheathOffset } from './body_size.js';
@@ -2644,7 +2645,12 @@ export function recordPollSkip(ctx, deps, reason, message, opts = {}) {
   return { skipped: true, reason };
 }
 
-export async function runTracker(ctx, deps, reason = 'manual') {
+export async function runTracker(ctx,deps,reason='manual') {
+  const blocked=()=>({skipped:true,reason:'biofusion_gate'});
+  if (!bfPermit('biotracker',reason==='poll'?'auto':'manual')) return blocked();
+  return bfRun('biotracker',()=>runTrackerNative(ctx,deps,reason),blocked);
+}
+async function runTrackerNative(ctx, deps, reason = 'manual') {
   const settings = getSettings(ctx);
   await hydrateChatStateFromHost(ctx, settings);
   // 别的分页存过更新的版本：先读回，免得在旧副本上追踪、存档时又把它盖回去
@@ -2869,6 +2875,7 @@ export async function runTracker(ctx, deps, reason = 'manual') {
 }
 
 export async function poll(ctx, deps) {
+  if (!bfPermit('biotracker')) return;
   const settings = getSettings(ctx);
   if (!settings.enabled) {
     return recordPollSkip(ctx, deps, 'disabled', 'BioTracker 已停用（系统页总开关）。');
