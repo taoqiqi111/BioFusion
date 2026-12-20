@@ -130,3 +130,5 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 #bf-window .bf-work-card details .bf-field-row{margin-top:6px}
 
 #bf-window #bs-biotracker-settings [data-nav-view="race-encyclopedia"],#bf-window #bc-root [data-sub="stages"],#bf-window #bc-root [data-sub="codex"]{display:none!important}
+
+#bf-window .bf-detail-row{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);align-items:start;gap:4px 9px;padding:8px;border-bottom:1px solid var(--bf-line);min-width:0}#bf-window .bf-detail-row:last-child{border-bottom:0}#bf-window .bf-detail-label{font-size:12px!important;color:var(--bf-muted);overflow-wrap:anywhere}#bf-window .bf-detail-value{font-size:13px!important;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}#bf-window .bf-detail-row .bf-form-note{grid-column:1/-1;margin:0!important}#bf-window .bf-detail-row:has(.bf-detail-value){min-height:24px}
