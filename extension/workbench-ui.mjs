@@ -7,6 +7,7 @@ import {safeApiError} from './connections.mjs';
 import {saveNotice,isSaveAction} from './save-notice.mjs';
 import {trackActivity,taskLabel} from './activity.mjs';
 import {DETAIL_GUIDES,field,group,describeRows} from './detail-model.mjs';
+import {displayMetric} from './display-values.mjs';
 import {sensoryRows,isSensoryField} from './sensory-profile.mjs';
 import {narrativeRows,isNarrativeField} from './narrative-health.mjs';
 import {assertIdentity,additionOnlyWardrobe,diaryDraft} from './feature-actions.mjs';
@@ -22,7 +23,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
  const row=(title,control)=>fieldRow(doc,title,control);
  const input=(id,value='',placeholder='')=>{const n=el('input');n.id=id;n.value=value;n.placeholder=placeholder;n.autocomplete='off';return n};
  const choices=(id,items,value)=>{const n=el('select');n.id=id;for(const [v,t] of items){const o=el('option',t);o.value=v;n.append(o)}n.value=value;return n};
- function metrics(data){const n=el('div',undefined,'bf-metrics');for(const [k,v] of Object.entries(data||{})){const m=el('div',undefined,'bf-metric');m.append(el('small',labels[k]||k),el('strong',typeof v==='boolean'?(v?'是':'否'):v));n.append(m)}if(!n.childElementCount)n.append(note('暂无记录'));return n}
+ function metrics(data){const n=el('div',undefined,'bf-metrics');for(const [k,v] of Object.entries(data||{})){const m=el('div',undefined,'bf-metric');m.append(el('small',labels[k]||k),el('strong',displayMetric(k,v)));n.append(m)}if(!n.childElementCount)n.append(note('暂无记录'));return n}
  function itemList(values,formatter){const n=el('div',undefined,'bf-work-list');for(const value of values){const card=el('div',undefined,'bf-work-item');const [title,detail]=formatter(value);card.append(el('strong',title||'未命名'));if(detail)card.append(note(detail));n.append(card)}if(!n.childElementCount)n.append(empty('暂无记录'));return n}
  function roleHeader(c){const r=el('div',undefined,'bf-role-picker');const picker=choices('bf-selected-person',c.roles.map(x=>[x.id,x.name]),activeId);picker.disabled=!c.roles.length;if(!c.roles.length){const o=el('option','尚未注册人物');o.value='';picker.append(o)}picker.onchange=()=>{activeId=picker.value;void render(current)};r.append(row('当前人物',picker),button('人物管理',()=>navigate('characters')));return r}
  function detailCard(data){const n=section(data.title);if(!data.rows?.length){n.append(empty('暂无记录'));return n}for(const x of data.rows){const line=el('div',undefined,'bf-detail-row');line.append(el('span',x.label,'bf-detail-label'),el('strong',x.value,'bf-detail-value'));if(x.detail)line.append(note(x.detail));n.append(line)}return n}

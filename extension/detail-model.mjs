@@ -1,5 +1,6 @@
 // Read-only text projections, with explicit missing values and no invented observations.
 import {SENSORY_GUIDE} from './sensory-profile.mjs';
+import {displayMetric,wholeDays} from './display-values.mjs';
 import {CYCLE_GUIDES,PREG_GUIDES,guideText} from './narrative-health.mjs';
 export const DETAIL_GUIDES=Object.freeze({
  normalDescription:'*身体健康|记录总体健康、活力、体力、疼痛或不适、病症及恢复情况，依据已知剧情和档案；无依据则说明待观察。\n*心理状态|记录实际情绪、压力来源、认知、想法、应对及心理变化，不编造内心活动。\n*日常需求|记录饮食饮水、睡眠休息、排泄、清洁和陪伴需求及已经采取的照料。\n*周期状态|记录已有周期阶段、经期症状及变化依据，不重复计算或自行确定数值。\n*行动与休养|记录活动能力、作息与休养安排。'+'\n'+SENSORY_GUIDE+'\n'+guideText(CYCLE_GUIDES),
@@ -7,19 +8,19 @@ export const DETAIL_GUIDES=Object.freeze({
 });
 export const known=v=>v!==null&&v!==undefined&&v!==''&&(typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v));
 export const formatValue=v=>known(v)?typeof v==='boolean'?(v?'是':'否'):typeof v==='number'?String(Math.round(v*100)/100):v:'未记录';
-export const field=(label,value,detail='')=>({label,value:formatValue(value),detail});
+export const field=(label,value,detail='')=>({label,value:displayMetric(label,value),detail});
 export function describeRows(source,now=null){
  const rows=Array.isArray(source)?source:typeof source==='string'?source.split(';;').map(s=>{const i=s.indexOf('|');return i>0?{name:s.slice(0,i),value:s.slice(i+1)}:{name:'记录',value:s}}):source&&typeof source==='object'?Object.entries(source).map(([name,value])=>({name,value})):[];
  return rows.filter(x=>x&&typeof x==='object'&&typeof x.value==='string'&&x.value.trim()).map(x=>({label:String(x.name||'记录'),value:x.value,detail:Number.isFinite(now)&&Number.isFinite(x.updatedAt)&&now>=x.updatedAt?(now-x.updatedAt<1?'剧情时间刚更新':'剧情时间 '+Math.floor(now-x.updatedAt)+' 分钟前更新'):'更新时间未记录'}));
 }
 export function progressRow(label,progress){
  if(!progress||!known(progress.value))return field(label,null);
- const unit=progress.unit==='d'?'天':progress.unit==='h'?'小时':String(progress.unit||''),value=formatValue(progress.value)+unit,cap=known(progress.max)&&progress.max>0?' / '+formatValue(progress.max)+unit:'';
- return field(label,value+cap,known(progress.max)&&progress.max>0?'剩余 '+formatValue(Math.max(0,progress.max-progress.value))+unit:progress.emptyLabel||'');
+ const unit=progress.unit==='d'?'天':progress.unit==='h'?'小时':String(progress.unit||''),fmt=v=>unit==='天'&&typeof v==='number'?String(wholeDays(v)):formatValue(v),value=fmt(progress.value)+unit,cap=known(progress.max)&&progress.max>0?' / '+fmt(progress.max)+unit:'';
+ return field(label,value+cap,known(progress.max)&&progress.max>0?'剩余 '+fmt(Math.max(0,progress.max-progress.value))+unit:progress.emptyLabel||'');
 }
 export function fetalRows(fetus,effectiveDays,extra={}){
  const own=Number.isFinite(effectiveDays)&&Number.isFinite(fetus?.conceivedAtDays)?Math.max(0,effectiveDays-fetus.conceivedAtDays):null;
- return [field('自身发育天数',own===null?null:formatValue(own)+' 天'),field('健康评分',known(fetus?.health)?formatValue(fetus.health)+' / 100':null,extra.healthLabel||''),field('相对胎重',known(fetus?.weight)?formatValue(fetus.weight)+'×':null,extra.sizeLabel||''),field('发育状态',extra.growthLabel),field('营养供给',extra.supplyLabel),field('胎位',extra.position),field('母胎亲和记录',fetus?.affinity)];
+ return [field('自身发育天数',own===null?null:String(wholeDays(own))+' 天'),field('健康评分',known(fetus?.health)?formatValue(fetus.health)+' / 100':null,extra.healthLabel||''),field('相对胎重',known(fetus?.weight)?formatValue(fetus.weight)+'×':null,extra.sizeLabel||''),field('发育状态',extra.growthLabel),field('营养供给',extra.supplyLabel),field('胎位',extra.position),field('母胎亲和记录',fetus?.affinity)];
 }
 export const group=(title,rows)=>({title,rows});
 export const canonicalFields=new Set(Object.values(DETAIL_GUIDES).flatMap(s=>s.split('\n').map(x=>x.split('|')[0].replace(/^\*/,''))));

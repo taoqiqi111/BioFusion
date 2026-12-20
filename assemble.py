@@ -129,8 +129,14 @@ def main():
   inject("scripts/descriptions.js","    if (!entry) {\n      if (!result.unknown.includes(name)) result.unknown.push(name);","    if (!entry) {\n      if (bfCanonicalFields.has(name) && value && list.length<100) {const next={name,value,updatedAt:now};list.push(next);byName.set(name,next);result.updated.push(name);continue;}\n      if (!result.unknown.includes(name)) result.unknown.push(name);")
   inject("scripts/prompts/rules.js","- 不要新增角色原本没有的描述字段；只能更新 existing_state 中该角色该 descriptions 已存在的字段名。唯一例外：当本提示词包含 [pregnantDescription 初始化] 段时，可为其中点名角色的空 pregnantDescription 建立规范内的首批字段。","- 通常只更新 existing_state 中已有的描述字段；允许按 BioFusion 健康描述规范补充下列字段：normalDescription 的身体健康、心理状态、日常需求、周期状态、行动与休养、乳房健康、乳头与乳晕健康、阴蒂健康、外阴健康、阴道健康、宫颈健康、子宫健康、肛门与直肠健康、周期当下体感、周期情绪与表现、周期卫生与护理、周期照料需求；pregnantDescription 的母体状态、母体心理、胎儿发育、供养与羊水、护理与风险、母胎变化、妊娠认知、孕期当下征兆、泌乳与乳房护理、腹中体感与发育观察。仅在妊娠相关阶段写孕期描述。旧字段保留；其他未定义字段不新增。")
   inject("scripts/prompts/rules.js","    '- 不要为了简短而漏掉确实受影响的字段；因上下文不足而没把握的字段不要编造，留给下次。',","    '- 不要为了简短而漏掉确实受影响的字段；因上下文不足而没把握的字段不要编造，留给下次。',\n    '- BioFusion：逐一检查已注册角色的身体健康、心理状态、日常需求、周期状态、行动与休养，以及生殖与相关器官的客观健康记录；仅记录有依据的疼痛、不适、异常变化及恢复情况，不编造检查结果；补查周期当下体感、周期情绪与表现、周期卫生与护理、周期照料需求，仅记录真实剧情依据；妊娠相关阶段再检查母体状态、母体心理、胎儿发育、供养与羊水、护理与风险、母胎变化，以及妊娠认知、孕期当下征兆、泌乳与乳房护理、腹中体感与发育观察。已明确变化的字段用 bsSetDescription 更新；首次缺字段且有可靠剧情或现有数值依据时补齐；无依据不伪造，不把推测当事实，不重复结算时间或数值。描述聚焦健康与剧情记录，使用非色情、客观措辞。',")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.8.6','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.8.6','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # Rebrand native notification/log prefixes only in bundled engine JS; keep IDs, storage and callbacks unchanged.
+  for notice_source in [stage/'biotracker-entry.js',stage/'bodycord-entry.js',*sorted((stage/'scripts').rglob('*.js')),*sorted((stage/'src').rglob('*.js'))]:
+   content=notice_source.read_text(encoding='utf-8')
+   branded=content.replace('[BS BioTracker]','[BioFusion]').replace('[Bodycord]','[BioFusion]')
+   if notice_source==stage/'src/ui.js':branded=branded.replace('重新勾选 Bodycord，然后刷新页面','重新勾选 BioFusion，然后刷新页面')
+   if branded!=content:notice_source.write_text(branded,encoding='utf-8')
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.8.7','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.8.7','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)
