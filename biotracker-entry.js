@@ -11451,6 +11451,8 @@ function openFullStateConfirm() {
   }
 }
 
+globalThis.__biofusion_unregister__ = async name => unregisterCharacter(getContextSafe(),name);
+globalThis.__biofusion_refresh_tracker__ = () => { const c=getContextSafe(); if(c){renderStatusPanel(c);updateMainFlowPrompt(c);} };
 async function unregisterCharacter(ctx, name) {
   const settings = getSettings(ctx);
   const chatState = getChatState(ctx, settings);

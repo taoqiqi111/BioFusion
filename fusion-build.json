@@ -1,10 +1,10 @@
 {
-  "version": "0.5.5",
+  "version": "0.6.0",
   "upstream": {
     "bodycord": "6ef80e057ae84737f10e992045ac77d633378130",
     "biotracker": "26740da249ef1e72898000450089dea96053f0c9"
   },
   "artIncluded": true,
-  "mode": "unified feature shell single-authority",
-  "sharedState": "registered-only role overview, independent native state"
+  "mode": "feature-first workbench with native service adapters",
+  "sharedState": "registered identity projection, independent native state"
 }

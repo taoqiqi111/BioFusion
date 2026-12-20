@@ -1,0 +1,90 @@
+import {WORK_PAGES,list,projectRole,projectChat,selectRole,historyFor,mergeSpecies,safeNewName} from './workbench.mjs';
+import {trackerChat} from './registry.mjs';
+import {fieldRow,checkRow} from './form-layout.mjs';
+import {withEngine} from './gate.mjs';
+import {safeApiError} from './connections.mjs';
+const labels={vitality:'活力',psyStress:'心理压力',isHere:'是否在场',selfCareLevel:'自理状态',age:'年龄',race:'种族',stage:'阶段',days:'阶段天数',hunger:'饥饿',sleep:'睡眠',excretion:'排泄需求',companionship:'陪伴需求',flux:'代谢状态',phase:'周期阶段',sub:'周期进度',pregnantDays:'孕期天数',effectivePregnantDays:'有效孕期天数',fetusesCount:'胎儿数量',laborPhase:'分娩阶段'};
+export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary,legacyGroups}){
+ let activeId='',chat='',renderToken=0,current='overview';
+ const by=id=>doc.getElementById(id);
+ const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n};
+ const section=(title)=>{const n=el('section',undefined,'bf-work-card');n.append(el('h4',title));return n};
+ const note=(s)=>el('p',s,'bf-form-note');
+ const empty=s=>el('div',s,'bf-work-empty');
+ const button=(label,action,primary=false)=>{const n=el('button',label,'bf-btn'+(primary?' bf-primary':''));n.type='button';n.onclick=async()=>{n.disabled=true;try{await action()}catch(e){const msg=safeApiError(e,runtime.connection?.key);log(msg);const status=by('bf-work-message');if(status)status.textContent=msg}finally{n.disabled=false}};return n};
+ const row=(title,control)=>fieldRow(doc,title,control);
+ const input=(id,value='',placeholder='')=>{const n=el('input');n.id=id;n.value=value;n.placeholder=placeholder;n.autocomplete='off';return n};
+ const choices=(id,items,value)=>{const n=el('select');n.id=id;for(const [v,t] of items){const o=el('option',t);o.value=v;n.append(o)}n.value=value;return n};
+ function metrics(data){const n=el('div',undefined,'bf-metrics');for(const [k,v] of Object.entries(data||{})){const m=el('div',undefined,'bf-metric');m.append(el('small',labels[k]||k),el('strong',typeof v==='boolean'?(v?'是':'否'):v));n.append(m)}if(!n.childElementCount)n.append(note('暂无记录'));return n}
+ function itemList(values,formatter){const n=el('div',undefined,'bf-work-list');for(const value of values){const card=el('div',undefined,'bf-work-item');const [title,detail]=formatter(value);card.append(el('strong',title||'未命名'));if(detail)card.append(note(detail));n.append(card)}if(!n.childElementCount)n.append(empty('暂无记录'));return n}
+ function roleHeader(c){const r=el('div',undefined,'bf-role-picker');const picker=choices('bf-selected-person',c.roles.map(x=>[x.id,x.name]),activeId);picker.disabled=!c.roles.length;if(!c.roles.length){const o=el('option','尚未注册人物');o.value='';picker.append(o)}picker.onchange=()=>{activeId=picker.value;void render(current)};r.append(row('当前人物',picker),button('人物管理',()=>navigate('characters')));return r}
+ function assertChat(key){if(projectChat(ctx()).key!==key)throw Error('当前聊天已切换，请重新打开功能页')}
+ function assertReady(){if(runtime.active!=='fusion'||runtime.stop)throw Error('请先启用融合功能并刷新酒馆');if(runtime.lease)throw Error('正在推演，请结束后操作')}
+ async function doRegistry(c,name,race,notes,bundle){
+  assertReady();assertChat(c.key);name=safeNewName(name,projectChat(ctx()).roles);
+  const registry=await import('./scripts/registry.js');assertChat(c.key);
+  const resolved=registry.resolveRegistryTargetName(ctx(),name);safeNewName(resolved,projectChat(ctx()).roles);
+  const result=await withEngine(runtime,'biotracker',()=>registry.runRegistry(ctx(),{targetName:resolved,declaredRace:race,customNotes:notes,...(bundle?{bundle:{}}:{})}),()=>{throw Error('其他推演正在运行')});
+  assertChat(c.key);activeId=result?.name||resolved;
+  try{const B=await import('./src/store.js');const current=projectRole(ctx(),activeId);if(current&&!current.bodyId){const target=B.createTarget(current.name);if(!target)log('周期档案待建立')}}catch(e){log('周期档案未建立：'+safeApiError(e))}
+  globalThis.__biofusion_refresh_tracker__?.();log('注册完成：'+activeId);refresh();await render('characters')
+ }
+ async function render(page){
+  current=page;if(!WORK_PAGES.includes(page))return;
+  const root=by('bf-work-'+page);if(!root)return;
+  const token=++renderToken,c=projectChat(ctx());
+  if(chat!==c.key){chat=c.key;activeId=''}
+  activeId=selectRole(ctx(),activeId);const role=projectRole(ctx(),activeId);root.replaceChildren();
+  const message=el('p','','bf-work-message');message.id='bf-work-message';message.setAttribute('aria-live','polite');root.append(message);
+  if(!['characters','rules','compat','species'].includes(page))root.append(roleHeader(c));
+  const add=n=>root.append(n);const card=(title,data)=>{const n=section(title);n.append(metrics(data));add(n);return n};
+  const requireRole=()=>{if(role)return true;add(empty('请先注册人物，再使用本页。'));return false};
+  if(page==='overview'){
+   const info=section('剧情概况');info.append(el('strong',c.date||'剧情日期未记录'),note('已注册 '+c.roles.length+' 人 · 健康引擎累计 '+(c.minutes??'未记录')+' 分钟'));add(info);
+   if(role){card('身心状态',role.health);card('周期与孕育',{...role.cycle,...role.pregnancy})}else add(empty('暂无已注册人物'));
+   const actions=el('div',undefined,'bf-work-grid');for(const [label,id] of [['人物档案','characters'],['健康状态','health'],['周期孕育','cycle'],['时间日程','calendar'],['历史记录','history'],['日记成就','diary'],['衣柜','inventory'],['技能天赋','skills'],['家庭家谱','family'],['种族百科','species']])actions.append(button(label,()=>navigate(id)));add(actions);add(button('立即推演',runPrimary,true));
+  }else if(page==='characters'){
+   const n=section('已注册人物');for(const r of c.roles){const line=el('div',undefined,'bf-work-line');line.append(el('strong',r.name),button('查看',()=>{activeId=r.id;return navigate('overview')}));n.append(line)}if(!c.roles.length)n.append(empty('暂无已注册人物'));add(n);
+   const form=section('注册新人物'),name=input('bf-new-name','','人物名称'),race=input('bf-new-race','','留空自动识别'),notes=el('textarea');notes.id='bf-new-notes';notes.placeholder='人物设定、年龄、背景等（选填）';
+   const bundle=el('input');bundle.type='checkbox';bundle.id='bf-register-bundle';form.append(row('名称',name),row('种族',race),el('label','补充设定'),notes,checkRow(doc,'同时初始化日记、技能与衣柜（按系统开关）',bundle),button('AI 注册',()=>doRegistry(c,name.value,race.value,notes.value,bundle.checked),true),note('仅明确注册的人物参与追踪。注册使用已保存的 API。'));add(form);
+   const n2=section('管理现有人物');const picker=choices('bf-manage-role',c.roles.map(x=>[x.id,x.name]),activeId);n2.append(row('人物',picker),button('注销当前人物',async()=>{assertReady();assertChat(c.key);if(!picker.value)throw Error('请选择人物');if(!globalThis.confirm('注销此人物会删除当前健康档案，历史快照和原周期档案仍保留。继续？'))return;if(typeof globalThis.__biofusion_unregister__!=='function')throw Error('注销服务尚未就绪');await globalThis.__biofusion_unregister__(picker.value);assertChat(c.key);refresh();await render(page)}));add(n2)
+  }else if(page==='health'){
+   if(!requireRole())return;card('身体与心理',role.health);card('日常生理需求',role.needs);add(button('立即推演',runPrimary,true));
+  }else if(page==='cycle'){
+   if(!requireRole())return;card('周期状态',role.cycle);card('孕育与发育',role.pregnancy);const n=section('周期档案');n.append(note(role.bodyId?'已关联周期数据':'尚未建立周期档案'),button('建立缺失周期档案',async()=>{assertReady();assertChat(c.key);if(projectRole(ctx(),role.id)?.bodyId)throw Error('已有周期档案');const B=await import('./src/store.js');assertChat(c.key);B.createTarget(role.name);refresh();await render(page)}));add(n);add(button('立即推演',runPrimary,true));
+  }else if(page==='calendar'){
+   const info=section('剧情时钟');info.append(el('strong',c.date||'未记录日期'),note('健康追踪累计分钟：'+(c.minutes??'未记录')+'。两种原始时间口径尚未自动换算。'));add(info);
+   const n=section('日程安排');n.append(itemList(c.events,x=>[x.date+' · '+(x.title||'日程'),[x.start,x.end,x.note].filter(Boolean).join(' ')]));add(n);
+   const form=section('新增日程'),date=input('bf-event-date',c.date),title=input('bf-event-title'),detail=input('bf-event-note');form.append(row('剧情日期',date),row('标题',title),row('备注',detail),button('保存日程',async()=>{assertReady();assertChat(c.key);if(!date.value.trim()||!title.value.trim())throw Error('请填写日期和标题');const B=await import('./src/store.js');assertChat(c.key);const event=B.addCalendarEvent(date.value.trim());if(!event)throw Error('无法新增日程');const result=B.updateCalendarEvent(event.date,event.id,{title:title.value.trim(),note:detail.value.trim()});if(!result.ok){B.deleteCalendarEvent(event.date,event.id);throw Error(result.warn||'日程保存失败')}refresh();await render(page)},true));add(form)
+  }else if(page==='history'){
+   if(!requireRole())return;const n=section('楼层记录');add(n);let rows=[];
+   try{const S=await import('./scripts/state.js');if(token!==renderToken)return;const s=trackerChat(ctx());for(const x of c.trackerSnapshots.slice(-25).reverse()){if(S.getSnapshotCharacter(s,x.index,role.id))rows.push({...x,source:'健康记录'})}}catch(e){log('健康历史读取失败：'+safeApiError(e))}
+   if(token!==renderToken)return;n.append(itemList(historyFor(ctx(),role.id,rows),x=>['第 '+(x.floor??'?')+' 楼 · '+x.source,[x.date,x.reason].filter(Boolean).join(' · ')]));n.append(note('只列当前人物最近的记录，不合并不同引擎的原始快照。'))
+  }else if(page==='diary'){
+   if(!requireRole())return;const n=section('人物日记');n.append(itemList(role.diary,x=>[x.date||x.title||'日记',x.content||x.text||x.summary]));add(n);
+   const a=section('人物成就');a.append(itemList(c.achievements.filter(x=>x.target===role.bodyId||x.target===role.name),x=>[x.name,[x.date,x.why].filter(Boolean).join(' · ')]));add(a);
+  }else if(page==='inventory'){
+   if(!requireRole())return;const n=section('人物衣柜');n.append(itemList(role.wardrobe,x=>[x.name||x.title||x.id,[x.category,x.slot,x.description].filter(Boolean).join(' · ')]));add(n);add(note('当前新版提供衣柜集中查看，复杂穿搭编辑暂保留在高级兼容工具。'))
+  }else if(page==='skills'){
+   if(!requireRole())return;const titleOf=x=>x.name||c.skills.find(k=>String(k.id)===String(x.skillId))?.name||'技能 '+(x.skillId??'');
+   const a=section('已习得技能');a.append(itemList(role.skills,x=>[titleOf(x),'等级 '+(x.level??'未记录')+' · 经验 '+(x.exp??'未记录')]));add(a);
+   const b=section('天赋');b.append(itemList(role.talents,x=>[titleOf(x),'等级 '+(x.level??'未记录')]));add(b);
+   const n=section('技能图鉴');n.append(itemList(c.skills,x=>[x.name,x.description]));const name=input('bf-skill-name'),desc=input('bf-skill-description');n.append(row('新技能',name),row('定义',desc),button('添加技能定义',async()=>{assertReady();assertChat(c.key);const [S,K]=await Promise.all([import('./scripts/state.js'),import('./scripts/skill_config.js')]);assertChat(c.key);const state=S.getChatState(ctx(),S.getSettings(ctx())),result=K.registerSkillDefinition(state.skillCatalog,{name:name.value,description:desc.value,body:'any'},state.nextSkillId);if(!result.ok||!result.created)throw Error(result.message||'技能已存在');const old=state.skillCatalog,oldId=state.nextSkillId;state.skillCatalog=result.catalog;state.nextSkillId=result.nextSkillId;try{await S.saveSettingsNow(ctx())}catch(e){state.skillCatalog=old;state.nextSkillId=oldId;throw e}refresh();await render(page)}));add(n)
+  }else if(page==='family'){
+   if(!requireRole())return;const n=section('家庭记录');n.append(itemList(role.children,x=>[x.name||x.registeredAs||'家庭成员',[x.race,x.age!=null?'年龄 '+x.age:'',x.registeredAs?'已注册 '+x.registeredAs:''].filter(Boolean).join(' · ')]));add(n);add(note('完整关系图和高级继承编辑暂保留在高级兼容工具。'))
+  }else if(page==='species'){
+   const n=section('统一种族索引'),search=input('bf-species-search','','搜索种族或规则名称'),results=el('div');n.append(search,results);add(n);
+   try{const [A,B]=await Promise.all([import('./scripts/race_config.js'),import('./src/codex.js')]);if(token!==renderToken)return;await B.ensureBuiltinCodex();if(token!==renderToken)return;const values=mergeSpecies(A.ALL_BUILTIN_RACES,B.codexEntries());const draw=()=>{const q=search.value.trim().toLowerCase();results.replaceChildren(itemList(values.filter(x=>!q||x.name.toLowerCase().includes(q)).slice(0,100),x=>[x.name,[x.health?'健康百科':'',x.rules.length?'周期规则 '+x.rules.length+' 项':''].filter(Boolean).join(' · ')]))};search.oninput=draw;draw()}catch(e){if(token===renderToken)results.append(empty('图鉴读取失败：'+safeApiError(e)))}
+  }else if(page==='rules'){
+   const n=section('模块开关');add(n);try{const [S,B]=await Promise.all([import('./scripts/state.js'),import('./src/settings.js')]);if(token!==renderToken)return;const s=S.getSettings(ctx()),b=B.settings();
+   const items=[['wardrobeSystemEnabled','衣柜',s.wardrobeSystemEnabled!==false],['skillSystemEnabled','技能与天赋',s.skillSystemEnabled!==false],['diaryRecentLimit','日记',S.isDiarySystemEnabled(s)],['cycleEnabled','周期模块',b.enabled!==false],['healthEnabled','健康模块',s.enabled!==false]];
+   const checks=items.map(([key,label,value])=>{const i=el('input');i.type='checkbox';i.id='bf-rule-'+key;i.checked=value;n.append(checkRow(doc,label,i));return [key,i]});
+   n.append(button('保存功能开关',async()=>{assertReady();assertChat(c.key);const native=S.getSettings(ctx()),body=B.settings(),old={wardrobeSystemEnabled:native.wardrobeSystemEnabled,skillSystemEnabled:native.skillSystemEnabled,diaryRecentLimit:native.diaryRecentLimit,enabled:native.enabled},oldBody=body.enabled;for(const [k,i] of checks){if(k==='cycleEnabled')body.enabled=i.checked;else if(k==='healthEnabled')native.enabled=i.checked;else if(k==='diaryRecentLimit')native[k]=i.checked?Math.max(1,Number(native[k])||5):0;else native[k]=i.checked}try{B.save();await S.saveSettingsNow(ctx());globalThis.__biofusion_refresh_tracker__?.();log('功能开关已保存；请刷新后验证运行状态')}catch(e){Object.assign(native,old);body.enabled=oldBody;B.save();throw e}},true))}catch(e){n.append(empty('模块读取失败：'+safeApiError(e)))}
+  }else if(page==='compat'){
+   const n=section('高级工具兼容区');n.append(note('以下是尚未重新实现的原版高级编辑器，仅在你主动打开时显示。普通功能页不会出现原版 HOME 或完整旧面板。'));add(n);
+   const links=section('历史档案关联');const holder=el('div');holder.id='bf-links';links.append(holder);add(links);refresh(false);
+   for(const g of legacyGroups){const block=el('details');block.append(el('summary',g.label+' · 旧版工具'));for(const [id,label] of g.items){if(['overview','settings','logs','register','body-status'].includes(id))continue;block.append(button(label,()=>navigate(id)))}add(block)}
+  }
+ }
+ return {render,refreshData(){if(['overview','health','cycle','history','diary','inventory','family'].includes(current))void render(current)},reset(){activeId='';chat=''}};
+}
