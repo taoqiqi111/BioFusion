@@ -1,4 +1,4 @@
-# BioFusion 功能对照审计 v0.7.1
+# BioFusion 功能对照审计 v0.7.2
 
 ## 基准及范围
 - Bodycord 2.8：6ef80e057ae84737f10e992045ac77d633378130，[原 README](https://github.com/soduiz/SillyTavern-Bodycord/blob/6ef80e057ae84737f10e992045ac77d633378130/README.md)
@@ -42,3 +42,6 @@
 
 ## v0.7.1
 联合推演是串行协调而非一个模型请求或一个计算引擎。手动时间推进增加原版周期结算。备份恢复有限于同一聊天完整 BioFusion 备份，保存失败时尽力回滚；实机持久化未验证。仍有未完成项。
+
+## v0.7.2
+协调期间保持唯一主引擎的注入权限，阻止并行自动触发。
