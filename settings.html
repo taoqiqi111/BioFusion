@@ -1,0 +1,1829 @@
+<div id="bs-biotracker-settings" class="bs-bt-device theme-retro" data-view="home">
+  <div class="bs-bt-hardware-detail bs-bt-metal-corner bs-bt-corner-tl"></div>
+  <div class="bs-bt-hardware-detail bs-bt-metal-corner bs-bt-corner-tr"></div>
+  <div class="bs-bt-hardware-detail bs-bt-screw bs-bt-screw-tl"></div>
+  <div class="bs-bt-hardware-detail bs-bt-screw bs-bt-screw-tr"></div>
+  <div class="bs-bt-hardware-detail bs-bt-screw bs-bt-screw-bl"></div>
+  <div class="bs-bt-hardware-detail bs-bt-screw bs-bt-screw-br"></div>
+
+  <div class="bs-bt-brand" id="bs-bt-brand">Bastneth</div>
+
+  <div class="bs-bt-screen-shell">
+    <div class="bs-bt-screen" id="bs-bt-screen">
+      <div class="bs-bt-screen-header">
+        <span id="bs-bt-time">--:--</span>
+        <span id="bs-bt-title">HOME</span>
+        <div class="bs-bt-header-actions">
+          <button class="bs-bt-help-button" type="button" data-nav-view="help" title="使用说明" aria-label="打开使用说明">?</button>
+          <!-- 讯号格（1.5.4）：SYSTEM 的入口，同时显示连线状态；id 沿用原本底部的齿轮键 -->
+          <button id="bs-bt-system-button" class="bs-bt-signal-button" type="button" data-signal="unknown" title="SYSTEM" aria-label="SYSTEM">
+            <svg viewBox="0 0 20 14" aria-hidden="true">
+              <rect class="bs-bt-signal-bar" x="1" y="10" width="3" height="3" rx="0.6"></rect>
+              <rect class="bs-bt-signal-bar" x="6" y="7" width="3" height="6" rx="0.6"></rect>
+              <rect class="bs-bt-signal-bar" x="11" y="4" width="3" height="9" rx="0.6"></rect>
+              <rect class="bs-bt-signal-bar" x="16" y="1" width="3" height="12" rx="0.6"></rect>
+              <path class="bs-bt-signal-cross" d="M12 2 L19 9 M19 2 L12 9"></path>
+            </svg>
+          </button>
+          <span id="bs-bt-status-icons" class="bs-bt-status-icons" aria-label="battery status" tabindex="0">
+          <svg class="bs-bt-battery-icon" viewBox="0 0 30 14" fill="none" xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true">
+            <rect x="1" y="1" width="24" height="12" rx="2" stroke="currentColor" stroke-width="2"></rect>
+            <rect id="bs-bt-battery-fill" x="4" y="4" width="18" height="6" rx="1" fill="currentColor"></rect>
+            <rect x="26" y="4" width="3" height="6" rx="1" fill="currentColor"></rect>
+          </svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="bs-bt-screen-content" id="bs-bt-viewport">
+        <section id="bs-bt-view-home" class="bs-bt-view is-active" data-view="home">
+          <div class="bs-bt-panel">
+            <div class="bs-bt-menu-grid">
+              <button class="bs-bt-home-tile" type="button" data-nav-view="tracker-preset">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--preset" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">预设</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="worldbook-filter">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--filter" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">排除</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="register">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--register" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">注册</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="skill-catalog">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--skill" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">技能</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="track-list">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--track" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">追踪</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="wardrobe">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--wardrobe" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">衣柜</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="story-calendar">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--calendar" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">日历</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="race-encyclopedia">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--dna" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">百科</span>
+              </button>
+              <button class="bs-bt-home-tile" type="button" data-nav-view="theme">
+                <span class="bs-bt-home-tile__icon bs-bt-home-tile__icon--theme" aria-hidden="true"></span>
+                <span class="bs-bt-home-tile__label">主题</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-help" class="bs-bt-view bs-bt-help" data-view="help">
+          <div class="bs-bt-panel">
+            <h2>使用说明</h2>
+            <p>BS BioTracker 会为已注册角色保存状态，并根据对话更新。初次使用按下面的顺序操作即可。</p>
+            <p>想了解完整的状态与生理机制，请看 <a href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/README.md" target="_blank" rel="noopener noreferrer">docs/mechanics 机制说明</a>。</p>
+
+            <details>
+              <summary>首次设置</summary>
+              <ol>
+                <li>点设备右上角的讯号格进入 SYSTEM，填写 API Base URL、API Key 与模型名称，并选择对应的 API 格式。</li>
+                <li>可按「连接并拉取模型」选择模型；若服务不提供模型列表，直接填写模型名称。</li>
+                <li>勾选「启用异步生理状态追踪」，按「保存设置」。模型应能稳定输出结构化结果。</li>
+              </ol>
+            </details>
+
+            <details>
+              <summary>注册与第一次追踪</summary>
+              <ol>
+                <li>回首页打开「注册」，填写角色名和种族；可在「注册」分页面补充设定，再执行注册。</li>
+                <li>想先建立角色专属繁育心理时，可先在「推演」分页面执行繁育推演；直接注册也可以。</li>
+                <li>打开「追踪」，按「立即分析当前对话」测试一次。完成后点选角色查看结果。</li>
+              </ol>
+            </details>
+
+            <details>
+              <summary>日常查看与时间推进</summary>
+              <p>「追踪」的角色页面有概览、描述、妊娠、经历和心情分栏。异步追踪会在 SYSTEM 设定的触发时机分析新对话，也可随时手动分析。</p>
+              <p>需要让生理时间前进时，进入「日历」页底部填写年、月、周、天、时、分，再执行全角色时间推进。推进前请确认输入的时间跨度。</p>
+            </details>
+
+            <details>
+              <summary>其他入口</summary>
+              <ul>
+                <li>「预设」管理追踪器使用的预设；「排除」控制送给追踪器的世界书条目。</li>
+                <li>「技能」管理技能图鉴；「衣柜」管理角色的衣物和穿着，也能让模型备装。两者可在系统页整个关闭，关闭后入口隐藏，LLM 也看不到相关工具。</li>
+                <li>「日历」看各角色的周期与孕期（往后是推算），页底可推进全角色时间；完整变量（状态、历史与调试工具）从追踪页角色的「变量」进入；「百科」提供种族资料与计算工具；「主题」调整界面。</li>
+              </ul>
+            </details>
+
+            <details>
+              <summary>常见问题</summary>
+              <ul>
+                <li>拉不到模型列表：在 SYSTEM 手动填写模型名称，并检查 API 格式和 Base URL。</li>
+                <li>注册或追踪失败：先确认 API 可用、模型能输出结构化结果，再查看「追踪」中的最新工具调用。</li>
+                <li>从 0.x 升级：v1.0.0 不转换旧存档，请开新聊天。</li>
+              </ul>
+            </details>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-skill-catalog" class="bs-bt-view" data-view="skill-catalog">
+          <div class="bs-bt-panel">
+            <div id="bs-bt-skill-catalog-overview">
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-card-skills-import" class="menu_button" type="button" hidden>从角色卡带入</button>
+                <button id="bs-bt-card-skills-save" class="menu_button" type="button" hidden>存到角色卡</button>
+                <button id="bs-bt-card-skills-remove" class="menu_button" type="button" hidden>清除卡片技能种子</button>
+              </div>
+              <div class="settings_section">
+                <div class="bs-bt-section-title">技能基准 Prompt <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/wardrobe-and-skills.md#技能目錄角色技能與天賦" target="_blank" rel="noopener noreferrer" title="技能基准说明" aria-label="技能基准说明">?</a></div>
+                <textarea id="bs-bt-skill-baseline-prompt" class="text_pole bs-bt-textarea bs-bt-compact-textarea" rows="3" maxlength="4000" placeholder="例如：本聊天只追踪正格冒险中的战斗、生存、探索、交涉与专业技能；不要建立或提升调教、性行为与部位开发技能。"></textarea>
+                <button id="bs-bt-skill-baseline-save" class="menu_button" type="button">保存技能基准</button>
+                <div id="bs-bt-skill-baseline-status" class="bs-bt-inline-status"></div>
+              </div>
+
+              <hr class="sysHR" />
+
+              <div class="settings_section">
+                <div class="bs-bt-section-title">可选预设技能 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/wardrobe-and-skills.md#技能目錄角色技能與天賦" target="_blank" rel="noopener noreferrer" title="预设技能说明" aria-label="预设技能说明">?</a></div>
+                <div class="bs-bt-skill-preset-grid">
+                  <article class="bs-bt-skill-card">
+                    <div class="bs-bt-skill-card__title">部位开发（8）</div>
+                    <div class="bs-bt-skill-card__description">口腔、胸部、外阴、子宫、阴茎、阴囊、后庭、尿道（外阴、子宫要有子宫；阴茎、阴囊要有阴茎，扶她两边都能练）</div>
+                    <button id="bs-bt-skill-preset-development" class="menu_button" type="button">导入部位开发</button>
+                  </article>
+                  <article class="bs-bt-skill-card">
+                    <div class="bs-bt-skill-card__title">行为与倾向（9）</div>
+                    <div class="bs-bt-skill-card__description">前戏、侍奉、自慰、露出、拘束、M/S倾向、情趣玩具、多人行为（两方通用）</div>
+                    <button id="bs-bt-skill-preset-behavior" class="menu_button" type="button">导入行为与倾向</button>
+                  </article>
+                </div>
+              </div>
+
+              <hr class="sysHR" />
+
+              <div id="bs-bt-skill-catalog-list" class="bs-bt-skill-catalog-list"></div>
+
+              <hr class="sysHR" />
+
+              <div class="settings_section bs-bt-skill-definition-form">
+                <div class="bs-bt-section-title">新增技能</div>
+                <label for="bs-bt-skill-definition-name">技能名称</label>
+                <input id="bs-bt-skill-definition-name" class="text_pole" type="text" placeholder="例如：NTR" />
+                <label for="bs-bt-skill-definition-description">定义描述</label>
+                <textarea id="bs-bt-skill-definition-description" class="text_pole bs-bt-textarea bs-bt-compact-textarea" rows="2" placeholder="新增技能必须提供清楚且稳定的定义。"></textarea>
+                <button id="bs-bt-skill-definition-add" class="menu_button" type="button">新增技能</button>
+              </div>
+
+              <div id="bs-bt-skill-catalog-status" class="bs-bt-inline-status"></div>
+            </div>
+
+            <div id="bs-bt-skill-definition-detail" hidden>
+              <div class="settings_section bs-bt-skill-detail-head">
+                <button id="bs-bt-skill-detail-back" class="menu_button" type="button">返回技能列表</button>
+                <div id="bs-bt-skill-detail-title" class="bs-bt-section-title"></div>
+                <label for="bs-bt-skill-detail-name">技能名称</label>
+                <input id="bs-bt-skill-detail-name" class="text_pole" type="text" />
+                <label for="bs-bt-skill-detail-body">适用身体</label>
+                <select id="bs-bt-skill-detail-body" class="text_pole">
+                  <option value="any">通用</option>
+                  <option value="womb">卵方专属（要有阴道、子宫）</option>
+                  <option value="sword">精方专属（要有阴茎）</option>
+                </select>
+                <small>扶她两边都能有；天赋不分身体。</small>
+                <label for="bs-bt-skill-detail-description">技能描述 Prompt <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/wardrobe-and-skills.md#技能目錄角色技能與天賦" target="_blank" rel="noopener noreferrer" title="技能描述说明" aria-label="技能描述说明">?</a></label>
+                <textarea id="bs-bt-skill-detail-description" class="text_pole bs-bt-textarea bs-bt-compact-textarea" rows="3"></textarea>
+                <button id="bs-bt-skill-detail-save" class="menu_button" type="button">保存技能定义</button>
+                <div id="bs-bt-skill-detail-status" class="bs-bt-inline-status"></div>
+              </div>
+              <div id="bs-bt-skill-detail-characters" class="bs-bt-skill-detail-characters"></div>
+              <div id="bs-bt-character-skill-status" class="bs-bt-inline-status"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-theme" class="bs-bt-view" data-view="theme">
+          <div class="bs-bt-panel">
+            <div class="bs-bt-section-title">显示尺寸</div>
+            <div class="bs-bt-size-options" id="bs-bt-size-options">
+              <button type="button" class="bs-bt-size-option" data-device-size-option="phone">手机</button>
+              <button type="button" class="bs-bt-size-option" data-device-size-option="tablet">平板</button>
+            </div>
+
+            <hr class="sysHR" />
+
+            <div class="bs-bt-section-title">字体大小</div>
+            <div class="bs-bt-size-options" id="bs-bt-font-size-options">
+              <button type="button" class="bs-bt-size-option" data-font-size-option="compact">小</button>
+              <button type="button" class="bs-bt-size-option" data-font-size-option="standard">标准</button>
+              <button type="button" class="bs-bt-size-option" data-font-size-option="large">大</button>
+            </div>
+
+            <hr class="sysHR" />
+
+            <div class="bs-bt-section-title">悬浮球</div>
+            <div class="bs-bt-size-options" id="bs-bt-sphere-size-options">
+              <button type="button" class="bs-bt-size-option" data-sphere-size-option="small">小</button>
+              <button type="button" class="bs-bt-size-option" data-sphere-size-option="standard">标准</button>
+              <button type="button" class="bs-bt-size-option" data-sphere-size-option="large">大</button>
+            </div>
+            <div class="bs-bt-setting-toggle-row">
+              <input id="bs-bt-sphere-always" type="checkbox" />
+              <label for="bs-bt-sphere-always" title="关掉时，要先从魔法棒选单打开一次面板，悬浮球才会出现">常驻（一进酒馆就显示）</label>
+            </div>
+
+            <hr class="sysHR" />
+
+            <div class="bs-bt-section-title">主题风格</div>
+            <div class="bs-bt-theme-list" id="bs-bt-theme-list">
+              <button type="button" class="bs-bt-theme-option" data-theme-option="retro">1. 仿真</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="cultivation">2. 修仙</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="fantasy">3. 奇幻</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="cyber-egypt">4. 赛博</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="wasteland">5. 废土</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="sakura">6. 樱花</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="holo">7. 全息</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="gothic">8. 哥特</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="steampunk">9. 蒸汽</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="eldritch">10. 克系</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="ink">11. 水墨</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="constructivism">12. 建构</button>
+              <button type="button" class="bs-bt-theme-option" data-theme-option="iphone">13. 果机</button>
+            </div>
+
+            <div id="bs-bt-backlight-panel" class="bs-bt-backlight-panel" hidden>
+              <hr class="sysHR" />
+              <div id="bs-bt-backlight-title" class="bs-bt-section-title">背光</div>
+              <div class="bs-bt-size-options">
+                <button type="button" class="bs-bt-size-option" data-backlight-option="green">绿</button>
+                <button type="button" class="bs-bt-size-option" data-backlight-option="blue">蓝</button>
+                <button type="button" class="bs-bt-size-option" data-backlight-option="amber">琥珀</button>
+                <button type="button" class="bs-bt-size-option" data-backlight-option="white">白</button>
+              </div>
+            </div>
+
+            <div id="bs-bt-iphone-panel" class="bs-bt-iphone-panel" hidden>
+              <hr class="sysHR" />
+              <div class="bs-bt-section-title">外观</div>
+              <div class="bs-bt-size-options">
+                <button type="button" class="bs-bt-size-option" data-iphone-base-option="light">浅色</button>
+                <button type="button" class="bs-bt-size-option" data-iphone-base-option="dark">深色</button>
+              </div>
+
+              <div class="bs-bt-section-title">强调色</div>
+              <div class="bs-bt-accent-row">
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-accent-option="#0a84ff" style="--swatch:#0a84ff" title="蓝"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-accent-option="#30d158" style="--swatch:#30d158" title="绿"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-accent-option="#ff375f" style="--swatch:#ff375f" title="红"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-accent-option="#ff9f0a" style="--swatch:#ff9f0a" title="橙"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-accent-option="#bf5af2" style="--swatch:#bf5af2" title="紫"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-accent-option="#64d2ff" style="--swatch:#64d2ff" title="青"></button>
+                <input type="color" id="bs-bt-iphone-accent" class="bs-bt-accent-picker" title="自订颜色" />
+              </div>
+
+              <div class="bs-bt-section-title">机身颜色</div>
+              <div class="bs-bt-accent-row">
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-case-option="#c8c2b8" style="--swatch:#c8c2b8" title="原色钛"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-case-option="#5a6a7d" style="--swatch:#5a6a7d" title="蓝色钛"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-case-option="#e5e3df" style="--swatch:#e5e3df" title="白色钛"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-case-option="#3a3a3c" style="--swatch:#3a3a3c" title="黑色钛"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-case-option="#b8a894" style="--swatch:#b8a894" title="沙漠色钛"></button>
+                <button type="button" class="bs-bt-accent-swatch" data-iphone-case-option="#d6bd97" style="--swatch:#d6bd97" title="金"></button>
+                <input type="color" id="bs-bt-iphone-case" class="bs-bt-accent-picker" title="自订机身颜色" />
+              </div>
+
+              <div class="bs-bt-section-title">字体</div>
+              <select id="bs-bt-iphone-font" class="text_pole">
+                <option value="system">系统 (San Francisco / 苹方)</option>
+                <option value="rounded">圆体 (Rounded)</option>
+                <option value="serif">衬线 (思源宋)</option>
+                <option value="mono">等宽 (Mono)</option>
+                <option value="hand">手写 (霞鹜文楷)</option>
+              </select>
+              <small class="bs-bt-inline-status" style="display:block;margin-top:6px;opacity:0.75;">仅套用于「果机」主题；其余 12 套主题的配色与字体是该风格的一部分，不受此处影响。</small>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-system" class="bs-bt-view" data-view="system">
+          <div class="bs-bt-panel">
+            <div class="settings_section">
+              <div class="bs-bt-setting-toggle-row">
+                <input type="checkbox" id="bs-bt-enabled" />
+                <label for="bs-bt-enabled">启用 BioTracker</label>
+              </div>
+              <small>总开关。关闭后不注入状态、不追踪（手动分析也不跑），已有资料保留。只想停掉自动分析时，用追踪页的「AI 回复后自动追踪」。</small>
+            </div>
+
+            <details class="bs-bt-drawer">
+              <summary>API 连接与模型</summary>
+              <div class="bs-bt-drawer__body">
+                <div class="settings_section">
+                  <label for="bs-bt-api-profile-select">连接配置组 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#連接設定" target="_blank" rel="noopener noreferrer" title="连接配置组说明" aria-label="连接配置组说明">?</a></label>
+                  <select id="bs-bt-api-profile-select" class="text_pole">
+                    <option value="">尚未保存配置组</option>
+                  </select>
+                  <div class="bs-bt-api-profile-row">
+                    <input id="bs-bt-api-profile-name" class="text_pole" type="text" maxlength="40" placeholder="配置组名称" />
+                    <button id="bs-bt-api-profile-save" class="menu_button" type="button">保存</button>
+                    <button id="bs-bt-api-profile-delete" class="menu_button" type="button">删除</button>
+                  </div>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-api-url">API Base URL</label>
+                  <input id="bs-bt-api-url" class="text_pole" type="text" placeholder="https://api.example.com/v1（Google AI Studio 可留空）" />
+                  <small id="bs-bt-api-endpoint-preview" class="bs-bt-inline-status" style="display:block;margin-top:4px;opacity:0.85;">端点预览：<code id="bs-bt-api-endpoint-preview-code">—</code></small>
+                  <small style="display:block;margin-top:4px;opacity:0.75;">选「Google AI Studio」时留空就是官方主机，填反代主机则走反代；已带 <code>/v1</code> 或 <code>/v1beta</code> 的网址也认得。</small>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-api-format">API 格式</label>
+                  <select id="bs-bt-api-format" class="text_pole">
+                    <option value="openai_compat">通用（兼容 OpenAI） /chat/completions</option>
+                    <option value="openai_responses">自定义（兼容 OpenAI Responses） /responses</option>
+                    <option value="claude_messages">自定义（兼容 Claude Messages） /messages</option>
+                    <option value="gemini_interactions">自定义（兼容 Gemini Interactions） /interactions</option>
+                    <option value="gemini_generate_content">Google AI Studio（Gemini 原生） /v1beta/models/{模型}:generateContent</option>
+                    <option value="follow_host">跟随酒馆设定</option>
+                  </select>
+                  <div class="bs-bt-setting-toggle-row" style="margin-top:6px;">
+                    <input type="checkbox" id="bs-bt-host-fallback" />
+                    <label for="bs-bt-host-fallback">主连接失败时最后改用酒馆设定</label>
+                  </div>
+                  <small style="display:block;margin-top:2px;opacity:0.75;">默认关。主连接彻底失败时，借酒馆主聊天正在用的模型再跑一次；会花那边的额度、不会先问你，按需开启。</small>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-api-key">API Key</label>
+                  <input id="bs-bt-api-key" class="text_pole" type="password" placeholder="sk-... 或 Google 的 AIza..." />
+                </div>
+
+                <div class="settings_section flex-container gap8 bs-bt-connect-row">
+                  <button id="bs-bt-connect" class="menu_button" type="button">连接并拉取模型</button>
+                  <div id="bs-bt-connect-status" class="bs-bt-connect-status">尚未连接</div>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-model-list">模型列表</label>
+                  <select id="bs-bt-model-list" class="text_pole">
+                    <option value="">请先连接并拉取模型</option>
+                  </select>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-model">模型名称</label>
+                  <input id="bs-bt-model" class="text_pole" type="text" placeholder="gpt-4.1-mini" />
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-temperature-mode">温度 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#溫度與思考強度" target="_blank" rel="noopener noreferrer" title="温度说明" aria-label="温度说明">?</a></label>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <select id="bs-bt-temperature-mode" class="text_pole">
+                      <option value="legacy">沿用旧行为</option>
+                      <option value="omit">不传参数</option>
+                      <option value="manual">手动指定</option>
+                    </select>
+                    <input id="bs-bt-temperature" class="text_pole" type="number" min="0" max="2" step="0.1" placeholder="default" />
+                  </div>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-reasoning-effort">思考强度 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#溫度與思考強度" target="_blank" rel="noopener noreferrer" title="思考强度说明" aria-label="思考强度说明">?</a></label>
+                  <select id="bs-bt-reasoning-effort" class="text_pole">
+                    <option value="minimal">Minimal</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="xhigh">XHigh</option>
+                    <option value="ultra">Ultra</option>
+                    <option value="max">Max</option>
+                    <option value="auto">Auto（自动）</option>
+                  </select>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-reply-format">回复格式 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#回覆格式" target="_blank" rel="noopener noreferrer" title="工具调用对较新的模型有帮助；禁止代码用途的公益站请勿选用工具调用" aria-label="回复格式说明">?</a></label>
+                  <select id="bs-bt-reply-format" class="text_pole">
+                    <option value="plain">原生聊天消息</option>
+                    <option value="formatted">格式化输出</option>
+                    <option value="tools">工具调用退回原生消息</option>
+                    <option value="tools_formatted">工具调用退回格式化输出</option>
+                  </select>
+                </div>
+
+                <details class="bs-bt-drawer bs-bt-drawer--nested bs-bt-decision-api">
+                  <summary>决策模型接口（选填）</summary>
+                  <div class="bs-bt-drawer__body">
+                    <small>只回答预设选项并附概率、不生成文字，很便宜。接口格式是 /v1/systemone，跟上面的聊天接口不同，要另外填。目前用在「修改后重追判断」。</small>
+                    <div id="bs-bt-decision-api-status" class="bs-bt-inline-status" hidden></div>
+                    <label for="bs-bt-edit-gate-url">决策接口地址</label>
+                    <input id="bs-bt-edit-gate-url" class="text_pole" type="text" placeholder="https://example.com/v1/systemone" />
+                    <small>填完整地址，并且要允许网页直接访问（跨域）。</small>
+                    <label for="bs-bt-edit-gate-key">API Key</label>
+                    <input id="bs-bt-edit-gate-key" class="text_pole" type="password" placeholder="sk-..." />
+                    <label for="bs-bt-edit-gate-model">模型名</label>
+                    <input id="bs-bt-edit-gate-model" class="text_pole" type="text" placeholder="决策模型的名称" />
+                    <div class="bs-bt-action-row">
+                      <button id="bs-bt-edit-gate-test" class="menu_button" type="button">测试决策接口</button>
+                    </div>
+                    <small>发一段示例改动（「射在体内」改成「射在小腹上」），看接口能不能用、能不能判断出要重新追踪。</small>
+                    <div id="bs-bt-edit-gate-test-status" class="bs-bt-inline-status"></div>
+                  </div>
+                </details>
+              </div>
+            </details>
+
+            <details class="bs-bt-drawer">
+              <summary>追踪节奏与上下文</summary>
+              <div class="bs-bt-drawer__body">
+                <div class="settings_section">
+                  <label for="bs-bt-mainflow-copy-char-limit">主线复制字数上限</label>
+                  <input id="bs-bt-mainflow-copy-char-limit" class="text_pole" type="number" min="0" step="10000" />
+                  <small>「主流模式」下追踪会复制主线的上下文；超过这个字数先略去旧讯息，再截断系统讯息。角色注册同样受这个上限：先略去较旧的聊天，再从尾端略去世界书条目。0 为不限，随 API 配置组保存。</small>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-poll-ms">轮询间隔（毫秒）</label>
+                  <input id="bs-bt-poll-ms" class="text_pole" type="number" min="800" step="100" />
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-auto-track-every">追踪周期（每 N 条 AI 回复自动追踪一次）</label>
+                  <input id="bs-bt-auto-track-every" class="text_pole" type="number" min="1" max="20" step="1" />
+                  <small>攒够这么多条新的 AI 回复才追踪一次，仍逐楼分析、请求数不变。默认 1：每次回复都更新。「立即分析当前对话」不受限制。</small>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-api-timeout-sec">请求超时（秒，0 = 不限制）</label>
+                  <input id="bs-bt-api-timeout-sec" class="text_pole" type="number" min="0" max="1800" step="10" />
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-context-size">送入分析的最近消息数</label>
+                  <input id="bs-bt-context-size" class="text_pole" type="number" min="2" step="1" />
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-tracker-token-budget">主线注入电池预算（默认 8192 token，仅显示） <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#追蹤節奏" target="_blank" rel="noopener noreferrer" title="注意力预算说明" aria-label="注意力预算说明">?</a></label>
+                  <input id="bs-bt-tracker-token-budget" class="text_pole" type="number" min="500" max="100000" step="1" placeholder="8192" />
+                </div>
+
+                <div class="settings_section">
+                  <button id="bs-bt-open-api-log" class="menu_button" type="button">API 日志</button>
+                  <small>最近 20 次 API 调用的请求与原始回应，追踪或注册出错时可以在这里看模型实际回了什么，也能汇出给作者。只存在这个分页，重新整理就清空。</small>
+                </div>
+              </div>
+            </details>
+
+            <details class="bs-bt-drawer">
+              <summary>导演与叙事表现</summary>
+              <div class="bs-bt-drawer__body">
+                <div class="settings_section">
+                  <label for="bs-bt-narrative-density">生理描写密度</label>
+                  <select id="bs-bt-narrative-density" class="text_pole">
+                    <option value="story">剧情优先</option>
+                    <option value="balanced">平衡（预设）</option>
+                    <option value="immersive">沉浸</option>
+                  </select>
+                  <small>只调需求写不写进剧情，不改累积速度。剧情优先、平衡：日常吃喝拉撒在镜头外自理，正文只写忍着或到极限的；沉浸：每项需求都写。</small>
+                </div>
+
+                <div class="settings_section">
+                  <label for="bs-bt-narrative-style">导演文风</label>
+                  <textarea id="bs-bt-narrative-style" class="text_pole bs-bt-textarea" rows="3" maxlength="500" placeholder="只管生理提示怎么写，不管写不写。例如：生理描写写得湿黏直白，多写气味与触感；或：只用暗示，不写器官名。留空不加。"></textarea>
+                  <small>跟着本楼生理提示一起送给主线；那一楼没有提示就不送。系统规定必须写到的事照样优先。</small>
+                </div>
+
+                <div class="settings_section">
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-genital-detail" type="checkbox" />
+                    <label for="bs-bt-genital-detail">生殖器细节</label>
+                  </div>
+                  <small>预设关。打开后才有：子宫图的外阴分页与处女膜、外口布局与剑外形送进提示词、肛交／双穴／3P 与射精后锁住。关着时插入只记产道，画面与提示词都不提生殖器的样子。</small>
+                </div>
+              </div>
+            </details>
+
+            <details class="bs-bt-drawer">
+              <summary>功能与画面开关</summary>
+              <div class="bs-bt-drawer__body">
+                <div class="settings_section">
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-womb-animation" type="checkbox" />
+                    <label for="bs-bt-womb-animation">子宫图待机动画</label>
+                    <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#功能開關" target="_blank" rel="noopener noreferrer" title="待机动画说明" aria-label="待机动画说明">?</a>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-belly-closeup" type="checkbox" />
+                    <label for="bs-bt-belly-closeup">孕体特写（身体侧面像素画）</label>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-wardrobe-system-enabled" type="checkbox" />
+                    <label for="bs-bt-wardrobe-system-enabled">着衣系统</label>
+                    <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#功能開關" target="_blank" rel="noopener noreferrer" title="着衣系统开关说明" aria-label="着衣系统开关说明">?</a>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-skill-system-enabled" type="checkbox" />
+                    <label for="bs-bt-skill-system-enabled">技能系统</label>
+                    <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#功能開關" target="_blank" rel="noopener noreferrer" title="技能系统开关说明" aria-label="技能系统开关说明">?</a>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-luker-multi-agent-manual-only" type="checkbox" />
+                    <label for="bs-bt-luker-multi-agent-manual-only">Luker 多智能体安全模式</label>
+                    <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#功能開關" target="_blank" rel="noopener noreferrer" title="Luker 安全模式说明" aria-label="Luker 安全模式说明">?</a>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="bs-bt-drawer">
+              <summary>日记与纪录提示词上限</summary>
+              <div class="bs-bt-drawer__body">
+                <div class="settings_section">
+                  <label for="bs-bt-diary-recent-limit">送入分析的单角色最近日记数（设 0 视为关闭日记系统）</label>
+                  <input id="bs-bt-diary-recent-limit" class="text_pole" type="number" min="0" max="20" step="1" />
+                </div>
+                <div id="bs-bt-record-limit-controls" class="bs-bt-reproductive-controls"></div>
+              </div>
+            </details>
+
+            <div class="settings_section flex-container gap8">
+              <button id="bs-bt-save" class="menu_button" type="button">保存设置</button>
+            </div>
+
+            <details class="bs-bt-drawer bs-bt-drawer--danger">
+              <summary>清除追踪状态</summary>
+              <div class="bs-bt-drawer__body">
+                <div class="bs-bt-action-row">
+                  <button id="bs-bt-clear" class="menu_button" type="button">清除当前聊天状态</button>
+                  <button id="bs-bt-clear-all-chats" class="menu_button" type="button">清空所有聊天的追踪状态</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-tracker-preset" class="bs-bt-view" data-view="tracker-preset">
+          <div class="bs-bt-panel">
+            <div class="settings_section">
+              <label for="bs-bt-tracker-preset-list">Tracker 专用预设</label>
+              <select id="bs-bt-tracker-preset-list" class="text_pole">
+                <option value="__bsbt_no_preset__">裸请求（不套用预设）</option>
+              </select>
+            </div>
+            <div id="bs-bt-prompt-toggles" class="bs-bt-prompt-toggles" style="display:none;"></div>
+            <div class="settings_section bs-bt-action-row">
+              <button id="bs-bt-refresh-presets" class="menu_button" type="button">刷新预设列表</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-register" class="bs-bt-view" data-view="register">
+          <div class="bs-bt-panel">
+            <div class="settings_section bs-bt-register-source-section">
+              <label for="bs-bt-register-source">注册来源</label>
+              <select id="bs-bt-register-source" class="text_pole">
+                <option value="">新角色</option>
+              </select>
+              <div id="bs-bt-register-source-summary" class="bs-bt-inline-status">直接注册新角色。</div>
+            </div>
+
+            <div class="settings_section bs-bt-library-section">
+              <label for="bs-bt-library-select">角色库</label>
+              <select id="bs-bt-library-select" class="text_pole">
+                <option value="">（角色库是空的）</option>
+              </select>
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-library-import" class="menu_button" type="button" title="把这一笔的卵方与精方带进这个聊天；这个聊天已有同名的那一部分不带入">带入这个聊天</button>
+                <button id="bs-bt-library-delete" class="menu_button" type="button">从角色库删除</button>
+              </div>
+              <div id="bs-bt-library-status" class="bs-bt-inline-status">在追踪页卵方或精方的「血缘」一栏按「存入角色库」，就能在别的聊天带入，不必重新注册。只带基础资料，怀孕、经期等进度照新聊天重新开始。</div>
+            </div>
+
+            <div class="settings_section">
+              <label for="bs-bt-register-name">注册角色名</label>
+              <input id="bs-bt-register-name" class="text_pole" type="text" placeholder="露比" />
+            </div>
+
+            <div class="settings_section">
+              <label for="bs-bt-register-race">注册种族</label>
+              <div class="bs-bt-race-picker-wrap">
+                <div class="bs-bt-race-input-row">
+                  <input id="bs-bt-register-race" class="text_pole" type="text" value="人类"
+                    placeholder="人类 / 精灵25%x人类75% / [血族]精灵" aria-describedby="bs-bt-register-bloodline-help" />
+                  <button type="button" class="bs-bt-race-picker-button" data-race-picker-target="bs-bt-register-race"
+                    title="种族调色盘" aria-label="种族调色盘">☥</button>
+                </div>
+                <div id="bs-bt-register-race-palette-anchor" data-race-palette-anchor></div>
+                <small id="bs-bt-register-bloodline-help">点调色盘可用滑杆或数字调整比例，其他种族会自动补足至 100%。也可填写 1/4精灵x3/4人类；衍生类型不占份额。</small>
+              </div>
+            </div>
+
+            <div class="settings_section">
+              <div class="bs-bt-track-tabs" id="bs-bt-register-tabs">
+                <button type="button" class="bs-bt-track-tab is-active" data-register-tab="inference">推演</button>
+                <button type="button" class="bs-bt-track-tab" data-register-tab="registry">注册</button>
+                <button type="button" class="bs-bt-track-tab" data-register-tab="sire">精方</button>
+                <button type="button" class="bs-bt-track-tab" data-register-tab="outfit">着衣</button>
+                <button type="button" class="bs-bt-track-tab" data-register-tab="diary">日记</button>
+                <button type="button" class="bs-bt-track-tab" data-register-tab="skills">技能</button>
+              </div>
+            </div>
+
+            <div class="bs-bt-register-page is-active" data-register-page="inference">
+              <div id="bs-bt-breeding-inference-target" class="bs-bt-inference-target" hidden></div>
+              <div class="settings_section">
+                <label for="bs-bt-breeding-inference-prompt">额外推演提示</label>
+                <textarea id="bs-bt-breeding-inference-prompt" class="text_pole bs-bt-textarea" rows="4" placeholder="只影响本次繁育推演。可写特别关注的心理方向、过往经历、关系解释、当前是否应偏向月经期或孕期心理等。"></textarea>
+              </div>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-breeding-inference-run" class="menu_button" type="button">繁育推演</button>
+                <button id="bs-bt-breeding-inference-apply" class="menu_button" type="button">套用至已注册角色</button>
+              </div>
+
+              <hr class="sysHR" />
+
+              <div class="settings_section">
+                <label for="bs-bt-breeding-inference-status">繁育推演</label>
+                <textarea id="bs-bt-breeding-inference-status" class="text_pole bs-bt-textarea bs-bt-status-box"
+                  rows="14">尚未执行繁育推演。直接注册不会生成繁育心理人设。</textarea>
+                <div id="bs-bt-breeding-inference-message" class="bs-bt-inline-status"></div>
+              </div>
+            </div>
+
+            <div class="bs-bt-register-page" data-register-page="registry" hidden>
+              <div class="settings_section">
+                <label for="bs-bt-register-custom-notes">角色补充设定</label>
+                <textarea id="bs-bt-register-custom-notes" class="text_pole bs-bt-textarea" rows="3"
+                  placeholder="仅用于本次角色注册。例如：羊膜绒毛膜为 MCMA、时常泌乳体质、特殊繁殖设定等。"></textarea>
+              </div>
+
+              <details class="settings_section bs-bt-register-body">
+                <summary>身材与鞘（手动指定）</summary>
+                <p class="bs-bt-hint">不勾就交给模型照角色卡判断；卡上没写的母体倾向与胸臀增长倾向由系统抽样。只影响外观、衣服合身与像素图，胸部大小与奶量无关。</p>
+                <div id="bs-bt-register-sheath" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="offset" title="鞘的个人偏移，代表实际舒适的深度：子宫后倾、子宫颈偏低、很浅往负，很深往正。不勾就交给模型照角色卡判断（卡上没写为 0）">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定鞘偏移</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="-1" max="1" step="0.25" value="0" disabled aria-label="手动指定鞘偏移" />
+                  <div class="bs-bt-gestation-slider-scale"><span>浅 −1</span><span>0</span><span>深 +1</span></div>
+                </div>
+                <div class="settings_section" title="产道从哪个口出来。可选种族布局或两种孕夫布局；选择孕夫布局时会同时建立同名精方档案。">
+                  <label for="bs-bt-register-outlet">外口布局</label>
+                  <select id="bs-bt-register-outlet" class="text_pole" aria-describedby="bs-bt-register-outlet-help"></select>
+                  <small id="bs-bt-register-outlet-help">可手动选孕夫的分娩外口；选了会同时建立同名精方档案。</small>
+                </div>
+                <div class="settings_section" title="下腹的育儿袋：产后恢复期幼体在袋里时下腹鼓起。注册后锁住">
+                  <label for="bs-bt-register-pouch">育儿袋</label>
+                  <select id="bs-bt-register-pouch" class="text_pole"></select>
+                </div>
+                <div class="settings_section" title="储精囊：能把精子存起来，之后再放回子宫受精。有＝照种族多快减半（种族本来不会就约 30 天）；没有＝不能储精">
+                  <label for="bs-bt-register-sperm-storage">储精囊</label>
+                  <select id="bs-bt-register-sperm-storage" class="text_pole"></select>
+                </div>
+                <div id="bs-bt-register-egg-quality" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="log2" title="卵子品质的个人基准：每开一轮周期在这附近掷一次；这一轮的品质决定着床、胎儿起始健康与胎重、周期乱不乱。不勾就交给模型照角色卡判断（没写照活力等级）">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定卵子品质</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="-2" max="2" step="0.25" value="0" disabled aria-label="手动指定卵子品质" />
+                  <div class="bs-bt-gestation-slider-scale"><span>很差 ×0.25</span><span>一般 ×1</span><span>极佳 ×4</span></div>
+                </div>
+                <div id="bs-bt-register-birthday" class="settings_section bs-bt-gestation-slider bs-bt-birthday-picker" data-birthday-picker hidden title="生日（设了对话历法才有）：不勾就照角色卡，卡上没写由系统在这一岁里随机落一天；勾了预填一个掷出来的日子，可重掷或自己改">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定生日</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <div class="bs-bt-birthday-row">
+                    <select data-role="month" class="text_pole" disabled aria-label="生日月份"></select>
+                    <input data-role="day" class="text_pole" type="number" min="1" step="1" value="1" disabled aria-label="生日日" />
+                    <span>日</span>
+                    <button data-role="roll" class="menu_button" type="button" disabled title="重掷生日" aria-label="重掷生日">⚄ 重掷</button>
+                  </div>
+                </div>
+                <div id="bs-bt-register-build" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="plain" title="体重比例：身上的量，是肉还是肌肉看活力等级">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定体重比例</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="0" max="100" step="5" value="50" disabled aria-label="手动指定体重比例" />
+                  <div class="bs-bt-gestation-slider-scale"><span>纤瘦 0</span><span>匀称 50</span><span>丰硕 100</span></div>
+                </div>
+                <div id="bs-bt-register-bust" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="plain" title="胸部丰满度：每 10 一个罩杯，0＝AAA、40＝C、100＝I">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定胸部</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="0" max="100" step="5" value="40" disabled aria-label="手动指定胸部" />
+                  <div class="bs-bt-gestation-slider-scale"><span>AAA</span><span>D</span><span>I</span></div>
+                </div>
+                <div id="bs-bt-register-hip" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="plain" title="臀部饱满度：骨盆加臀部">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定臀部</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="0" max="100" step="5" value="50" disabled aria-label="手动指定臀部" />
+                  <div class="bs-bt-gestation-slider-scale"><span>窄 0</span><span>适中 50</span><span>宽大 100</span></div>
+                </div>
+                <div id="bs-bt-register-allocation" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="offset" title="母体倾向：怀孕时养分偏给自己还是胎儿。偏养母的人怀孕会丰腴、臀腿变厚；偏养宝的胎儿长得大、母体消瘦">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定母体倾向</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="-1" max="1" step="0.1" value="0" disabled aria-label="手动指定母体倾向" />
+                  <div class="bs-bt-gestation-slider-scale"><span>偏养母 −1</span><span>平衡</span><span>偏养宝 +1</span></div>
+                </div>
+                <div id="bs-bt-register-bust-gain" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="plain" title="胸部增长倾向：平衡时单胎足月胸部大几个罩杯（荷尔蒙体质，与母体倾向无关）">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定胸部增长倾向</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="0" max="3" step="0.25" value="1.5" disabled aria-label="手动指定胸部增长倾向" />
+                  <div class="bs-bt-gestation-slider-scale"><span>不变 0</span><span>1.5</span><span>3 个罩杯</span></div>
+                </div>
+                <div id="bs-bt-register-hip-gain" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="plain" title="臀部增长倾向：平衡时单胎足月骨盆与臀部变宽几级（每级 10）">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定臀部增长倾向</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <input type="range" data-role="range" min="0" max="2" step="0.25" value="0.5" disabled aria-label="手动指定臀部增长倾向" />
+                  <div class="bs-bt-gestation-slider-scale"><span>不变 0</span><span>1</span><span>2 级</span></div>
+                </div>
+              </details>
+
+              <details class="settings_section">
+                <summary>初始认知纪录（选填）</summary>
+                <p>填写她开局知道、猜测或误解的内容；与真实生理状态分开。留空可正常注册。</p>
+                <div id="bs-bt-initial-cognition-rows"></div>
+                <button id="bs-bt-initial-cognition-add" class="menu_button" type="button">新增一笔</button>
+              </details>
+
+              <details class="settings_section">
+                <summary>妊娠变速（选填）</summary>
+                <div class="bs-bt-setting-toggle-row">
+                  <input id="bs-bt-register-gestation-modifier" type="checkbox" />
+                  <label for="bs-bt-register-gestation-modifier">此角色使用妊娠变速</label>
+                  <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/registration.md#開局已懷孕與特殊效果" target="_blank" rel="noopener noreferrer" title="妊娠变速说明" aria-label="妊娠变速说明">?</a>
+                </div>
+                <div id="bs-bt-register-gestation-slider" hidden></div>
+              </details>
+
+              <details class="settings_section bs-bt-special-fetus">
+                <summary>特殊胎儿来历（选填） <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/registration.md#開局已懷孕與特殊效果" target="_blank" rel="noopener noreferrer" title="特殊胎儿来历说明" aria-label="特殊胎儿来历说明">?</a></summary>
+                <div class="bs-bt-special-list">
+                  <div class="bs-bt-special-item">
+                    <label class="bs-bt-special-head">
+                      <input id="bs-bt-special-toggle-rebirth" type="checkbox" data-special-toggle="rebirth" />
+                      <span class="bs-bt-special-name">胎内回归</span>
+                      <span class="bs-bt-special-mode" data-mode="hard">直接写入</span>
+                    </label>
+                    <div class="bs-bt-special-body" data-special-body="rebirth" hidden>
+                      <small>已出生的角色回到子宫成为一胎。</small>
+                      <input id="bs-bt-special-rebirth" class="text_pole" type="text"
+                        placeholder="回到子宫里的那个人（可填 user 名）" />
+                    </div>
+                  </div>
+
+                  <div class="bs-bt-special-item">
+                    <label class="bs-bt-special-head">
+                      <input id="bs-bt-special-toggle-surrogacy" type="checkbox" data-special-toggle="surrogacy" />
+                      <span class="bs-bt-special-name">代孕／托卵</span>
+                      <span class="bs-bt-special-mode" data-mode="hard">直接写入</span>
+                    </label>
+                    <div class="bs-bt-special-body" data-special-body="surrogacy" hidden>
+                      <small>卵来自别人，承载者只提供子宫、不是遗传母亲。</small>
+                      <input id="bs-bt-special-surrogacy" class="text_pole" type="text"
+                        placeholder="提供卵的那个人" />
+                    </div>
+                  </div>
+
+                  <div class="bs-bt-special-item">
+                    <label class="bs-bt-special-head">
+                      <input id="bs-bt-special-chimera" type="checkbox" data-special-toggle="chimera" data-special-hint="chimera" />
+                      <span class="bs-bt-special-name">嵌合体</span>
+                      <span class="bs-bt-special-mode" data-mode="hint">交给模型</span>
+                    </label>
+                    <div class="bs-bt-special-body" data-special-body="chimera" hidden>
+                      <small>多颗受精卵融合成一个个体。</small>
+                    </div>
+                  </div>
+
+                  <div class="bs-bt-special-item">
+                    <label class="bs-bt-special-head">
+                      <input id="bs-bt-special-identical" type="checkbox" data-special-toggle="identical" data-special-hint="identical" />
+                      <span class="bs-bt-special-name">同卵多胎</span>
+                      <span class="bs-bt-special-mode" data-mode="hint">交给模型</span>
+                    </label>
+                    <div class="bs-bt-special-body" data-special-body="identical" hidden>
+                      <small>一颗受精卵分裂成 2–4 胎。要几组、每组几胎，写在角色补充设定，例如「两颗受精卵，分别分裂成男四胞胎与女三胞胎」。</small>
+                    </div>
+                  </div>
+
+                  <div class="bs-bt-special-item">
+                    <label class="bs-bt-special-head">
+                      <input id="bs-bt-special-superfetation" type="checkbox" data-special-toggle="superfetation" data-special-hint="superfetation" />
+                      <span class="bs-bt-special-name">异期复孕</span>
+                      <span class="bs-bt-special-mode" data-mode="hint">交给模型</span>
+                    </label>
+                    <div class="bs-bt-special-body" data-special-body="superfetation" hidden>
+                      <small>怀孕后又受精一次，晚到那胎发育落后。</small>
+                    </div>
+                  </div>
+
+                  <div class="bs-bt-special-item">
+                    <label class="bs-bt-special-head">
+                      <input id="bs-bt-special-nested" type="checkbox" data-special-toggle="nested" data-special-hint="nested" />
+                      <span class="bs-bt-special-name">孕中孕</span>
+                      <span class="bs-bt-special-mode" data-mode="hint">交给模型</span>
+                    </label>
+                    <div class="bs-bt-special-body" data-special-body="nested" hidden>
+                      <small>一颗胎儿长在另一颗胎儿体内。</small>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details class="settings_section bs-bt-register-fold">
+                <summary title="注册时 normalDescription 的默认写法规则">基本描述规则 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/character-systems.md" target="_blank" rel="noopener noreferrer" title="描述规则说明（字段名前加 * 是即时状态）" aria-label="描述规则说明">?</a></summary>
+                <textarea id="bs-bt-registry-normal-description" class="text_pole bs-bt-textarea" rows="7" aria-label="注册默认 normalDescription 规则"></textarea>
+              </details>
+
+              <details class="settings_section bs-bt-register-fold">
+                <summary title="注册时 pregnantDescription 的默认写法规则">孕态描述规则</summary>
+                <textarea id="bs-bt-registry-pregnant-description" class="text_pole bs-bt-textarea" rows="8" aria-label="注册默认 pregnantDescription 规则"></textarea>
+              </details>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-register-run" class="menu_button" type="button">注册当前角色</button>
+                <button id="bs-bt-register-run-bundle" class="menu_button" type="button">一次注册（含日记、技能）</button>
+                <button id="bs-bt-register-run-body" class="menu_button" type="button" title="已注册的角色重新照角色卡判断体重、胸、臀、母体倾向与胸臀增长倾向，只改这几项，其他资料不动。身材拉杆勾了的以拉杆为准">只补身材</button>
+              </div>
+              <small><span id="bs-bt-register-bundle-note"></span> <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/registration.md#註冊頁的幾條路徑" target="_blank" rel="noopener noreferrer" title="一次注册说明" aria-label="一次注册说明">?</a></small>
+
+              <hr class="sysHR" />
+
+              <div class="settings_section">
+                <div class="bs-bt-status-title">注册状态</div>
+                <pre id="bs-bt-register-status"
+                  class="bs-bt-status-box">输入名字与 Description 规则后发送注册请求，完成后可在“完整变量”查看该角色状态变量。</pre>
+              </div>
+            </div>
+            <div class="bs-bt-register-page" data-register-page="sire" hidden>
+              <div class="settings_section">
+                <label for="bs-bt-sire-select">精方档案 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/registration.md#精方檔案" target="_blank" rel="noopener noreferrer" title="精方说明" aria-label="精方说明">?</a></label>
+                <select id="bs-bt-sire-select" class="text_pole">
+                  <option value="">新精方</option>
+                </select>
+              </div>
+
+              <div id="bs-bt-sire-futa-note" class="bs-bt-inline-status" hidden>同名卵方已注册（扶她）：只存精子品质，其余读卵方。</div>
+
+              <div class="settings_section">
+                <label for="bs-bt-sire-custom-notes">角色补充设定</label>
+                <textarea id="bs-bt-sire-custom-notes" class="text_pole bs-bt-textarea" rows="3"
+                  placeholder="可留空。例如：他是卡里的男主，三十出头，身高 195 cm"></textarea>
+              </div>
+
+              <div id="bs-bt-sire-quality" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="log2" title="档案上的精子品质，影响受孕、留存与排出；射精当下另乘季节、精力周期、存量与禁欲。不勾就交给模型判断（一般为 1）">
+                <div class="bs-bt-gestation-slider-head">
+                  <span class="bs-bt-slider-title"><label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定精子品质</label> <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/registration.md#精方檔案" target="_blank" rel="noopener noreferrer" title="精子品质说明" aria-label="精子品质说明">?</a></span>
+                  <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                </div>
+                <input type="range" data-role="range" min="-2" max="2" step="0.25" value="0" disabled aria-label="手动指定精子品质" />
+                <div class="bs-bt-gestation-slider-scale"><span>稀薄 ×0.25</span><span>一般 ×1</span><span>极旺 ×4</span></div>
+              </div>
+
+              <div id="bs-bt-sire-sword" class="settings_section bs-bt-gestation-slider" data-override-slider data-scale="offset" title="剑 ＝ 体型 ＋ 偏移：比同体型的人大或小几级。不勾就交给模型照角色卡判断（一般为 0）">
+                <div class="bs-bt-gestation-slider-head">
+                  <span class="bs-bt-slider-title"><label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定剑偏移</label> <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/registration.md#精方檔案" target="_blank" rel="noopener noreferrer" title="剑偏移说明" aria-label="剑偏移说明">?</a></span>
+                  <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                </div>
+                <input type="range" data-role="range" min="-2" max="2" step="0.5" value="0" disabled aria-label="手动指定剑偏移" />
+                <div class="bs-bt-gestation-slider-scale"><span>小 −2</span><span>0</span><span>大 +2</span></div>
+              </div>
+
+              <div class="settings_section" title="每次射精量是同体型的人的几倍（体型大的本来就射得多）。模型照平常给量，系统乘上这个倍率；之后可在变量页改">
+                <label for="bs-bt-sire-volume">精量</label>
+                <select id="bs-bt-sire-volume" class="text_pole">
+                  <option value="">交给模型</option>
+                  <option value="0.5">少 ×0.5</option>
+                  <option value="1">一般 ×1</option>
+                  <option value="2">多 ×2</option>
+                  <option value="4">很多 ×4</option>
+                  <option value="8">夸张 ×8</option>
+                </select>
+              </div>
+
+              <div id="bs-bt-sire-birthday" class="settings_section bs-bt-gestation-slider bs-bt-birthday-picker" data-birthday-picker hidden title="生日（设了对话历法才有）：不勾就照角色卡，卡上没写由系统在这一岁里随机落一天；勾了预填一个掷出来的日子，可重掷或自己改；扶她的生日在卵方那份">
+                  <div class="bs-bt-gestation-slider-head">
+                    <label class="bs-bt-gestation-slider-freeze"><input type="checkbox" data-role="manual" /> 手动指定生日</label>
+                    <span data-role="value" class="bs-bt-slider-value">交给模型</span>
+                  </div>
+                  <div class="bs-bt-birthday-row">
+                    <select data-role="month" class="text_pole" disabled aria-label="生日月份"></select>
+                    <input data-role="day" class="text_pole" type="number" min="1" step="1" value="1" disabled aria-label="生日日" />
+                    <span>日</span>
+                    <button data-role="roll" class="menu_button" type="button" disabled title="重掷生日" aria-label="重掷生日">⚄ 重掷</button>
+                  </div>
+                </div>
+
+              <details class="settings_section bs-bt-register-fold">
+                <summary title="注册精方时 normalDescription 的默认写法规则">精方描述规则</summary>
+                <textarea id="bs-bt-registry-sire-description" class="text_pole bs-bt-textarea" rows="5" aria-label="精方描述规则"></textarea>
+              </details>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-sire-register" class="menu_button" type="button">注册精方</button>
+                <button id="bs-bt-sire-delete" class="menu_button" type="button" disabled>删除精方</button>
+              </div>
+              <div id="bs-bt-sire-status" class="bs-bt-inline-status"></div>
+            </div>
+
+            <div class="bs-bt-register-page" data-register-page="outfit" hidden>
+              <div class="settings_section">
+                <label for="bs-bt-register-outfit-prompt">起始着衣细则</label>
+                <textarea id="bs-bt-register-outfit-prompt" class="text_pole bs-bt-textarea" rows="5"
+                  placeholder="例如：孕晚期仍硬穿孕前那件修身连衣裙，腰腹绷得很紧；腿上套着一双黑色丝袜。"></textarea>
+              </div>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-register-outfit-generate" class="menu_button" type="button">生成着衣</button>
+                <button id="bs-bt-register-outfit-write" class="menu_button" type="button">写入着衣</button>
+              </div>
+
+              <hr class="sysHR" />
+
+              <div class="settings_section">
+                <label for="bs-bt-register-outfit-result">着衣预览</label>
+                <textarea id="bs-bt-register-outfit-result" class="text_pole bs-bt-textarea" rows="14"
+                  placeholder="生成结果会显示为 JSON；确认或修改后再写入。"></textarea>
+                <div id="bs-bt-register-outfit-status" class="bs-bt-inline-status">角色必须先完成注册。写入会把这套衣物收进衣柜并设为当前穿着。</div>
+              </div>
+            </div>
+            <div class="bs-bt-register-page" data-register-page="diary" hidden>
+              <div class="settings_section">
+                <label for="bs-bt-diary-writing-prompt">日记写作规则</label>
+                <textarea id="bs-bt-diary-writing-prompt" class="text_pole bs-bt-textarea" rows="5"
+                  placeholder="例如：日记要有事后整理感，至少两段；包含事件、身体感受、自我解释、情绪反刍，不要写成即时心声。"></textarea>
+              </div>
+              <div class="settings_section">
+                <label for="bs-bt-diary-date">日期（可选）</label>
+                <input id="bs-bt-diary-date" class="text_pole" type="text"
+                  placeholder="留空时由 AI 依故事上下文填写" />
+              </div>
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-diary-generate" class="menu_button" type="button">生成日记</button>
+                <button id="bs-bt-diary-apply" class="menu_button" type="button">写入日记</button>
+              </div>
+              <div class="settings_section">
+                <label for="bs-bt-diary-result">日记预览</label>
+                <textarea id="bs-bt-diary-result" class="text_pole bs-bt-textarea" rows="14"
+                  placeholder="生成结果会显示为 JSON，可修改 time 与 content 后再写入。"></textarea>
+                <div id="bs-bt-diary-status" class="bs-bt-inline-status">角色必须已注册，且同一故事日尚未写过日记。</div>
+              </div>
+            </div>
+            <div class="bs-bt-register-page" data-register-page="skills" hidden>
+              <div class="settings_section">
+                <label for="bs-bt-register-skill-prompt">额外技能／天赋提示</label>
+                <textarea id="bs-bt-register-skill-prompt" class="text_pole bs-bt-textarea" rows="5"
+                  placeholder="例如：她从小接受剑术训练，初始剑术 Lv2；对魔力感知很有天赋，但尚未正式觉醒相关技能。"></textarea>
+              </div>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-register-skill-generate" class="menu_button" type="button">生成技能／天赋</button>
+                <button id="bs-bt-register-skill-write" class="menu_button" type="button">写入技能／天赋</button>
+              </div>
+
+              <hr class="sysHR" />
+
+              <div class="settings_section">
+                <label for="bs-bt-register-skill-result">技能／天赋预览</label>
+                <textarea id="bs-bt-register-skill-result" class="text_pole bs-bt-textarea" rows="14"
+                  placeholder="生成结果会显示为 JSON；确认或修改后再写入角色。"></textarea>
+                <div id="bs-bt-register-skill-status" class="bs-bt-inline-status">角色必须先完成注册，才能生成并写入初始技能／天赋。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-track-list" class="bs-bt-view" data-view="track-list">
+          <div class="bs-bt-panel">
+            <div class="settings_section">
+              <div class="bs-bt-track-tabs bs-bt-track-kind-tabs" id="bs-bt-track-kind-tabs">
+                <button type="button" class="bs-bt-track-tab is-active" data-track-kind="female">卵方</button>
+                <button type="button" class="bs-bt-track-tab" data-track-kind="sire">精方</button>
+              </div>
+              <div id="bs-bt-track-character-list" class="bs-bt-track-character-list"></div>
+            </div>
+
+            <div class="settings_section">
+              <div class="bs-bt-status-title bs-bt-status-title--with-action">最新工具调用<button id="bs-bt-track-open-api-log" class="menu_button bs-bt-api-log-link" type="button" title="查看最近 API 请求的原始回应">API 日志</button></div>
+              <div id="bs-bt-track-poll-wait" class="bs-bt-inline-status"></div>
+              <div id="bs-bt-track-last-call" class="bs-bt-status-box">尚无数据</div>
+            </div>
+
+            <div class="settings_section bs-bt-action-row">
+              <button id="bs-bt-run" class="menu_button" type="button">立即分析当前对话</button>
+              <div class="bs-bt-setting-toggle-row">
+                <input type="checkbox" id="bs-bt-auto-track" />
+                <label for="bs-bt-auto-track">AI 回复后自动追踪</label>
+              </div>
+              <small>关闭后重 roll 正文不会再自动分析，要分析时按上面的按钮；状态注入照常。</small>
+              <div class="bs-bt-setting-toggle-row">
+                <input type="checkbox" id="bs-bt-time-flow" />
+                <label for="bs-bt-time-flow">时间推进</label>
+              </div>
+              <small>关掉就冻结时间轴：追踪不推进时间，经期、孕期、受孕都停住。适合穿越、回到过去的剧情；手动「全角色时间推进」不受影响。</small>
+              <div class="bs-bt-setting-toggle-row">
+                <input type="checkbox" id="bs-bt-track-skip-latest" />
+                <label for="bs-bt-track-skip-latest">最新一楼不追踪</label>
+              </div>
+              <small>最新一条 AI 回复先不追，等下一条出来再追，重 roll、用铅笔改都不花请求。代价是主线看到的状态慢一楼。开了就用不到下面的修改后重追判断；手动分析照样追到最新一楼。</small>
+              <div class="bs-bt-setting-toggle-row">
+                <input type="checkbox" id="bs-bt-edit-gate-enabled" />
+                <label for="bs-bt-edit-gate-enabled">修改后重追判断</label>
+              </div>
+              <small>改了最新一楼 AI 回复后，先让决策模型看改动有没有动到性行为、时间、衣着、身体状况这类事；没动就沿用上次的追踪结果，判断不了就照常重追。</small>
+              <div id="bs-bt-edit-gate-entry" class="bs-bt-action-row" hidden>
+                <button class="menu_button" type="button" data-nav-view="edit-gate">修改后重追判断设置</button>
+              </div>
+            </div>
+
+            <div class="bs-bt-track-list-note">说明：离场角色会以精简状态发送给追踪器；点击仍可查看资料，并可在调试面板手动切回在场。</div>
+
+            <div class="settings_section">
+              <label for="bs-bt-targets">优先追踪角色名（逗号或换行分隔，可留空）</label>
+              <input id="bs-bt-targets" class="text_pole" type="text" placeholder="艾莉丝,露比" />
+              <small>填写后，追踪器会先检查这些角色的剧情与在场状态；留空则平等追踪全部已注册角色。</small>
+            </div>
+
+            <div class="settings_section" hidden>
+              <label for="bs-bt-system-prompt">角色提示词 / 异步分析系统提示词</label>
+              <textarea id="bs-bt-system-prompt" class="text_pole bs-bt-textarea" rows="10"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-edit-gate" class="bs-bt-view" data-view="edit-gate">
+          <div class="bs-bt-panel">
+            <div class="settings_section bs-bt-action-row">
+              <button id="bs-bt-edit-gate-back" class="menu_button" type="button">返回追踪</button>
+            </div>
+
+            <div class="settings_section">
+              <small>用铅笔改了最新一楼 AI 回复后，先把改动前后的差异交给决策模型，按性行为、避孕、经过时间、衣着、在场角色、月经怀孕等身体状况，以及进食、排泄、睡眠、清洁逐项判断有没有变；都没变就沿用上次的追踪结果，不再重新追踪。只看最新一楼。只改了空白或标点（数字里的除外）时不用问模型；在末尾接着写（续写）或大段改写照常重新追踪。判断失败、20 秒内没有回应或下面没填好时，也照常重新追踪。</small>
+              <div id="bs-bt-edit-gate-status" class="bs-bt-inline-status" hidden></div>
+            </div>
+
+            <div class="settings_section">
+              <small>决策接口（地址、Key、模型名）在系统页设定，所有用到决策模型的功能共用。</small>
+              <div class="bs-bt-action-row">
+                <button class="menu_button" type="button" data-nav-view="system">到系统页设定决策接口</button>
+              </div>
+            </div>
+
+            <div class="settings_section">
+              <div class="bs-bt-status-title">高级参数</div>
+              <label for="bs-bt-edit-gate-keep-floors">保留最近几楼的正文</label>
+              <input id="bs-bt-edit-gate-keep-floors" class="text_pole" type="number" min="1" max="10" step="1" />
+              <small>追踪时记下最近几楼 AI 回复的正文（1–10，默认 3）。删掉最新几楼后，再改变成最新的那一楼也能判断；只保留 1 楼时，这种情况照常重新追踪。</small>
+              <label for="bs-bt-edit-gate-threshold">判为要重新追踪的概率（%）</label>
+              <input id="bs-bt-edit-gate-threshold" class="text_pole" type="number" min="1" max="99" step="1" />
+              <small>任意一项「改变了」的概率达到这个值就重新追踪（1–99，默认 60）。调低更容易重新追踪，调高更容易沿用上次的结果。</small>
+            </div>
+
+          </div>
+        </section>
+
+        <section id="bs-bt-view-wardrobe" class="bs-bt-view" data-view="wardrobe">
+          <div class="bs-bt-panel">
+            <div id="bs-bt-wardrobe-head" class="settings_section bs-bt-wardrobe-character-title" hidden>
+              <button class="menu_button" type="button" data-wardrobe-back>返回角色列表</button>
+              <div id="bs-bt-wardrobe-head-name" class="bs-bt-wardrobe-page-title"></div>
+            </div>
+            <div id="bs-bt-wardrobe-tabs-section" class="settings_section" hidden>
+              <div class="bs-bt-track-tabs bs-bt-wardrobe-tabs" id="bs-bt-wardrobe-tabs">
+                <button type="button" class="bs-bt-track-tab is-active" data-wardrobe-tab="characters">衣柜</button>
+                <button type="button" class="bs-bt-track-tab" data-wardrobe-tab="prep">备装</button>
+              </div>
+            </div>
+            <div id="bs-bt-wardrobe-characters-page" class="settings_section">
+              <div id="bs-bt-wardrobe-list" class="bs-bt-wardrobe-list"></div>
+            </div>
+            <div id="bs-bt-wardrobe-add-modal" class="bs-bt-race-editor-modal" hidden>
+              <div class="bs-bt-race-editor-dialog">
+                <div class="bs-bt-race-editor-head">
+                  <div id="bs-bt-wardrobe-add-title" class="bs-bt-status-title">新增衣物</div>
+                  <button id="bs-bt-wardrobe-add-close" class="bs-bt-race-close-button" type="button" aria-label="关闭新增衣物">×</button>
+                </div>
+                <div id="bs-bt-wardrobe-add-page"></div>
+              </div>
+            </div>
+            <div id="bs-bt-wardrobe-prep-page" hidden>
+              <div class="settings_section">
+                <small>让模型代入这名角色补充或整理长期衣柜。 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/wardrobe-and-skills.md#兩個服裝工具" target="_blank" rel="noopener noreferrer" title="备装说明" aria-label="备装说明">?</a></small>
+              </div>
+
+              <div class="settings_section">
+                <label for="bs-bt-wardrobe-prep-prompt">备装要求（可选）</label>
+                <textarea id="bs-bt-wardrobe-prep-prompt" class="text_pole bs-bt-textarea" rows="5" placeholder="例如：增加一件符合发条朋克的外套和鞋子；肚子大了，把穿不下的修身衣服丢掉，补两套孕妇装。"></textarea>
+              </div>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-wardrobe-prep-run" class="menu_button" type="button">生成备装</button>
+                <button id="bs-bt-wardrobe-prep-apply" class="menu_button" type="button">套用备装</button>
+              </div>
+
+              <div class="settings_section">
+                <label for="bs-bt-wardrobe-prep-json">备装 JSON</label>
+                <textarea id="bs-bt-wardrobe-prep-json" class="text_pole bs-bt-textarea" rows="16" placeholder="items 是要新增的衣物，remove 是要丢掉的衣物；生成后可手动微调再套用。"></textarea>
+              </div>
+
+              <div class="settings_section">
+                <div class="bs-bt-status-title">备装状态</div>
+                <pre id="bs-bt-wardrobe-prep-status" class="bs-bt-status-box">备装不会改变当前穿着；丢掉衣物前可在 JSON 的 remove 里删掉不想丢的。</pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-worldbook-filter" class="bs-bt-view" data-view="worldbook-filter">
+          <div class="bs-bt-panel">
+            <div class="settings_section">
+              <label for="bs-bt-tracker-worldbook-mode">传输模式</label>
+              <select id="bs-bt-tracker-worldbook-mode" class="text_pole">
+                <option value="mainflow">主流模式：只送酒馆这一刻触发的条目，可手动排除</option>
+                <option value="allowlist_all">参考模式：默认全排除，仅传输手动指定条目（可包含 disabled）</option>
+              </select>
+            </div>
+
+            <div class="settings_section bs-bt-worldbook-scope-tabs" id="bs-bt-worldbook-scope-tabs">
+              <button class="bs-bt-track-tab is-active" type="button" data-worldbook-scope-tab="character">角色世界书(主+附加)</button>
+              <button class="bs-bt-track-tab" type="button" data-worldbook-scope-tab="global">全域世界书</button>
+            </div>
+
+            <div class="bs-bt-worldbook-scope-panel is-active" data-worldbook-scope-panel="character">
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-worldbook-clear-all" class="menu_button" type="button">清空角色文本框</button>
+              </div>
+
+              <div class="settings_section">
+                <div class="bs-bt-status-title">角色世界书（主书+附加）条目</div>
+                <small>附加知识书条目显示为「书名 :: 条目名」。</small>
+                <input id="bs-bt-worldbook-entry-search" class="text_pole" type="text" placeholder="搜索条目名/附加书名" style="margin-bottom:8px;" />
+                <div id="bs-bt-worldbook-entry-list" class="bs-bt-theme-list"></div>
+              </div>
+
+              <div class="settings_section">
+                <label for="bs-bt-worldbook-filter-input" id="bs-bt-worldbook-filter-input-label">角色可排除</label>
+                <textarea id="bs-bt-worldbook-filter-input" class="text_pole bs-bt-textarea" rows="6" placeholder="每行一个条目名；附加书条目建议用「书名 :: 条目名」。正常模式下，这些条目会从 worldbook 传输中排除。"></textarea>
+              </div>
+            </div>
+
+            <div class="bs-bt-worldbook-scope-panel" data-worldbook-scope-panel="global">
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-global-worldbook-clear-all" class="menu_button" type="button">清空全域文本框</button>
+              </div>
+
+              <div class="settings_section">
+                <div class="bs-bt-status-title" id="bs-bt-global-worldbook-title">全域世界书条目</div>
+                <input id="bs-bt-global-worldbook-entry-search" class="text_pole" type="text" placeholder="搜索全域书名或条目名" style="margin-bottom:8px;" />
+                <div id="bs-bt-global-worldbook-entry-list" class="bs-bt-theme-list"></div>
+              </div>
+
+              <div class="settings_section">
+                <label for="bs-bt-global-worldbook-filter-input" id="bs-bt-global-worldbook-filter-input-label">全域可排除</label>
+                <textarea id="bs-bt-global-worldbook-filter-input" class="text_pole bs-bt-textarea" rows="6" placeholder="每行一个“书名 :: 条目名”。正常模式下，这些全域条目会从 worldbook 传输中排除。"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-track-sire" class="bs-bt-view" data-view="track-sire">
+          <div class="bs-bt-panel">
+            <div class="settings_section bs-bt-action-row">
+              <button id="bs-bt-track-sire-back" class="menu_button" type="button">返回人物清单</button>
+            </div>
+            <div id="bs-bt-track-sire-content" class="settings_section bs-bt-track-content"></div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-track-char" class="bs-bt-view" data-view="track-char">
+          <div class="bs-bt-panel">
+            <div class="settings_section bs-bt-action-row">
+              <button id="bs-bt-track-back" class="menu_button" type="button">返回人物清单</button>
+            </div>
+
+            <div class="settings_section">
+              <div class="bs-bt-track-dashboard">
+                <div class="bs-bt-track-tabs" id="bs-bt-track-tabs">
+                  <button type="button" class="bs-bt-track-tab" data-track-tab="overview">概览</button>
+                  <button type="button" class="bs-bt-track-tab" data-track-tab="description">描述</button>
+                  <button type="button" class="bs-bt-track-tab" data-track-tab="pregnancy">妊娠</button>
+                  <button type="button" class="bs-bt-track-tab" data-track-tab="experience">经历</button>
+                  <button type="button" class="bs-bt-track-tab" data-track-tab="diary">心情</button>
+                </div>
+                <div id="bs-bt-track-content" class="bs-bt-track-content"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-story-calendar" class="bs-bt-view" data-view="story-calendar">
+          <div class="bs-bt-panel">
+            <div class="settings_section bs-bt-story-calendar">
+              <div class="bs-bt-story-calendar__head">
+                <button id="bs-bt-story-calendar-prev" class="menu_button" type="button" aria-label="上个月">◂</button>
+                <div class="bs-bt-story-calendar__title">
+                  <div id="bs-bt-story-calendar-title" class="bs-bt-status-title"></div>
+                  <div id="bs-bt-story-calendar-subtitle" class="bs-bt-inline-status"></div>
+                </div>
+                <button id="bs-bt-story-calendar-next" class="menu_button" type="button" aria-label="下个月">▸</button>
+              </div>
+              <details class="bs-bt-story-calendar__picker">
+                <summary id="bs-bt-story-calendar-people-summary">角色</summary>
+                <div id="bs-bt-story-calendar-people" class="bs-bt-story-calendar__people"></div>
+              </details>
+              <div id="bs-bt-story-calendar-grid" class="bs-bt-story-calendar__grid" role="grid"></div>
+              <div id="bs-bt-story-calendar-legend" class="bs-bt-story-calendar__legend"></div>
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-story-calendar-today" class="menu_button" type="button">回到今天</button>
+                <button id="bs-bt-story-calendar-settings" class="menu_button" type="button">设定历法</button>
+                <button id="bs-bt-story-calendar-vars" class="menu_button" type="button">完整变量</button>
+              </div>
+            </div>
+
+            <hr class="sysHR" />
+
+            <div class="settings_section">
+              <div class="bs-bt-status-title">全角色时间推进</div>
+
+              <div style="display: grid; gap: 8px;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                  <label>
+                    <div style="text-align: center; font-size: 0.85em; margin-bottom: 2px;">年</div><input
+                      id="bs-bt-time-year" type="number" class="text_pole" value="0" min="0"
+                      style="text-align: center;" />
+                  </label>
+                  <label>
+                    <div style="text-align: center; font-size: 0.85em; margin-bottom: 2px;">月</div><input
+                      id="bs-bt-time-month" type="number" class="text_pole" value="0" min="0"
+                      style="text-align: center;" />
+                  </label>
+                  <label>
+                    <div style="text-align: center; font-size: 0.85em; margin-bottom: 2px;">周</div><input
+                      id="bs-bt-time-week" type="number" class="text_pole" value="0" min="0"
+                      style="text-align: center;" />
+                  </label>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                  <label>
+                    <div style="text-align: center; font-size: 0.85em; margin-bottom: 2px;">天</div><input
+                      id="bs-bt-time-day" type="number" class="text_pole" value="0" min="0"
+                      style="text-align: center;" />
+                  </label>
+                  <label>
+                    <div style="text-align: center; font-size: 0.85em; margin-bottom: 2px;">时</div><input
+                      id="bs-bt-time-hour" type="number" class="text_pole" value="0" min="0"
+                      style="text-align: center;" />
+                  </label>
+                  <label>
+                    <div style="text-align: center; font-size: 0.85em; margin-bottom: 2px;">分</div><input
+                      id="bs-bt-time-minute" type="number" class="text_pole" value="0" min="0"
+                      style="text-align: center;" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings_section bs-bt-action-row" style="margin-top:12px;">
+                <button id="bs-bt-time-lapse-submit" class="menu_button" type="button">推进所有角色</button>
+              </div>
+
+              <pre id="bs-bt-time-lapse-status" class="bs-bt-status-box"
+                style="margin-top:12px;">准备就绪：这里会推进当前聊天内所有已注册角色的生理时间。</pre>
+            </div>
+
+          </div>
+        </section>
+
+        <section id="bs-bt-view-full-state" class="bs-bt-view" data-view="full-state">
+          <div class="bs-bt-panel">
+
+            <div class="settings_section">
+              <div class="bs-bt-status-title">完整变量</div>
+              <div id="bs-bt-home-full-state-list" class="bs-bt-theme-list"></div>
+            </div>
+
+            <hr class="sysHR" />
+
+            <div class="settings_section">
+              <div class="bs-bt-track-tabs bs-bt-full-state-tabs" id="bs-bt-full-state-tabs">
+                <button type="button" class="bs-bt-track-tab" data-full-state-tab="variables">变量</button>
+                <button type="button" class="bs-bt-track-tab" data-full-state-tab="debug">调试</button>
+                <button type="button" class="bs-bt-track-tab" data-full-state-tab="history">快照</button>
+                <button type="button" class="bs-bt-track-tab" data-full-state-tab="appearance">外观</button>
+              </div>
+            </div>
+
+            <div id="bs-bt-full-state-vars-panel" class="settings_section">
+              <div class="bs-bt-status-title">变量内容</div>
+              <textarea id="bs-bt-full-state-output" class="text_pole bs-bt-textarea" rows="18" spellcheck="false">请选择角色查看完整变量。</textarea>
+              <div id="bs-bt-full-state-edit-status" class="bs-bt-inline-status">可直接编辑 JSON，应用前会检查格式与基础结构。</div>
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-full-state-apply" class="menu_button" type="button" disabled>应用修改</button>
+                <button id="bs-bt-full-state-reset" class="menu_button" type="button" disabled>重置显示</button>
+              </div>
+
+              <div id="bs-bt-child-move-section" class="settings_section" hidden>
+                <div class="bs-bt-status-title">搬移孩子记录</div>
+                <label for="bs-bt-child-move-source">要搬走的孩子</label>
+                <select id="bs-bt-child-move-source" class="text_pole"></select>
+                <label for="bs-bt-child-move-target">转交给（归属方）</label>
+                <select id="bs-bt-child-move-target" class="text_pole"></select>
+                <div id="bs-bt-child-move-status" class="bs-bt-inline-status">只能转交给 provider 指定且已注册的归属方。</div>
+                <div class="settings_section bs-bt-action-row">
+                  <button id="bs-bt-child-move-apply" class="menu_button" type="button">搬移</button>
+                </div>
+              </div>
+
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-full-state-unregister" class="menu_button" type="button" disabled>注销当前角色</button>
+              </div>
+            </div>
+
+            <div id="bs-bt-full-state-history-panel" class="settings_section" hidden>
+              <div class="bs-bt-status-title">状态回溯（唯读）</div>
+              <label for="bs-bt-history-snapshot">快照</label>
+              <select id="bs-bt-history-snapshot" class="text_pole"></select>
+              <label class="checkbox_label" for="bs-bt-history-diff-only">
+                <input id="bs-bt-history-diff-only" type="checkbox" />
+                <span>只看与目前的差异</span>
+              </label>
+              <pre id="bs-bt-history-output" class="bs-bt-status-box">请选择角色。</pre>
+              <div id="bs-bt-history-status" class="bs-bt-inline-status">只保留最近 24 份楼层快照，仅供查看，不会改动目前状态。</div>
+            </div>
+
+            <div id="bs-bt-full-state-appearance-panel" class="settings_section" hidden>
+              <div class="bs-bt-status-title">外观</div>
+              <div id="bs-bt-full-state-appearance"></div>
+            </div>
+
+            <div id="bs-bt-full-state-debug-section" class="settings_section">
+              <div class="bs-bt-status-title">调试工具</div>
+              <div id="bs-bt-full-state-debug-panel"></div>
+            </div>
+
+            <div id="bs-bt-full-state-confirm" class="settings_section" style="display:none;">
+              <div class="bs-bt-status-title">注销确认</div>
+              <pre id="bs-bt-full-state-confirm-text" class="bs-bt-status-box">请选择角色。</pre>
+              <div class="settings_section bs-bt-action-row">
+                <button id="bs-bt-full-state-confirm-yes" class="menu_button" type="button">确认注销</button>
+                <button id="bs-bt-full-state-confirm-no" class="menu_button" type="button">取消</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="bs-bt-view-race-encyclopedia" class="bs-bt-view" data-view="race-encyclopedia">
+          <div class="bs-bt-panel">
+            <div class="settings_section">
+              <label for="bs-bt-world-setting-target">编辑范围</label>
+              <select id="bs-bt-world-setting-target" class="text_pole">
+                <option value="global">全域设定</option>
+                <option value="card" hidden>目前角色卡</option>
+              </select>
+              <div id="bs-bt-card-settings-status" class="bs-bt-inline-status"></div>
+            </div>
+            <div class="settings_section">
+              <div id="bs-bt-race-count" class="bs-bt-status-title">物种数量：0</div>
+            </div>
+
+            <div class="settings_section">
+              <div class="bs-bt-track-tabs" id="bs-bt-encyclopedia-tabs">
+                <button type="button" class="bs-bt-track-tab is-active" data-encyclopedia-tab="race">物种</button>
+                <button type="button" class="bs-bt-track-tab" data-encyclopedia-tab="world">基准</button>
+                <button type="button" class="bs-bt-track-tab" data-encyclopedia-tab="calendar">历法</button>
+                <button type="button" class="bs-bt-track-tab" data-encyclopedia-tab="drugs">药物</button>
+                <button type="button" class="bs-bt-track-tab" data-encyclopedia-tab="calculator">计算</button>
+              </div>
+            </div>
+
+            <div class="bs-bt-encyclopedia-page is-active" data-encyclopedia-page="race">
+
+            <div class="settings_section">
+              <label for="bs-bt-race-select">选择种族</label>
+              <select id="bs-bt-race-select" class="text_pole">
+                <option value="">请选择种族</option>
+              </select>
+            </div>
+
+            <details class="bs-bt-drawer bs-bt-custom-race">
+              <summary>自订物种 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#自訂物種" target="_blank" rel="noopener noreferrer" title="自订物种说明" aria-label="自订物种说明">?</a></summary>
+              <div class="bs-bt-drawer__body bs-bt-custom-race-form">
+                <label for="bs-bt-custom-race-name">名称</label>
+                <input id="bs-bt-custom-race-name" class="text_pole" type="text" maxlength="12" placeholder="宝可梦" />
+                <label for="bs-bt-custom-race-template">范本（复制它的全部数值）</label>
+                <select id="bs-bt-custom-race-template" class="text_pole"></select>
+                <label for="bs-bt-custom-race-icon">借用族谱图示</label>
+                <select id="bs-bt-custom-race-icon" class="text_pole"></select>
+                <div class="bs-bt-action-row">
+                  <button id="bs-bt-custom-race-create" class="menu_button" type="button">新增物种</button>
+                </div>
+                <label for="bs-bt-custom-race-json">单一物种 JSON（汇出后可分享，贴上后汇入）</label>
+                <textarea id="bs-bt-custom-race-json" class="text_pole bs-bt-textarea bs-bt-compact-textarea" rows="4"></textarea>
+                <div class="bs-bt-action-row">
+                  <button id="bs-bt-custom-race-export" class="menu_button" type="button">汇出所选物种</button>
+                  <button id="bs-bt-custom-race-import" class="menu_button" type="button">汇入</button>
+                </div>
+                <div id="bs-bt-custom-race-status" class="bs-bt-inline-status">存到上方选的编辑范围（全域或角色卡）。</div>
+              </div>
+            </details>
+
+            <div class="settings_section">
+              <button id="bs-bt-race-open-editor" class="menu_button" type="button">调整参数</button>
+              <div id="bs-bt-race-editor-modal" class="bs-bt-race-editor-modal" hidden>
+                <div class="bs-bt-race-editor-dialog">
+                  <div class="bs-bt-race-editor-head">
+                    <div id="bs-bt-race-editor-title" class="bs-bt-status-title">种族参数覆盖</div>
+                    <button id="bs-bt-race-editor-close" class="bs-bt-race-close-button" type="button" aria-label="关闭参数覆盖">×</button>
+                  </div>
+                  <div id="bs-bt-race-editor" class="bs-bt-race-editor"></div>
+                  <label id="bs-bt-race-custom-icon-row" class="bs-bt-race-editor-field bs-bt-race-editor-field-wide" hidden>
+                    <span>借用族谱图示</span>
+                    <select id="bs-bt-race-custom-icon" class="text_pole"></select>
+                  </label>
+                  <div class="settings_section bs-bt-action-row">
+                    <button id="bs-bt-race-use-human" class="menu_button" type="button">套用人类预设值</button>
+                    <button id="bs-bt-race-save-override" class="menu_button" type="button">保存覆盖</button>
+                    <button id="bs-bt-race-reset-override" class="menu_button" type="button">恢复内置</button>
+                  </div>
+                  <div id="bs-bt-race-editor-status" class="bs-bt-inline-status">只保存与内置值不同的字段。</div>
+                </div>
+              </div>
+            </div>
+
+            <details class="bs-bt-drawer" id="bs-bt-override-inventory" hidden>
+              <summary>已保存的参数覆写 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#物種與衍生類型的參數覆寫" target="_blank" rel="noopener noreferrer" title="参数覆写说明" aria-label="参数覆写说明">?</a></summary>
+              <div class="bs-bt-drawer__body">
+                <div id="bs-bt-override-list" class="bs-bt-override-list"></div>
+                <div class="bs-bt-action-row">
+                  <button id="bs-bt-override-clear-all" class="menu_button" type="button">清除全部覆写</button>
+                </div>
+              </div>
+            </details>
+
+            <div class="settings_section">
+              <div id="bs-bt-race-output" class="bs-bt-sheet">请选择种族查看资料。</div>
+            </div>
+            </div>
+
+            <div class="bs-bt-encyclopedia-page" data-encyclopedia-page="derived" hidden>
+            <hr class="sysHR" />
+            <div class="settings_section">
+              <label for="bs-bt-derived-select">选择衍生</label>
+              <select id="bs-bt-derived-select" class="text_pole">
+                <option value="">请选择衍生</option>
+              </select>
+            </div>
+
+            <div class="settings_section">
+              <button id="bs-bt-derived-open-editor" class="menu_button" type="button">调整参数</button>
+              <div id="bs-bt-derived-editor-modal" class="bs-bt-race-editor-modal" hidden>
+                <div class="bs-bt-race-editor-dialog">
+                  <div class="bs-bt-race-editor-head">
+                    <div id="bs-bt-derived-editor-title" class="bs-bt-status-title">衍生参数覆盖</div>
+                    <button id="bs-bt-derived-editor-close" class="bs-bt-race-close-button" type="button" aria-label="关闭衍生参数覆盖">×</button>
+                  </div>
+                  <div id="bs-bt-derived-editor" class="bs-bt-race-editor"></div>
+                  <div class="settings_section bs-bt-action-row">
+                    <button id="bs-bt-derived-save-override" class="menu_button" type="button">保存覆盖</button>
+                    <button id="bs-bt-derived-reset-override" class="menu_button" type="button">恢复内置</button>
+                  </div>
+                  <div id="bs-bt-derived-editor-status" class="bs-bt-inline-status">只保存与内置值不同的字段。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings_section">
+              <div id="bs-bt-derived-output" class="bs-bt-sheet">请选择衍生查看 Flux 资料。</div>
+            </div>
+            </div>
+
+            <div class="bs-bt-encyclopedia-page" data-encyclopedia-page="world" hidden>
+              <details class="bs-bt-drawer" open>
+                <summary>世界观预设与提示词名录 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#世界基準與提示詞名錄" target="_blank" rel="noopener noreferrer" title="提示词名录说明" aria-label="提示词名录说明">?</a></summary>
+                <div class="bs-bt-drawer__body">
+                  <div id="bs-bt-world-baseline-source" class="bs-bt-inline-status"></div>
+                  <div class="bs-bt-preset-bar" id="bs-bt-world-preset-bar">
+                    <div class="bs-bt-preset-bar__controls">
+                      <select id="bs-bt-world-preset-select" class="text_pole" aria-label="世界观预设"></select>
+                      <button id="bs-bt-world-preset-apply" class="menu_button" type="button">套用预设</button>
+                      <button id="bs-bt-world-preset-append" class="menu_button" type="button">＋追加</button>
+                    </div>
+                    <label class="bs-bt-preset-sync-drugs">
+                      <input id="bs-bt-world-preset-with-drugs" type="checkbox" checked />
+                      <span>同时套用对应药单</span>
+                    </label>
+                    <div id="bs-bt-world-preset-hint" class="bs-bt-inline-status"></div>
+                  </div>
+                  <div class="bs-bt-preset-bar__controls">
+                    <button id="bs-bt-race-catalog-select-all" class="menu_button" type="button">全部收录</button>
+                    <button id="bs-bt-race-catalog-clear-all" class="menu_button" type="button">清空全部</button>
+                  </div>
+                  <details class="bs-bt-drawer bs-bt-drawer--nested">
+                    <summary>逐项微调物种与衍生勾选</summary>
+                    <div class="bs-bt-drawer__body">
+                      <div id="bs-bt-catalog-checklist" class="bs-bt-catalog-checklist"></div>
+                    </div>
+                  </details>
+                </div>
+              </details>
+
+              <details class="bs-bt-drawer">
+                <summary>世界模式与特殊妊娠工具</summary>
+                <div class="bs-bt-drawer__body">
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-realistic-world" type="checkbox" />
+                    <label for="bs-bt-realistic-world">写实世界</label>
+                    <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#世界基準與提示詞名錄" target="_blank" rel="noopener noreferrer" title="写实世界说明" aria-label="写实世界说明">?</a>
+                  </div>
+                  <div class="bs-bt-inline-status">只有人类：不送物种名录、种族生理、胚型与衍生类型等设定，只减少提示词，不改任何计算。</div>
+                  <div class="bs-bt-status-title">特殊妊娠工具</div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-special-tool-implantEmbryo" data-special-tool="implantEmbryo" type="checkbox" />
+                    <label for="bs-bt-special-tool-implantEmbryo">代孕／注卵</label>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-special-tool-wombReturn" data-special-tool="wombReturn" type="checkbox" />
+                    <label for="bs-bt-special-tool-wombReturn">胎归</label>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-special-tool-extendPregnancy" data-special-tool="extendPregnancy" type="checkbox" />
+                    <label for="bs-bt-special-tool-extendPregnancy">延产</label>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-special-tool-transformDerivedType" data-special-tool="transformDerivedType" type="checkbox" />
+                    <label for="bs-bt-special-tool-transformDerivedType">衍生转化</label>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-special-tool-transformBody" data-special-tool="transformBody" type="checkbox" />
+                    <label for="bs-bt-special-tool-transformBody" title="性转：长出或失去阴茎、子宫">身体转化</label>
+                  </div>
+                  <div class="bs-bt-setting-toggle-row">
+                    <input id="bs-bt-special-tool-reproductiveDrugs" data-special-tool="reproductiveDrugs" type="checkbox" />
+                    <label for="bs-bt-special-tool-reproductiveDrugs" title="避孕药、调经、促排卵、助孕、促分裂、促嵌合；关掉时生殖干预只剩切换阶段与事后避孕">生殖药物</label>
+                  </div>
+                  <div id="bs-bt-world-mode-source" class="bs-bt-inline-status"></div>
+                </div>
+              </details>
+
+              <details class="bs-bt-drawer">
+                <summary>世界基准提示词 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#世界基準與提示詞名錄" target="_blank" rel="noopener noreferrer" title="世界基准说明" aria-label="世界基准说明">?</a></summary>
+                <div class="bs-bt-drawer__body">
+                  <textarea id="bs-bt-world-baseline-prompt" class="text_pole bs-bt-textarea" rows="5" placeholder="留空即采用普通人类与现实社会常识；例如：本世界人类的男女生殖生理与社会角色和现实相反，所有角色都视为正常。"></textarea>
+                  <div class="bs-bt-action-row">
+                    <button id="bs-bt-world-baseline-save" class="menu_button" type="button">保存世界基准</button>
+                    <button id="bs-bt-card-baseline-reset" class="menu_button" type="button" hidden>清除卡片基准覆盖</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="bs-bt-drawer">
+                <summary>生殖世界基准 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/reproductive-tracking.md#自然線索與遊戲基準" target="_blank" rel="noopener noreferrer" title="生殖世界基准说明" aria-label="生殖世界基准说明">?</a></summary>
+                <div class="bs-bt-drawer__body">
+                  <div id="bs-bt-reproductive-controls" class="bs-bt-reproductive-controls"></div>
+                  <button id="bs-bt-reproductive-save" class="menu_button" type="button">保存生殖基准</button>
+                </div>
+              </details>
+            </div>
+
+            <div class="bs-bt-encyclopedia-page" data-encyclopedia-page="calendar" hidden>
+              <div class="settings_section bs-bt-calendar-editor">
+                <div class="bs-bt-status-title">对话历法 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#對話曆法" target="_blank" rel="noopener noreferrer" title="对话历法说明" aria-label="对话历法说明">?</a></div>
+                <div class="bs-bt-inline-status">历法只管日期怎么写；生理照真实时间算（一天 24 小时）。设了历法后，标题列显示故事日期，年龄照这个历法的年显示并送给模型。</div>
+                <details class="bs-bt-drawer">
+                  <summary>从角色卡拟定历法</summary>
+                  <div class="bs-bt-drawer__body">
+                    <label for="bs-bt-calendar-generate-rules" class="bs-bt-calendar-label">拟定时的补充规矩（选填，送给模型）</label>
+                    <textarea id="bs-bt-calendar-generate-rules" class="text_pole bs-bt-textarea" rows="3" placeholder="例如：一年 13 个月、冬天多一个月；兽人族都在初雪后发情；月兔照满月；星期用北欧神名。"></textarea>
+                    <div class="bs-bt-action-row">
+                      <button id="bs-bt-calendar-generate" class="menu_button" type="button">从角色卡拟定</button>
+                    </div>
+                    <div id="bs-bt-calendar-generate-status" class="bs-bt-inline-status" hidden></div>
+                  </div>
+                </details>
+                <div class="bs-bt-calculator-grid">
+                  <label><span>历法</span><select id="bs-bt-calendar-mode" class="text_pole">
+                    <option value="">不设（显示第 N 天）</option>
+                    <option value="gregorian">公历</option>
+                    <option value="custom">自订历</option>
+                  </select></label>
+                  <label data-calendar-when="gregorian custom"><span>纪年（可留空）</span><input id="bs-bt-calendar-era" class="text_pole" type="text" maxlength="24" placeholder="例如：帝国历" /></label>
+                </div>
+                <div data-calendar-when="custom">
+                  <label for="bs-bt-calendar-months" class="bs-bt-calendar-label">月份（每行「月名 天数」，最多 24 个月）</label>
+                  <textarea id="bs-bt-calendar-months" class="text_pole bs-bt-textarea" rows="6" placeholder="霜月 40&#10;雪月 40&#10;萌月 45"></textarea>
+                  <div class="bs-bt-calendar-quick">
+                    <span>快速产生</span>
+                    <input id="bs-bt-calendar-quick-count" class="text_pole" type="number" min="1" max="24" step="1" value="12" aria-label="月数" />
+                    <span>个月 ×</span>
+                    <input id="bs-bt-calendar-quick-days" class="text_pole" type="number" min="1" max="999" step="1" value="30" aria-label="每月天数" />
+                    <span>天</span>
+                    <button id="bs-bt-calendar-quick-fill" class="menu_button" type="button">产生</button>
+                  </div>
+                  <label for="bs-bt-calendar-weekdays" class="bs-bt-calendar-label">星期（以空格或逗号分隔；留空＝不分周）</label>
+                  <input id="bs-bt-calendar-weekdays" class="text_pole" type="text" placeholder="日 月 火 水 木 金 土" />
+                </div>
+                <div data-calendar-when="gregorian custom">
+                  <label class="bs-bt-calendar-label" for="bs-bt-calendar-anchor">下面这个日期是</label>
+                  <select id="bs-bt-calendar-anchor" class="text_pole">
+                    <option value="start">故事开始的那一刻</option>
+                    <option value="now">现在（对话目前的进度）</option>
+                  </select>
+                  <div class="bs-bt-calendar-start">
+                    <label><span>年</span><input id="bs-bt-calendar-start-year" class="text_pole" type="number" step="1" /></label>
+                    <label><span>月</span><select id="bs-bt-calendar-start-month" class="text_pole"></select></label>
+                    <label><span>日</span><input id="bs-bt-calendar-start-day" class="text_pole" type="number" min="1" step="1" /></label>
+                    <label><span>时</span><input id="bs-bt-calendar-start-hour" class="text_pole" type="number" min="0" max="23" step="1" /></label>
+                    <label><span>分</span><input id="bs-bt-calendar-start-minute" class="text_pole" type="number" min="0" max="59" step="1" /></label>
+                    <label data-calendar-when="custom"><span>星期</span><select id="bs-bt-calendar-start-weekday" class="text_pole"></select></label>
+                  </div>
+                </div>
+                <div data-calendar-when="gregorian custom">
+                  <label for="bs-bt-calendar-seasons" class="bs-bt-calendar-label">季节（每行「季名 月 日」，月写数字或月名；每年固定，季数与长短自订；留空＝不分季）</label>
+                  <textarea id="bs-bt-calendar-seasons" class="text_pole bs-bt-textarea" rows="4" placeholder="春 3 1&#10;夏 6 1&#10;秋 9 1&#10;冬 12 1"></textarea>
+                  <details class="bs-bt-calendar-breeding-box">
+                    <summary id="bs-bt-calendar-breeding-summary">繁殖季</summary>
+                    <div class="bs-bt-inline-status">列出提示词名录里与已注册角色中有乏情期的物种。定了开始日的，每年到那天进繁殖季，跑完季内的轮数就乏情到明年那天，同族的人一起；不定锚的照物种的乏情天数。</div>
+                    <div class="bs-bt-calendar-breeding__pick">
+                      <select id="bs-bt-calendar-breeding-bulk" class="text_pole" aria-label="一次套用到全部物种"></select>
+                      <button id="bs-bt-calendar-breeding-bulk-apply" class="menu_button" type="button">全部套用</button>
+                    </div>
+                    <div id="bs-bt-calendar-breeding" class="bs-bt-calendar-breeding"></div>
+                  </details>
+                  <details class="bs-bt-calendar-breeding-box">
+                    <summary id="bs-bt-calendar-peaks-summary">衍生的精力高峰</summary>
+                    <div class="bs-bt-inline-status">列出有峰期的衍生类型（易感期、发情期这类）。定了开始日的，精力高峰改成每年从那天起一次，同型的精方一起；不定锚的照旧约每 57～71 天一轮（照精子品质）。</div>
+                    <div id="bs-bt-calendar-peaks" class="bs-bt-calendar-breeding"></div>
+                  </details>
+                  <details class="bs-bt-calendar-breeding-box">
+                    <summary id="bs-bt-calendar-diapause-summary">滞育醒来季</summary>
+                    <div class="bs-bt-inline-status">带「必睡」沉睡之种的精方种族。定了醒来日的，胚胎睡到那天才醒（至少 30 天后）；没定就睡 60～180 天。</div>
+                    <div id="bs-bt-calendar-diapause" class="bs-bt-calendar-breeding"></div>
+                  </details>
+                </div>
+                <div id="bs-bt-calendar-preview" class="bs-bt-status-box bs-bt-calendar-preview"></div>
+                <div class="settings_section bs-bt-action-row">
+                  <button id="bs-bt-calendar-save" class="menu_button" type="button">保存历法</button>
+                  <button id="bs-bt-calendar-clear" class="menu_button" type="button">清除历法</button>
+                </div>
+                <div id="bs-bt-calendar-source" class="bs-bt-inline-status"></div>
+              </div>
+            </div>
+
+            <div class="bs-bt-encyclopedia-page" data-encyclopedia-page="drugs" hidden>
+              <div class="settings_section bs-bt-drug-editor">
+                <div class="bs-bt-status-title">药物名录 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#藥物名錄" target="_blank" rel="noopener noreferrer" title="药物名录说明" aria-label="药物名录说明">?</a></div>
+                <div class="bs-bt-inline-status">这个世界有哪些生殖药（或法术、秘方）。追踪模型只能用名录里的药；没设名录时用通用的九种，其他效果要在名录里定义。</div>
+                <details class="bs-bt-drawer" open>
+                  <summary>世界观药单预设</summary>
+                  <div class="bs-bt-drawer__body">
+                    <div class="bs-bt-preset-bar" id="bs-bt-drug-preset-bar">
+                      <div class="bs-bt-preset-bar__controls">
+                        <select id="bs-bt-drug-preset-select" class="text_pole" aria-label="世界观药单预设"></select>
+                        <button id="bs-bt-drug-preset-apply" class="menu_button" type="button">套用药单</button>
+                        <button id="bs-bt-drug-preset-append" class="menu_button" type="button">＋追加</button>
+                      </div>
+                      <div id="bs-bt-drug-preset-hint" class="bs-bt-inline-status"></div>
+                    </div>
+                  </div>
+                </details>
+                <details class="bs-bt-drawer">
+                  <summary>从角色卡拟定药单</summary>
+                  <div class="bs-bt-drawer__body">
+                    <label for="bs-bt-drug-generate-rules" class="bs-bt-calendar-label">拟定时的补充规矩（选填，送给模型）</label>
+                    <textarea id="bs-bt-drug-generate-rules" class="text_pole bs-bt-textarea" rows="2" placeholder="例如：只有魔法药剂，没有现代药物；促排卵的药要很贵很稀有。"></textarea>
+                    <div class="bs-bt-action-row">
+                      <button id="bs-bt-drug-generate" class="menu_button" type="button">从角色卡拟定</button>
+                    </div>
+                    <div id="bs-bt-drug-generate-status" class="bs-bt-inline-status" hidden></div>
+                  </div>
+                </details>
+                <div id="bs-bt-drug-list" class="bs-bt-drug-list"></div>
+                <div class="settings_section bs-bt-action-row">
+                  <button id="bs-bt-drug-add" class="menu_button" type="button">新增药物</button>
+                  <button id="bs-bt-drug-save" class="menu_button" type="button">保存名录</button>
+                  <button id="bs-bt-drug-clear" class="menu_button" type="button">清除名录</button>
+                </div>
+                <div id="bs-bt-drug-source" class="bs-bt-inline-status"></div>
+              </div>
+            </div>
+
+            <div class="bs-bt-encyclopedia-page" data-encyclopedia-page="calculator" hidden>
+              <div class="settings_section">
+                <div class="bs-bt-track-tabs bs-bt-calculator-tabs" id="bs-bt-calculator-tabs">
+                  <button type="button" class="bs-bt-track-tab is-active" data-calculator-tab="fertilization">自然受精</button>
+                  <button type="button" class="bs-bt-track-tab" data-calculator-tab="offspring">后代预测</button>
+                  <button type="button" class="bs-bt-track-tab" data-calculator-tab="derived">衍生遗传</button>
+                </div>
+                <small>只读推演，不会写入角色。 <a class="bs-bt-doc-link" href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/settings-and-encyclopedia.md#計算器" target="_blank" rel="noopener noreferrer" title="计算器说明" aria-label="计算器说明">?</a></small>
+              </div>
+
+              <div class="bs-bt-calculator-panel" data-calculator-panel="fertilization">
+                <div class="settings_section bs-bt-calculator-card">
+                  <div class="bs-bt-status-title">自然受精</div>
+                  <div class="bs-bt-calculator-grid">
+                    <label><span>卵方种族</span><div class="bs-bt-race-picker-wrap"><div class="bs-bt-race-input-row"><input id="bs-bt-calc-fert-egg-race" class="text_pole" type="text" value="人类" /><button type="button" class="bs-bt-race-picker-button" data-race-picker-target="bs-bt-calc-fert-egg-race" title="种族调色盘" aria-label="卵方种族调色盘">☥</button></div><div id="bs-bt-calc-fert-egg-race-palette-anchor" data-race-palette-anchor></div></div></label>
+                    <label><span>判定时间（天）</span><input id="bs-bt-calc-fert-days" class="text_pole" type="number" min="0" step="0.01" value="1" /></label>
+                  </div>
+                  <div id="bs-bt-calc-sperm-list" class="bs-bt-calculator-sperm-list"></div>
+                  <div class="settings_section bs-bt-action-row">
+                    <button id="bs-bt-calc-sperm-add" class="menu_button" type="button">新增精源</button>
+                    <button id="bs-bt-calc-fert-run" class="menu_button" type="button">计算受精</button>
+                  </div>
+                  <small class="bs-bt-calculator-rule-note">硬规则：仅在卵方体内至少有 1 颗可用卵，且当前阶段允许自然受精时进行判定。</small>
+                  <pre id="bs-bt-calc-fert-output" class="bs-bt-status-box">输入条件后计算；同条件精源不受排列顺序影响。</pre>
+                </div>
+
+              </div>
+
+              <div class="bs-bt-calculator-panel" data-calculator-panel="offspring" hidden>
+                <div class="settings_section bs-bt-calculator-card">
+                  <div class="bs-bt-calculator-grid">
+                    <label><span>卵方种族</span><div class="bs-bt-race-picker-wrap"><div class="bs-bt-race-input-row"><input id="bs-bt-calc-offspring-egg-race" class="text_pole" type="text" value="人类" /><button type="button" class="bs-bt-race-picker-button" data-race-picker-target="bs-bt-calc-offspring-egg-race" title="种族调色盘" aria-label="卵方种族调色盘">☥</button></div><div id="bs-bt-calc-offspring-egg-race-palette-anchor" data-race-palette-anchor></div></div></label>
+                    <label><span>精方种族</span><div class="bs-bt-race-picker-wrap"><div class="bs-bt-race-input-row"><input id="bs-bt-calc-offspring-sperm-race" class="text_pole" type="text" value="人类" /><button type="button" class="bs-bt-race-picker-button" data-race-picker-target="bs-bt-calc-offspring-sperm-race" title="种族调色盘" aria-label="精方种族调色盘">☥</button></div><div id="bs-bt-calc-offspring-sperm-race-palette-anchor" data-race-palette-anchor></div></div></label>
+                    <label><span>精液量</span><input id="bs-bt-calc-offspring-sperm" class="text_pole" type="number" min="0" step="1" value="20" /></label>
+                    <label><span>受精阶段</span><select id="bs-bt-calc-offspring-stage" class="text_pole">
+                      <option value="排卵期">排卵期</option>
+                      <option value="黄体期">黄体期</option>
+                      <option value="卵泡期">卵泡期</option>
+                      <option value="月经期">月经期</option>
+                      <option value="乏情期">乏情期（异种灌满诱发）</option>
+                    </select></label>
+                  </div>
+                  <div class="settings_section bs-bt-action-row">
+                    <button id="bs-bt-calc-offspring-run" class="menu_button" type="button">预测后代</button>
+                  </div>
+                  <pre id="bs-bt-calc-offspring-output" class="bs-bt-status-box">显示核型规则、后代种族、胚型来源；有伴生卵的种族另显示伴生卵范围。</pre>
+                </div>
+              </div>
+
+              <div class="bs-bt-calculator-panel" data-calculator-panel="derived" hidden>
+                <div class="settings_section bs-bt-calculator-card">
+                  <div class="bs-bt-calculator-grid">
+                    <label><span>母方衍生</span><select id="bs-bt-calc-derived-mother" class="text_pole"></select></label>
+                    <label><span>父方衍生</span><select id="bs-bt-calc-derived-father" class="text_pole"></select></label>
+                    <label><span>胎儿种族</span><div class="bs-bt-race-picker-wrap"><div class="bs-bt-race-input-row"><input id="bs-bt-calc-derived-race" class="text_pole" type="text" value="人类" /><button type="button" class="bs-bt-race-picker-button" data-race-picker-target="bs-bt-calc-derived-race" title="种族调色盘" aria-label="胎儿种族调色盘">☥</button></div><div id="bs-bt-calc-derived-race-palette-anchor" data-race-palette-anchor></div></div></label>
+                    <label><span>当前亲合度</span><input id="bs-bt-calc-derived-affinity" class="text_pole" type="number" min="-50" max="50" step="1" value="0" /></label>
+                    <label><span>与胎父的契合度（%）</span><input id="bs-bt-calc-derived-fit" class="text_pole" type="number" min="0" max="100" step="1" value="0" /></label>
+                    <label><span>当前遗传轴</span><input id="bs-bt-calc-derived-progress" class="text_pole" type="number" min="-100" max="100" step="1" value="0" /></label>
+                    <label><span>经过天数</span><input id="bs-bt-calc-derived-days" class="text_pole" type="number" min="0" step="0.01" value="140" /></label>
+                  </div>
+                  <div class="settings_section bs-bt-action-row">
+                    <button id="bs-bt-calc-derived-seed" class="menu_button" type="button">套用受精初值</button>
+                    <button id="bs-bt-calc-derived-run" class="menu_button" type="button">计算遗传</button>
+                  </div>
+                  <pre id="bs-bt-calc-derived-output" class="bs-bt-status-box">正值偏母方，负值偏父方；必须严格越过 ±75 才会遗传。母胎亲密度往母方拉、与胎父的契合度往父方拉，方向可以中途翻转。</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="bs-bt-doc-viewer" class="bs-bt-doc-viewer" role="dialog" aria-modal="true" aria-label="机制说明" tabindex="-1" hidden>
+        <div class="bs-bt-doc-viewer-head">
+          <button class="bs-bt-race-close-button" type="button" data-doc-viewer-back aria-label="返回上一篇" title="返回上一篇" hidden>‹</button>
+          <span class="bs-bt-doc-viewer-title" data-doc-viewer-title>机制说明</span>
+          <a class="bs-bt-race-close-button bs-bt-doc-viewer-external" data-doc-viewer-external href="https://github.com/Liuuuu54/st_bs_biotracker/blob/main/docs/mechanics/README.md" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 打开" title="在 GitHub 打开">⇗</a>
+          <button class="bs-bt-race-close-button" type="button" data-doc-viewer-close aria-label="关闭说明" title="关闭说明">×</button>
+        </div>
+        <div class="bs-bt-doc-viewer-body" data-doc-viewer-body></div>
+      </div>
+
+      <div id="bs-bt-race-palette-modal" class="bs-bt-race-screen-modal" role="dialog" aria-modal="true" aria-label="种族调色盘" hidden></div>
+
+      <div id="bs-bt-power-off-screen" class="bs-bt-power-off-overlay">
+        <div>𓃠<br />~nya</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 电源（1.5.4）：机身右侧的侧键；id 沿用原本底部的电源键 -->
+  <button id="bs-bt-close" class="bs-bt-side-key" type="button" title="CLOSE" aria-label="CLOSE"></button>
+  <div class="bs-bt-physical-buttons">
+    <button id="bs-bt-home-button" class="bs-bt-physical-button" type="button" title="HOME" aria-label="HOME">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+      </svg>
+    </button>
+  </div>
+</div>
