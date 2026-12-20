@@ -1,4 +1,4 @@
-# BioFusion · 生理状态整合 v0.5.0
+# BioFusion · 生理状态整合 v0.5.1
 统一功能窗口测试版。固定上游 Bodycord 2.8 与 BS BioTracker 1.7.5；保留原版授权源码、插画、许可证和署名。
 
 ## 新版
@@ -19,3 +19,6 @@
 - https://github.com/Liuuuu54/st_bs_biotracker
 
 构建：`python3 assemble.py --out /tmp/BioFusion`，测试：`node --test tests/core.test.mjs`。
+
+## v0.5.1 修复
+当前聊天已完成注册（initialized=true）的角色是唯一追踪名单。未注册人物、轻档、自动发现角色不再进入核心追踪和总览；历史档案保留，可在关联页面选择与已注册角色关联。周期主引擎只为已注册角色补建缺失档案。统一窗口按 visualViewport 计算位置、固定顶部并独立滚动，隐藏未记录的空指标。真实移动端仍需验证。

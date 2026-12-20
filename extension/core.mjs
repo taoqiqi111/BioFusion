@@ -1,3 +1,4 @@
+import {registeredEntries,registeredPairs,trackerChat,bodyName} from './registry.mjs';
 export const KEY = 'biofusion_v010';
 export const ENGINES = Object.freeze({
   bodycord: {label:'Bodycord 2.8', js:'bodycord-entry.js', css:'bodycord-style.css'},
@@ -27,8 +28,9 @@ export function readOverview(ctx){
  const key=chatKey(ctx);
  if(!key)return {key:'',rows:[],sources:{bodycord:false,biotracker:false}};
  const b=obj(ctx?.chatMetadata?.bodycord_state);
- const states=obj(ctx?.extensionSettings?.bs_biotracker?.chatStates);
- const s=states&&Object.hasOwn(states,key)?obj(states[key]):null;
+ const s=trackerChat(ctx);
+ const registered=new Set(registeredEntries(ctx).map(x=>x.id));
+ const pairs=registeredPairs(ctx,b?.targets);
  const rows=new Map();
  function add(raw,source,id){
    let name=clean(raw);
@@ -38,14 +40,14 @@ export function readOverview(ctx){
    row[source].push(String(id));
  }
  for(const [id,t] of Object.entries(obj(b?.targets)||{})){
-   if(!obj(t))continue;
+   if(!obj(t)||!pairs.has(id))continue;
    let n=clean(t.name);
    if(n==='{{user}}')n=clean(ctx?.name1)||n;
    if(n==='{{char}}')n=clean(ctx?.name2)||n;
    add(n||id,'bodycord',id);
  }
  for(const [id,t] of Object.entries(obj(s?.characters)||{})){
-   if(obj(t))add(clean(t.name)||id,'biotracker',id);
+   if(obj(t)&&registered.has(id))add(clean(t.name)||id,'biotracker',id);
  }
  return {key,rows:[...rows.values()].sort((a,b)=>a.name.localeCompare(b.name,'zh-Hans')),sources:{bodycord:!!b,biotracker:!!s},time:{bodycord:clean(b?.fictionDate)||null,biotracker:Number.isFinite(s?.minutesPassed)?s.minutesPassed:null}};
 }
@@ -58,7 +60,7 @@ export async function changeLink(ctx,b,s,remove=false){
  const key=chatKey(ctx),meta=ctx?.chatMetadata;
  if(!key||!obj(meta)||typeof ctx.saveMetadata!=='function')throw Error('当前聊天不支持关联保存');
  const rows=readOverview(ctx).rows;
- if(!remove&&(!rows.some(x=>x.bodycord.includes(b))||!rows.some(x=>x.biotracker.includes(s))))throw Error('角色已变化，请刷新');
+ if(!remove&&(!Object.hasOwn(meta?.bodycord_state?.targets||{},b)||!rows.some(x=>x.biotracker.includes(s))))throw Error('角色已变化，请刷新');
  const old=meta.biofusion_links_v1;
  const list=Array.isArray(old)?old:[];
  const existing=list.filter(x=>x?.chat===key);
@@ -73,8 +75,7 @@ export function sourceRecords(ctx){
  const overview=readOverview(ctx),key=overview.key;
  if(!key)return {bodycord:[],biotracker:[]};
  const b=obj(ctx?.chatMetadata?.bodycord_state?.targets)||{};
- const states=obj(ctx?.extensionSettings?.bs_biotracker?.chatStates);
- const s=obj(states&&Object.hasOwn(states,key)?states[key]?.characters:null)||{};
+ const s=obj(trackerChat(ctx)?.characters)||{};
  const label=(v)=>typeof v==='string'?v.slice(0,200):null;
  const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
  const a=[],z=[];
@@ -91,3 +92,6 @@ export function validateApi(base,model,key){
  url.pathname=url.pathname.replace(/\/+$|\/chat\/completions$/g,'').replace(/\/+$|\/chat\/completions$/g,'')||'/';
  return {base:url.href.replace(/\/+$/,''),model:m,key:String(key).trim()};
 }
+
+export function effectiveLinks(ctx){return [...registeredPairs(ctx)].map(([b,s])=>({chat:chatKey(ctx),b,s}));}
+export function bodyCandidates(ctx){return Object.entries(ctx?.chatMetadata?.bodycord_state?.targets||{}).filter(([,t])=>t&&typeof t==='object').map(([id,t])=>({id,name:bodyName(ctx,t,id)}));}
