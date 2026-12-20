@@ -87,3 +87,5 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 @media(max-width:340px){#bf-window [data-section="settings"] .bf-field-row{grid-template-columns: minmax(80px,35%) minmax(0,1fr)!important;gap:5px!important}#bf-window [data-section="settings"] .bf-field-label,#bf-window [data-section="settings"] .bf-check-text{font-size:12px!important}}
 /* Respect the hidden flag when navigating away from settings. */
 #bf-window [data-section="settings"][hidden]{display:none!important}
+
+#bf-window .bf-api-independent{display:grid!important;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}#bf-window .bf-api-independent[hidden]{display:none!important}#bf-window .bf-api-group .bf-overview-actions{margin-top:8px}#bf-window #bf-api-status{margin-top:8px!important;overflow-wrap:anywhere!important}#bf-window #bf-api-model-list:disabled{opacity:.65}

@@ -1,3 +1,4 @@
+import {activeConnection, nativeBodyConfig, hostBodyCompletion} from '../connections.mjs';
 /**
  * api.js —— 插件自己的 API 客户端
  *
@@ -138,7 +139,9 @@ async function chatViaTavern(cfg, body, signal, useJson) {
  */
 export async function chatCompletion(messages, opts = {}) {
     // ★ 多套接口 ⇒ 默认读**正在使用的那一套** ✓
-    const cfg = opts.cfg || currentApi() || {};
+    const connection=activeConnection();
+    if(!opts.cfg && connection.source==='host') return hostBodyCompletion(globalThis.SillyTavern?.getContext?.()||globalThis.Luker?.getContext?.(),messages,opts.signal);
+    const cfg = opts.cfg || nativeBodyConfig(currentApi() || {},connection);
 
     if (!cfg.baseUrl) return { ok: false, text: '', usage: null, error: '还没填插件 API 的地址，去「设置 → 基础 → 常规」里把接口地址填上' };
     if (!cfg.model) return { ok: false, text: '', usage: null, error: '还没填模型名' };

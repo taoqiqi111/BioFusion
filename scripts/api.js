@@ -1,3 +1,4 @@
+import {activeConnection as bfConnection, nativeTrackerConfig as bfTrackerConfig} from '../connections.mjs';
 import { API_FORMATS, DEFAULT_SYSTEM_PROMPT, GOOGLE_AI_STUDIO_BASE_URL, appendUrlQuery, getApiUrlForFormat, isFollowHostFormat, isGeminiApiFormat, isHostFallbackEnabled, normalizeApiBaseUrl, normalizeApiFormat, normalizeReplyFormat, normalizeWorldbookMode, normalizeReasoningEffort, normalizeTemperatureMode, redactApiUrl, REPLY_FORMATS, resolveUserTemperature, splitGeminiEndpointBase, usesNativeToolCalls } from './state.js';
 import { resolveHostWorldInfo } from './worldinfo_resolve.js';
 import { markOwnRequest } from './own_requests.js';
@@ -2677,6 +2678,7 @@ function reportConnectionSignal(state, message = '') {
 
 /** 所有请求都走这里：成功＝满格、失败＝一格；使用者自己取消的不算 */
 export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {
+  settings=bfTrackerConfig(settings,bfConnection());
   // API 日志（1.6.2）：每次调用一笔，出错时错误带上编号，提示框可以直接打开
   const flow = String(options?.flow || (payload?.target_character ? 'registry' : 'tracker'));
   const log = startApiLogCall({
