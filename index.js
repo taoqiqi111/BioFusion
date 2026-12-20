@@ -4,7 +4,7 @@ import {mountExtensionDrawer} from './drawer.mjs';
 import {fieldRow,checkRow} from './form-layout.mjs';
 import {savedConnection,independentDraft,cleanModels,safeApiError,hostBodyCompletion,requestMode} from './connections.mjs';
 import {normalizeTheme,palette,hostTokens,compactChatName} from './theme.mjs';
-import {GROUPS,LEGACY_GROUPS,resolvePage,snapBall,combinedRoles} from './navigation.mjs';
+import {GROUPS,LEGACY_GROUPS,resolvePage,snapBall,combinedRoles,showCompatReturn} from './navigation.mjs';
 import {WORK_PAGES} from './workbench.mjs';
 import {createWorkbench} from './workbench-ui.mjs';
 const R = globalThis.__biofusion_runtime__ ??= {started:false,active:'off',logs:[],attempted:false,stop:false};
@@ -132,10 +132,9 @@ async function navigate(id){
  const title=[...GROUPS,...LEGACY_GROUPS].flatMap(g=>g.items).find(x=>x[0]===page)?.[1]||'总览';by('bf-page-title').textContent=title;
  for(const key of ['local','bodycord','biotracker'])by('bf-slot-'+key).hidden=key!==route.slot;
  for(const n of document.querySelectorAll('#bf-slot-local > [data-section]'))n.hidden=n.dataset.section!==page;
- const message=by('bf-page-message');message.hidden=true;const backButton=by('bf-compat-back');if(backButton)backButton.hidden=route.slot==='local';
+ const message=by('bf-page-message');message.hidden=true;const backButton=by('bf-compat-back');if(backButton){const visible=showCompatReturn(route);backButton.hidden=!visible;backButton.style.setProperty('display',visible?'inline-flex':'none','important');}
  if(route.slot==='local'){await workbench?.render(page);return}
  void workbench?.render(page);
- const back=by('bf-compat-back');if(back)back.hidden=false;
  if(!R.plan?.engines.includes(route.slot)){message.hidden=false;message.textContent='功能尚未启用，请在统一设置启用并刷新。';return}
  for(let i=0;i<35;i++){
   if(token!==navToken||R.stop)return;
@@ -185,12 +184,12 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.6.2 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.6.3 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
  select.onchange=()=>void navigate(select.value);shell.append(select);
- const main=el('main',undefined,'bf-main');const title=el('h3','状态总览','bf-page-title');title.id='bf-page-title';main.append(title);const back=btn('返回高级兼容工具',()=>navigate('compat'));back.id='bf-compat-back';back.hidden=true;main.append(back);
+ const main=el('main',undefined,'bf-main');const title=el('h3','状态总览','bf-page-title');title.id='bf-page-title';main.append(title);const back=btn('返回高级兼容工具',()=>navigate('compat'));back.id='bf-compat-back';back.hidden=true;back.style.setProperty('display','none','important');main.append(back);
  const msg=el('p');msg.id='bf-page-message';msg.hidden=true;main.append(msg);
  const local=el('div',undefined,'bf-slot bf-local');local.id='bf-slot-local';
  for(const id of WORK_PAGES){const section=el('section',undefined,'bf-section bf-workbench');section.id='bf-work-'+id;section.dataset.section=id;section.hidden=id!=='overview';local.append(section)}

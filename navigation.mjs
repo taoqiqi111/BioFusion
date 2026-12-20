@@ -28,3 +28,6 @@ export function combinedRoles(records,links){
  for(const v of b.values())out.push({key:'tracker:'+v.id,name:v.name,body:null,tracker:v});
  return out;
 }
+
+// Compatibility return controls belong only to the legacy view, never the main workbench.
+export function showCompatReturn(route){return route?.slot==='bodycord'||route?.slot==='biotracker'}

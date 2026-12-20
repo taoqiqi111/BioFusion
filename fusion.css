@@ -119,3 +119,6 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 #bf-window .bf-workbench .bf-work-message:not(:empty){border:1px solid var(--bf-line);padding:8px;border-radius:8px;background:var(--bf-surface)}
 
 #bf-window #bf-api-independent .bf-check-row[hidden],#bf-window #bf-api-independent .bf-form-note[hidden]{display:none!important}
+
+/* v0.6.3: hidden must override the earlier !important generic button rule. */
+#bf-window button.bf-btn[hidden],#bf-window #bf-compat-back[hidden]{display:none!important}
