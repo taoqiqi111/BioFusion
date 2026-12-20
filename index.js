@@ -1,5 +1,6 @@
 import { ENGINES, normalizeMode, disabled, legacyRunning, settingsFor, saveMode, readOverview, linksFor, changeLink, sourceRecords, validateApi, effectiveLinks, bodyCandidates } from './core.mjs';
 import {planFor} from './gate.mjs';
+import {mountExtensionDrawer} from './drawer.mjs';
 import {GROUPS,resolvePage,snapBall,combinedRoles} from './navigation.mjs';
 const R = globalThis.__biofusion_runtime__ ??= {started:false,active:'off',logs:[],attempted:false,stop:false};
 const folder=decodeURIComponent(new URL('./',import.meta.url).pathname.split('/').filter(Boolean).at(-1));
@@ -152,9 +153,9 @@ function mountFloating(){
 }
 function mount(host){
  if(by('bf-window'))return;
- const entry=el('section',undefined,'bf-root');entry.id='bf-root';entry.append(btn('打开 BioFusion 生理状态',showWindow));host.append(entry);
+ mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','生理状态 · v0.5.1'));head.append(brand,btn('立即推演',runPrimary),btn('关闭',hideWindow));shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','生理状态 · v0.5.2'));head.append(brand,btn('立即推演',runPrimary),btn('关闭',hideWindow));shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
