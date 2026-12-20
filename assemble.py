@@ -93,8 +93,10 @@ def main():
   prepend('scripts/api.js',"import {activeConnection as bfConnection, nativeTrackerConfig as bfTrackerConfig} from '../connections.mjs';")
   inject("src/api.js","    const cfg = opts.cfg || currentApi() || {};","    const connection=activeConnection();\n    if(!opts.cfg && connection.source==='host') return hostBodyCompletion(globalThis.SillyTavern?.getContext?.()||globalThis.Luker?.getContext?.(),messages,opts.signal);\n    const cfg = opts.cfg || nativeBodyConfig(currentApi() || {},connection);")
   inject("scripts/api.js","export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {","export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {\n  settings=bfTrackerConfig(settings,bfConnection());")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.5.5','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.5.5','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'unified feature shell single-authority','sharedState':'registered-only role overview, independent native state'},indent=2))
+  # Expose focused native services, without routing ordinary features through original screens.
+  inject("biotracker-entry.js","async function unregisterCharacter(ctx, name) {","globalThis.__biofusion_unregister__ = async name => unregisterCharacter(getContextSafe(),name);\nglobalThis.__biofusion_refresh_tracker__ = () => { const c=getContextSafe(); if(c){renderStatusPanel(c);updateMainFlowPrompt(c);} };\nasync function unregisterCharacter(ctx, name) {")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.6.0','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.6.0','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)
