@@ -2,22 +2,32 @@ import {validateApi} from './core.mjs';
 export const normalizeSource=v=>['host','independent','legacy'].includes(v)?v:'legacy';
 export function savedConnection(value){
  const v=value&&typeof value==='object'?value:{};
- return {source:normalizeSource(v.source),base:String(v.base||''),model:String(v.model||''),key:String(v.key||'')};
+ return {source:normalizeSource(v.source),base:String(v.base||''),model:String(v.model||''),key:String(v.key||''),allowHttp:v.allowHttp===true};
 }
-export function independentDraft(base,model,key,requireModel=true){
+export function independentDraft(base,model,key,requireModel=true,allowHttp=false){
  const raw=String(base||'').trim().replace(/\/+$/,'').replace(/\/models$/,'');
- const cfg=validateApi(raw,requireModel?model:'__list_models__',key);
- return {source:'independent',base:cfg.base,model:requireModel?cfg.model:String(model||'').trim(),key:cfg.key};
+ const cfg=validateApi(raw,requireModel?model:'__list_models__',key,allowHttp);
+ return {source:'independent',base:cfg.base,model:requireModel?cfg.model:String(model||'').trim(),key:cfg.key,allowHttp:cfg.base.startsWith('http://')&&allowHttp===true};
+}
+export function requestMode(c,pageProtocol=globalThis.location?.protocol){
+ return String(c?.base||'').startsWith('http://')&&pageProtocol==='https:'?'backend':'auto';
+}
+export function permittedHttpBase(base,settings){
+ try{
+  const raw=String(base||'').trim().replace(/\/+$/,'');
+  const consent=String(settings?.bfHttpConsentBase||'').trim().replace(/\/+$/,'');
+  return raw.startsWith('http://')&&raw===consent&&validateApi(raw,'test','',true).base===raw;
+ }catch{return false}
 }
 export function nativeBodyConfig(native,connection){
  const c=savedConnection(connection);
- return c.source==='independent'?{...native,baseUrl:c.base,model:c.model,apiKey:c.key,extraHeaders:'',extraBody:'',apiMode:'auto'}:native;
+ return c.source==='independent'?{...native,baseUrl:c.base,model:c.model,apiKey:c.key,extraHeaders:'',extraBody:'',apiMode:requestMode(c)}:native;
 }
 export function nativeTrackerConfig(native,connection){
  const c=savedConnection(connection);
  if(c.source==='legacy')return native;
  if(c.source==='host')return {...native,apiFormat:'follow_host',hostFallbackEnabled:false};
- return {...native,apiFormat:'openai_compat',apiUrl:c.base,model:c.model,apiKey:c.key,hostFallbackEnabled:false};
+ return {...native,apiFormat:'openai_compat',apiUrl:c.base,model:c.model,apiKey:c.key,hostFallbackEnabled:false,bfHttpConsentBase:c.allowHttp?c.base:''};
 }
 export function activeConnection(){
  return savedConnection(globalThis.__biofusion_runtime__?.connection);

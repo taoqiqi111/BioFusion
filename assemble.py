@@ -95,8 +95,15 @@ def main():
   inject("scripts/api.js","export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {","export async function callOpenAICompatible(settings, payload, systemPrompt = DEFAULT_SYSTEM_PROMPT, options = {}) {\n  settings=bfTrackerConfig(settings,bfConnection());")
   # Expose focused native services, without routing ordinary features through original screens.
   inject("biotracker-entry.js","async function unregisterCharacter(ctx, name) {","globalThis.__biofusion_unregister__ = async name => unregisterCharacter(getContextSafe(),name);\nglobalThis.__biofusion_refresh_tracker__ = () => { const c=getContextSafe(); if(c){renderStatusPanel(c);updateMainFlowPrompt(c);} };\nasync function unregisterCharacter(ctx, name) {")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.6.1','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.6.1','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # Allow explicitly consented HTTP endpoints in the unified independent connection only.
+  prepend('scripts/api.js',"import {permittedHttpBase as bfPermittedHttpBase} from '../connections.mjs';")
+  inject("scripts/api.js","export function assertSafeDirectApiBase(apiBase) {","export function assertSafeDirectApiBase(apiBase, settings = null) {")
+  inject("scripts/api.js","if (!isLocalNetworkHost(host)) {","if (!isLocalNetworkHost(host) && !bfPermittedHttpBase(raw,settings)) {")
+  inject("scripts/api.js","    assertSafeDirectApiBase(apiBase);","    assertSafeDirectApiBase(apiBase,settings);")
+  inject("src/api.js","const arr = Array.isArray(data?.data) ? data.data : (Array.isArray(data) ? data : []);","const arr = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.models) ? data.models : (Array.isArray(data) ? data : []));")
+  inject('scripts/api.js',"  const url = `${apiBase}/models`;\n  assertSafeDirectApiBase(apiBase);","  const url = `${apiBase}/models`;\n  assertSafeDirectApiBase(apiBase,settings);")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.6.2','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.6.2','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':True,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

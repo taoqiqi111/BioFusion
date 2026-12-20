@@ -85,10 +85,10 @@ export function sourceRecords(ctx){
  }
  return {bodycord:a,biotracker:z};
 }
-export function validateApi(base,model,key){
+export function validateApi(base,model,key,allowHttp=false){
  const url=new URL(String(base).trim());const m=String(model).trim();
  if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.search||url.hash||!m||m.length>200)throw Error('请输入有效 Base URL 与模型名（不含账号、查询参数或片段）');
- if(url.protocol==='http:'&&!['localhost','127.0.0.1','[::1]'].includes(url.hostname))throw Error('非本地 API 请使用 HTTPS');
+ if(url.protocol==='http:'&&!['localhost','127.0.0.1','[::1]'].includes(url.hostname)&&allowHttp!==true)throw Error('HTTP 接口未授权：请勾选允许 HTTP 明文连接，或使用 HTTPS');
  url.pathname=url.pathname.replace(/\/+$|\/chat\/completions$/g,'').replace(/\/+$|\/chat\/completions$/g,'')||'/';
  return {base:url.href.replace(/\/+$/,''),model:m,key:String(key).trim()};
 }
