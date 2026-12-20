@@ -27,7 +27,7 @@ export function projectRole(ctx,id){
 }
 export function projectChat(ctx){
  const key=currentChatId(ctx),b=key?ctx?.chatMetadata?.bodycord_state:null,s=key?trackerChat(ctx):null;
- return {key,date:scalar(b?.fictionDate)||'',minutes:scalar(s?.minutesPassed),roles:registeredEntries(ctx),
+ return {key,date:scalar(b?.fictionDate)||'',clockMinute:scalar(b?.fictionTime),minutes:scalar(s?.minutesPassed),roles:registeredEntries(ctx),
   events:list(b?.calendarEvents).map(x=>fields(x,['id','date','title','note','start','end','allDay'])),
   skills:list(s?.skillCatalog).map(x=>fields(x,['id','name','description','body'])),
   operationLogs:list(s?.lastOperationLogs).map(x=>fields(x,['name','message','applied'])),

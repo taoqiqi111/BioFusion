@@ -5203,5 +5203,5 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     try { syncDueAlerts(); } catch (e) { console.warn('[Bodycord] 同步预产期提醒失败', e); }
     commit();
 
-    return { ok: true, updated, missed: misses.map(t => displayName(t)), usage: r.usage || null, log };
+    return { ok: true, updated, missed: misses.map(t => displayName(t)), usage: r.usage || null, log, clockUnsafe: parseTimeJump(json?.time_jump).dir !== 'none' || (timeJumpSkipsBodyManual() && timeJumpSkipsBody()) };
 }
