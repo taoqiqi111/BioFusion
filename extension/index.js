@@ -117,7 +117,7 @@ function fitWindow(){const shell=by('bf-window');if(!shell||shell.hidden)return;
 function showWindow(){
  if(R.stop)return;
  const shell=by('bf-window');if(!shell)return;
- shell.hidden=false;document.body.classList.add('bf-window-open');applyTheme();fitWindow();by('bf-fab')?.setAttribute('aria-expanded','true');void navigate(page);refresh();
+ shell.hidden=false;document.body.classList.add('bf-window-open');applyTheme();fitWindow();by('bf-fab')?.setAttribute('aria-expanded','true');void navigate(page);
 }
 function hideWindow(){
  const shell=by('bf-window');if(shell)shell.hidden=true;document.body.classList.remove('bf-window-open');
@@ -127,12 +127,13 @@ function toggleWindow(){by('bf-window')?.hidden?showWindow():hideWindow()}
 async function navigate(id){
  const route=resolvePage(id),token=++navToken;page=route.id;
  for(const n of document.querySelectorAll('#bf-nav [data-page]')){const active=n.dataset.page===page;n.classList.toggle('active',active);n.setAttribute('aria-current',active?'page':'false')}
- const sel=by('bf-nav-select');if(sel)sel.value=page;
+ const sel=by('bf-nav-select');if(sel)sel.value=route.slot==='local'?page:'compat';
  const title=[...GROUPS,...LEGACY_GROUPS].flatMap(g=>g.items).find(x=>x[0]===page)?.[1]||'总览';by('bf-page-title').textContent=title;
  for(const key of ['local','bodycord','biotracker'])by('bf-slot-'+key).hidden=key!==route.slot;
  for(const n of document.querySelectorAll('#bf-slot-local > [data-section]'))n.hidden=n.dataset.section!==page;
  const message=by('bf-page-message');message.hidden=true;const backButton=by('bf-compat-back');if(backButton)backButton.hidden=route.slot==='local';
- if(route.slot==='local'){if(WORK_PAGES.includes(page))await workbench?.render(page);return}
+ if(route.slot==='local'){await workbench?.render(page);return}
+ void workbench?.render(page);
  const back=by('bf-compat-back');if(back)back.hidden=false;
  if(!R.plan?.engines.includes(route.slot)){message.hidden=false;message.textContent='功能尚未启用，请在统一设置启用并刷新。';return}
  for(let i=0;i<35;i++){
@@ -183,7 +184,7 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.6.0 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.6.1 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}

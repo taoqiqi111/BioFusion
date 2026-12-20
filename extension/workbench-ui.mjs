@@ -3,6 +3,7 @@ import {trackerChat} from './registry.mjs';
 import {fieldRow,checkRow} from './form-layout.mjs';
 import {withEngine} from './gate.mjs';
 import {safeApiError} from './connections.mjs';
+import {assertIdentity,additionOnlyWardrobe,diaryDraft} from './feature-actions.mjs';
 const labels={vitality:'活力',psyStress:'心理压力',isHere:'是否在场',selfCareLevel:'自理状态',age:'年龄',race:'种族',stage:'阶段',days:'阶段天数',hunger:'饥饿',sleep:'睡眠',excretion:'排泄需求',companionship:'陪伴需求',flux:'代谢状态',phase:'周期阶段',sub:'周期进度',pregnantDays:'孕期天数',effectivePregnantDays:'有效孕期天数',fetusesCount:'胎儿数量',laborPhase:'分娩阶段'};
 export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary,legacyGroups}){
  let activeId='',chat='',renderToken=0,current='overview';
@@ -11,7 +12,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
  const section=(title)=>{const n=el('section',undefined,'bf-work-card');n.append(el('h4',title));return n};
  const note=(s)=>el('p',s,'bf-form-note');
  const empty=s=>el('div',s,'bf-work-empty');
- const button=(label,action,primary=false)=>{const n=el('button',label,'bf-btn'+(primary?' bf-primary':''));n.type='button';n.onclick=async()=>{n.disabled=true;try{await action()}catch(e){const msg=safeApiError(e,runtime.connection?.key);log(msg);const status=by('bf-work-message');if(status)status.textContent=msg}finally{n.disabled=false}};return n};
+ const button=(label,action,primary=false)=>{const n=el('button',label,'bf-btn'+(primary?' bf-primary':''));n.type='button';n.onclick=async()=>{n.disabled=true;try{await action()}catch(e){const msg=safeApiError(e,runtime.connection?.key);log(msg);const status=by('bf-work-message-'+current);if(status)status.textContent=msg}finally{n.disabled=false}};return n};
  const row=(title,control)=>fieldRow(doc,title,control);
  const input=(id,value='',placeholder='')=>{const n=el('input');n.id=id;n.value=value;n.placeholder=placeholder;n.autocomplete='off';return n};
  const choices=(id,items,value)=>{const n=el('select');n.id=id;for(const [v,t] of items){const o=el('option',t);o.value=v;n.append(o)}n.value=value;return n};
@@ -20,6 +21,22 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
  function roleHeader(c){const r=el('div',undefined,'bf-role-picker');const picker=choices('bf-selected-person',c.roles.map(x=>[x.id,x.name]),activeId);picker.disabled=!c.roles.length;if(!c.roles.length){const o=el('option','尚未注册人物');o.value='';picker.append(o)}picker.onchange=()=>{activeId=picker.value;void render(current)};r.append(row('当前人物',picker),button('人物管理',()=>navigate('characters')));return r}
  function assertChat(key){if(projectChat(ctx()).key!==key)throw Error('当前聊天已切换，请重新打开功能页')}
  function assertReady(){if(runtime.active!=='fusion'||runtime.stop)throw Error('请先启用融合功能并刷新酒馆');if(runtime.lease)throw Error('正在推演，请结束后操作')}
+ function guardRole(c,role){assertReady();assertIdentity(ctx(),c.key,role.id);if(activeId!==role.id)throw Error('人物已切换，请重新操作')}
+ async function generateDraft(c,role,kind,options={}){
+  guardRole(c,role);const R=await import('./scripts/registry.js');guardRole(c,role);
+  const method={diary:R.runRegistryDiaryInference,wardrobe:R.runRegistryWardrobeInference,skill:R.runRegistrySkillInference}[kind];
+  if(typeof method!=='function')throw Error('功能服务不可用');
+  const value=await withEngine(runtime,'biotracker',()=>method(ctx(),{...options,targetName:role.id}),()=>{throw Error('其他推演正在运行')});
+  assertIdentity(ctx(),c.key,role.id);return value;
+ }
+ async function saveRoleMutation(c,role,reason,change){
+  guardRole(c,role);const S=await import('./scripts/state.js');guardRole(c,role);
+  return await withEngine(runtime,'biotracker',async()=>{
+   const host=ctx(),settings=S.getSettings(host),key=S.getChatKey(host),state=S.getChatState(host,settings),old=S.cloneValue(state);
+   try{const result=await change(state,settings);assertIdentity(ctx(),c.key,role.id);S.recordChatStateSnapshot(host,state,{reason});await S.saveSettingsNow(host);globalThis.__biofusion_refresh_tracker__?.();return result}
+   catch(e){settings.chatStates[key]=old;S.saveSettings(host);throw e}
+  },()=>{throw Error('其他推演正在运行')});
+ }
  async function doRegistry(c,name,race,notes,bundle){
   assertReady();assertChat(c.key);name=safeNewName(name,projectChat(ctx()).roles);
   const registry=await import('./scripts/registry.js');assertChat(c.key);
@@ -30,12 +47,12 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
   globalThis.__biofusion_refresh_tracker__?.();log('注册完成：'+activeId);refresh();await render('characters')
  }
  async function render(page){
-  current=page;if(!WORK_PAGES.includes(page))return;
+  current=page;if(!WORK_PAGES.includes(page)){++renderToken;return;}
   const root=by('bf-work-'+page);if(!root)return;
   const token=++renderToken,c=projectChat(ctx());
   if(chat!==c.key){chat=c.key;activeId=''}
   activeId=selectRole(ctx(),activeId);const role=projectRole(ctx(),activeId);root.replaceChildren();
-  const message=el('p','','bf-work-message');message.id='bf-work-message';message.setAttribute('aria-live','polite');root.append(message);
+  const message=el('p','','bf-work-message');message.id='bf-work-message-'+page;message.setAttribute('aria-live','polite');root.append(message);
   if(!['characters','rules','compat','species'].includes(page))root.append(roleHeader(c));
   const add=n=>root.append(n);const card=(title,data)=>{const n=section(title);n.append(metrics(data));add(n);return n};
   const requireRole=()=>{if(role)return true;add(empty('请先注册人物，再使用本页。'));return false};
@@ -61,14 +78,17 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    try{const S=await import('./scripts/state.js');if(token!==renderToken)return;const s=trackerChat(ctx());for(const x of c.trackerSnapshots.slice(-25).reverse()){if(S.getSnapshotCharacter(s,x.index,role.id))rows.push({...x,source:'健康记录'})}}catch(e){log('健康历史读取失败：'+safeApiError(e))}
    if(token!==renderToken)return;n.append(itemList(historyFor(ctx(),role.id,rows),x=>['第 '+(x.floor??'?')+' 楼 · '+x.source,[x.date,x.reason].filter(Boolean).join(' · ')]));n.append(note('只列当前人物最近的记录，不合并不同引擎的原始快照。'))
   }else if(page==='diary'){
-   if(!requireRole())return;const n=section('人物日记');n.append(itemList(role.diary,x=>[x.date||x.title||'日记',x.content||x.text||x.summary]));add(n);
+   if(!requireRole())return;const n=section('人物日记');n.append(itemList(role.diary,x=>[x.time||x.date||x.title||'日记',x.content||x.text||x.summary]));add(n);
+   const form=section('编写日记'),date=input('bf-diary-date',c.date),content=el('textarea');content.placeholder='日记正文（可编辑）';const prompt=input('bf-diary-prompt','','可选：日记风格或重点');form.append(row('日期',date),row('写作要求',prompt),content,button('AI 生成草稿',async()=>{const result=await generateDraft(c,role,'diary',{requestedDate:date.value,diaryWritingPrompt:prompt.value});if(!content.isConnected||current!=='diary'||activeId!==role.id)return;date.value=result.time;content.value=result.content}),button('保存日记',async()=>{const draft=diaryDraft(date.value,content.value);if(!globalThis.confirm('保存该日记？同一剧情日的旧日记将被替换。'))return;const T=await import('./scripts/tools.js');await saveRoleMutation(c,role,'manual_diary', (state,settings)=>{if(Number(settings.diaryRecentLimit)<=0)throw Error('日记系统已关闭');const result=T.writeDiaryEntry(state,role.id,draft,{replaceSameDay:true});if(!result?.applied)throw Error(result?.message||'日记写入失败');return result});await render(page)},true));add(form);
    const a=section('人物成就');a.append(itemList(c.achievements.filter(x=>x.target===role.bodyId||x.target===role.name),x=>[x.name,[x.date,x.why].filter(Boolean).join(' · ')]));add(a);
   }else if(page==='inventory'){
-   if(!requireRole())return;const n=section('人物衣柜');n.append(itemList(role.wardrobe,x=>[x.name||x.title||x.id,[x.category,x.slot,x.description].filter(Boolean).join(' · ')]));add(n);add(note('当前新版提供衣柜集中查看，复杂穿搭编辑暂保留在高级兼容工具。'))
+   if(!requireRole())return;const n=section('人物衣柜');n.append(itemList(role.wardrobe,x=>[x.name||x.title||x.id,[x.category,x.slot,x.description].filter(Boolean).join(' · ')]));add(n);
+   const form=section('衣柜准备'),prompt=input('bf-wardrobe-prompt','','服装风格、场景和需求'),preview=el('textarea');preview.placeholder='生成后可查看及修改 JSON 草稿';let generated=false;form.append(row('备装要求',prompt),button('AI 生成备装',async()=>{const result=additionOnlyWardrobe(await generateDraft(c,role,'wardrobe',{wardrobePrepPrompt:prompt.value,customNotes:''}));if(!preview.isConnected||activeId!==role.id)return;preview.value=JSON.stringify(result,null,2);generated=true}),preview,button('确认加入衣柜',async()=>{if(!generated)throw Error('请先生成备装草稿');const draft=additionOnlyWardrobe(JSON.parse(preview.value));if(!globalThis.confirm('将草稿中的衣物加入衣柜；不会删除原衣物或更改当前穿着。继续？'))return;const R=await import('./scripts/registry.js');await saveRoleMutation(c,role,'wardrobe_prep',(state,settings)=>{if(settings.wardrobeSystemEnabled===false)throw Error('衣柜系统已关闭');return R.applyWardrobePrepResult(state,role.id,draft)});await render(page)},true),note('旧衣物删除、穿搭精细编辑仍在高级兼容区。'));add(form)
   }else if(page==='skills'){
    if(!requireRole())return;const titleOf=x=>x.name||c.skills.find(k=>String(k.id)===String(x.skillId))?.name||'技能 '+(x.skillId??'');
    const a=section('已习得技能');a.append(itemList(role.skills,x=>[titleOf(x),'等级 '+(x.level??'未记录')+' · 经验 '+(x.exp??'未记录')]));add(a);
    const b=section('天赋');b.append(itemList(role.talents,x=>[titleOf(x),'等级 '+(x.level??'未记录')]));add(b);
+   const gen=section('技能与天赋推演'),prompt=input('bf-skill-prompt','','可选：技能设定'),preview=el('textarea');preview.placeholder='生成后可修改 JSON 草稿';let generated=false;gen.append(row('推演要求',prompt),button('生成技能草稿',async()=>{const result=await generateDraft(c,role,'skill',{skillPrompt:prompt.value});if(!preview.isConnected||activeId!==role.id)return;preview.value=JSON.stringify(result,null,2);generated=true}),preview,button('应用技能草稿',async()=>{if(!generated)throw Error('请先生成技能草稿');const draft=JSON.parse(preview.value);if(!draft||typeof draft!=='object'||Array.isArray(draft))throw Error('草稿格式错误');if(!globalThis.confirm('写入该人物的技能与天赋草稿？可能更新现有配置。'))return;const R=await import('./scripts/registry.js');await saveRoleMutation(c,role,'registry_initial_skills',(state,settings)=>{if(settings.skillSystemEnabled===false)throw Error('技能系统已关闭');return R.applyRegistrySkillSetup(state,role.id,draft,{})});await render(page)},true));add(gen);
    const n=section('技能图鉴');n.append(itemList(c.skills,x=>[x.name,x.description]));const name=input('bf-skill-name'),desc=input('bf-skill-description');n.append(row('新技能',name),row('定义',desc),button('添加技能定义',async()=>{assertReady();assertChat(c.key);const [S,K]=await Promise.all([import('./scripts/state.js'),import('./scripts/skill_config.js')]);assertChat(c.key);const state=S.getChatState(ctx(),S.getSettings(ctx())),result=K.registerSkillDefinition(state.skillCatalog,{name:name.value,description:desc.value,body:'any'},state.nextSkillId);if(!result.ok||!result.created)throw Error(result.message||'技能已存在');const old=state.skillCatalog,oldId=state.nextSkillId;state.skillCatalog=result.catalog;state.nextSkillId=result.nextSkillId;try{await S.saveSettingsNow(ctx())}catch(e){state.skillCatalog=old;state.nextSkillId=oldId;throw e}refresh();await render(page)}));add(n)
   }else if(page==='family'){
    if(!requireRole())return;const n=section('家庭记录');n.append(itemList(role.children,x=>[x.name||x.registeredAs||'家庭成员',[x.race,x.age!=null?'年龄 '+x.age:'',x.registeredAs?'已注册 '+x.registeredAs:''].filter(Boolean).join(' · ')]));add(n);add(note('完整关系图和高级继承编辑暂保留在高级兼容工具。'))
@@ -86,5 +106,5 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    for(const g of legacyGroups){const block=el('details');block.append(el('summary',g.label+' · 旧版工具'));for(const [id,label] of g.items){if(['overview','settings','logs','register','body-status'].includes(id))continue;block.append(button(label,()=>navigate(id)))}add(block)}
   }
  }
- return {render,refreshData(){if(['overview','health','cycle','history','diary','inventory','family'].includes(current))void render(current)},reset(){activeId='';chat=''}};
+ return {render,refreshData(){if(!WORK_PAGES.includes(current))return;if(chat!==projectChat(ctx()).key||['overview','health','cycle'].includes(current))void render(current)},reset(){activeId='';chat=''}};
 }

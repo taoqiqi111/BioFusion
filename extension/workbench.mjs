@@ -22,7 +22,7 @@ export function projectRole(ctx,id){
   skills:list(p.skills).map(x=>fields(x,['skillId','name','level','exp'])),
   talents:list(p.talents).map(x=>fields(x,['skillId','name','level','exp'])),
   children:list(p.children).map(x=>fields(x,['id','name','race','age','birthday','registeredAs'])),
-  diary:list(p.diary).map(x=>fields(x,['date','title','content','text','summary'])),
+  diary:list(p.diary).map(x=>fields(x,['time','date','title','content','text','summary'])),
   note:scalar(b?.note)||'',description:scalar(p.descriptions?.normalDescription)||null};
 }
 export function projectChat(ctx){
