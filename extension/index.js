@@ -3,6 +3,7 @@ import {planFor} from './gate.mjs';
 import {captureTicket,coordinate,shouldFollow} from './coordinator.mjs';
 import {captureClock,successfulRound} from './clock-sync.mjs';
 import {saveNotice,isSaveAction} from './save-notice.mjs';
+import {mountActivity,trackActivity,taskLabel} from './activity.mjs';
 import {syncClock} from './clock-runtime.mjs';
 import {mountExtensionDrawer} from './drawer.mjs';
 import {fieldRow,checkRow} from './form-layout.mjs';
@@ -18,7 +19,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 const by=id=>document.getElementById(id);
 function log(s){R.logs.push(new Date().toLocaleTimeString()+' '+s);R.logs=R.logs.slice(-50);if(by('bf-log'))by('bf-log').textContent=R.logs.join('\n');console.info('[BioFusion]',s)}
-function btn(label,fn){const n=el('button',label,'bf-btn');n.type='button';n.onclick=async()=>{n.disabled=true;try{await fn()}catch(e){const msg=safeApiError(e,R.connection?.key);log(msg);if(isSaveAction(label))saveNotice(document,msg,{kind:'error'})}finally{n.disabled=false}};return n}
+function btn(label,fn){const n=el('button',label,'bf-btn');n.type='button';n.onclick=async()=>{n.disabled=true;try{const task=taskLabel(label);if(task)await trackActivity(R,task,fn,20);else await fn()}catch(e){const msg=safeApiError(e,R.connection?.key);log(msg);if(isSaveAction(label))saveNotice(document,msg,{kind:'error'})}finally{n.disabled=false}};return n}
 let workbench;
 function refresh(update=true){const c=ctx();if(by('bf-links'))renderLinks(c);if(update&&!by('bf-window')?.hidden)workbench?.refreshData();}
 async function load(mode){
@@ -117,7 +118,7 @@ async function applySharedApi(){
  }catch(e){st.connection=old;const msg=safeApiError(e,next?.key);apiStatus('保存失败：'+msg);saveNotice(document,msg,{kind:'error'});}
 }
 let page='overview',navToken=0;
-function applyTheme(){if(R.stop)return;let mode='host';try{mode=normalizeTheme(settingsFor(ctx()).themeMode)}catch{}const result=palette(mode,hostTokens(getComputedStyle(document.body),matchMedia('(prefers-color-scheme: dark)').matches));for(const n of [by('bf-window'),by('bf-fab')])if(n){for(const [k,v] of Object.entries(result.vars))if(n.style.getPropertyValue(k)!==v)n.style.setProperty(k,v);n.dataset.bfScheme=result.dark?'dark':'light';n.dataset.bfTheme=mode;}}
+function applyTheme(){if(R.stop)return;let mode='host';try{mode=normalizeTheme(settingsFor(ctx()).themeMode)}catch{}const result=palette(mode,hostTokens(getComputedStyle(document.body),matchMedia('(prefers-color-scheme: dark)').matches));for(const n of [by('bf-window'),by('bf-fab'),by('bf-task-notice')])if(n){for(const [k,v] of Object.entries(result.vars))if(n.style.getPropertyValue(k)!==v)n.style.setProperty(k,v);n.dataset.bfScheme=result.dark?'dark':'light';n.dataset.bfTheme=mode;}}
 
 function fitWindow(){const shell=by('bf-window');if(!shell||shell.hidden)return;const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;const mobile=w<=720;shell.dataset.bfMobile=mobile?'true':'false';const width=mobile?w:Math.min(1050,w-16),height=mobile?h:Math.min(780,h-16);Object.assign(shell.style,{position:'fixed',left:Math.max(0,x+(w-width)/2)+'px',top:Math.max(0,y+(h-height)/2)+'px',width:Math.max(0,width)+'px',height:Math.max(0,height)+'px',right:'auto',bottom:'auto',margin:'0'});}
 
@@ -168,7 +169,7 @@ async function runPrimary(){
  if(R.active!=='fusion'||R.lease||R.coordination||R.clockSync)throw Error('引擎未就绪或正在推演');
  const primary=R.plan.primary,secondary=primary==='bodycord'?'biotracker':'bodycord';
  log('开始联合手动推演');
- const before=ticket();const results=await coordinate(R,before,ticket,[primary,secondary],name=>engineAction(name,false));reportResults(results);if(successfulRound(primary,results[0]?.result))await syncClock(R,before,ticket,ctx,primary,results,log);refresh();
+ return trackActivity(R,'联合推演',async()=>{const before=ticket();const results=await coordinate(R,before,ticket,[primary,secondary],name=>engineAction(name,false));reportResults(results);if(successfulRound(primary,results[0]?.result))await syncClock(R,before,ticket,ctx,primary,results,log);refresh()},5);
 }
 globalThis.__biofusion_ticket__=ticket;
 globalThis.__biofusion_after_primary__=async(engine,result,before)=>{
@@ -204,7 +205,7 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.8.2 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.8.3 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
@@ -241,7 +242,7 @@ function mount(host){
  const logs=el('section',undefined,'bf-section');logs.dataset.section='logs';logs.hidden=true;const pre=el('pre',R.logs.join('\n'));pre.id='bf-log';logs.append(pre);local.append(logs);main.append(local);
  for(const key of ['bodycord','biotracker']){const n=el('div',undefined,'bf-slot bf-native-slot');n.id='bf-slot-'+key;n.hidden=true;main.append(n)}
  layout.append(nav,main);shell.append(layout);document.body.append(shell);workbench=createWorkbench({doc:document,ctx,runtime:R,navigate,log,refresh,runPrimary,legacyGroups:LEGACY_GROUPS});resetModelList();renderConnectionMode();document.body.classList.add('bf-unified');globalThis.__biofusion_show_window__=showWindow;globalThis.__biofusion_hide_window__=hideWindow;
- mountFloating();applyTheme();R.menuTimer=setInterval(()=>{mountFloating();applyTheme()},1500);refresh();
+ mountFloating();R.activityUI=mountActivity(document,R);applyTheme();R.menuTimer=setInterval(()=>{mountFloating();applyTheme();R.activityUI?.refresh()},1500);refresh();
  R.themeObserver=new MutationObserver(()=>{if(!R.stop)applyTheme()});for(const node of [document.documentElement,document.body])R.themeObserver.observe(node,{attributes:true,attributeFilter:['style','class','data-theme']});
  window.addEventListener('resize',fitWindow);window.visualViewport?.addEventListener('resize',fitWindow);window.visualViewport?.addEventListener('scroll',fitWindow);
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shell.hidden&&page==='overview')hideWindow()});
@@ -263,7 +264,7 @@ async function boot(){
 }
 export async function onDisable(){
  R.stop=true;
- clearInterval(R.menuTimer);R.themeObserver?.disconnect();hideWindow();by('bf-fab')?.remove();by('bf-wand')?.remove();by('bf-root')?.remove();
+ clearInterval(R.menuTimer);R.themeObserver?.disconnect();R.activityUI?.dispose();hideWindow();by('bf-fab')?.remove();by('bf-wand')?.remove();by('bf-root')?.remove();
  if(R.plan?.engines.includes('bodycord')){try{const m=await import('./bodycord-entry.js');await m.onDisable?.()}catch(e){log(String(e?.message||e))}}
  if(R.plan?.engines.includes('biotracker')){
   try{const c=ctx();const api=await import('./scripts/api.js');api.abortActiveApiRequests();const tracker=await import('./scripts/tracker.js');clearInterval(globalThis[tracker.POLL_RUNTIME_KEY]);for(const k of ['bs_biotracker_mainflow','bs_biotracker_mainflow_cues'])c?.setExtensionPrompt?.(k,'',1,1,false)}catch(e){log(String(e?.message||e))}

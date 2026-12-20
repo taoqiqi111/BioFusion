@@ -1,4 +1,5 @@
 // Shared runtime gates: no chat or API secrets stored here.
+import {beginActivity} from './activity.mjs';
 export function planFor(mode,primary='biotracker'){
  if(mode==='fusion')return {engines:['bodycord','biotracker'],primary:primary==='bodycord'?'bodycord':'biotracker'};
  return {engines:['bodycord','biotracker'].includes(mode)?[mode]:[],primary:['bodycord','biotracker'].includes(mode)?mode:'off'};
@@ -18,6 +19,7 @@ export async function withEngine(runtime,engine,task,blocked){
  if(runtime.lease&&runtime.lease.engine!==engine)return blocked();
  const lease=runtime.lease??={engine,count:0};
  lease.count++;
- try{return await task()}finally{if(--lease.count===0&&runtime.lease===lease)runtime.lease=null}
+ const finish=beginActivity(runtime,engine==='bodycord'?'周期推演':'健康档案处理',10);
+ try{return await task()}finally{if(--lease.count===0&&runtime.lease===lease)runtime.lease=null;finish()}
 }
 export const runExclusive=(engine,task,blocked)=>withEngine(globalThis.__biofusion_runtime__,engine,task,blocked);

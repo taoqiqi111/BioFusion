@@ -5,6 +5,7 @@ import {fieldRow,checkRow} from './form-layout.mjs';
 import {withEngine} from './gate.mjs';
 import {safeApiError} from './connections.mjs';
 import {saveNotice,isSaveAction} from './save-notice.mjs';
+import {trackActivity,taskLabel} from './activity.mjs';
 import {DETAIL_GUIDES,field,group,describeRows} from './detail-model.mjs';
 import {assertIdentity,additionOnlyWardrobe,diaryDraft} from './feature-actions.mjs';
 const labels={vitality:'活力',psyStress:'心理压力',isHere:'是否在场',selfCareLevel:'自理状态',age:'年龄',stage:'阶段',days:'阶段天数',hunger:'饥饿',sleep:'睡眠',excretion:'排泄需求',companionship:'陪伴需求',flux:'代谢状态',phase:'周期阶段',sub:'周期进度',pregnantDays:'孕期天数',effectivePregnantDays:'有效孕期天数',fetusesCount:'胎儿数量',laborPhase:'分娩阶段',vitalityLevel:'活力等级',psyStressLevel:'压力等级',laborHours:'产程小时',effectiveLaborHours:'有效产程小时',deliveredCount:'已出生数量'};
@@ -15,7 +16,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
  const section=(title)=>{const n=el('section',undefined,'bf-work-card');n.append(el('h4',title));return n};
  const note=(s)=>el('p',s,'bf-form-note');
  const empty=s=>el('div',s,'bf-work-empty');
- const button=(label,action,primary=false)=>{const n=el('button',label,'bf-btn'+(primary?' bf-primary':''));n.type='button';n.onclick=async()=>{n.disabled=true;try{await action()}catch(e){const msg=safeApiError(e,runtime.connection?.key);log(msg);const status=by('bf-work-message-'+current);if(status)status.textContent=msg;if(isSaveAction(label))saveNotice(doc,msg,{kind:'error'})}finally{n.disabled=false}};return n};
+ const button=(label,action,primary=false)=>{const n=el('button',label,'bf-btn'+(primary?' bf-primary':''));n.type='button';n.onclick=async()=>{n.disabled=true;try{const task=taskLabel(label);if(task)await trackActivity(runtime,task,action,20);else await action()}catch(e){const msg=safeApiError(e,runtime.connection?.key);log(msg);const status=by('bf-work-message-'+current);if(status)status.textContent=msg;if(isSaveAction(label))saveNotice(doc,msg,{kind:'error'})}finally{n.disabled=false}};return n};
  const row=(title,control)=>fieldRow(doc,title,control);
  const input=(id,value='',placeholder='')=>{const n=el('input');n.id=id;n.value=value;n.placeholder=placeholder;n.autocomplete='off';return n};
  const choices=(id,items,value)=>{const n=el('select');n.id=id;for(const [v,t] of items){const o=el('option',t);o.value=v;n.append(o)}n.value=value;return n};
