@@ -1,6 +1,6 @@
 // One registered identity drives all feature projections; no native state is overwritten by rendering.
 import {registeredEntries,registeredPairs,trackerChat,currentChatId} from './registry.mjs';
-export const WORK_PAGES=Object.freeze(['overview','characters','health','cycle','calendar','history','diary','inventory','skills','family','species','rules','compat']);
+export const WORK_PAGES=Object.freeze(['overview','characters','health','cycle','calendar','history','diary','inventory','skills','family','rules','backup','compat']);
 export const list=v=>Array.isArray(v)?v:[];
 export const scalar=v=>typeof v==='string'||typeof v==='number'&&Number.isFinite(v)||typeof v==='boolean'?v:null;
 const fields=(obj,keys)=>Object.fromEntries(keys.map(k=>[k,scalar(obj?.[k])]).filter(([,v])=>v!==null&&v!==''));
@@ -14,16 +14,16 @@ export function projectRole(ctx,id){
  const b=bodyId?ctx?.chatMetadata?.bodycord_state?.targets?.[bodyId]:null;
  const name=registeredEntries(ctx).find(x=>x.id===id)?.name||id;
  return {id,name,bodyId,
-  health:fields(p.base,['vitality','psyStress','isHere','selfCareLevel','age','race','stage','days']),
+  health:fields(p.base,['vitality','psyStress','isHere','selfCareLevel','age','stage','days','vitalityLevel','psyStressLevel']),
   needs:fields(p.metabolism,['hunger','sleep','excretion','companionship','flux']),
   cycle:fields(b?.profile,['phase','sub']),
-  pregnancy:fields(p.pregnant,['pregnantDays','effectivePregnantDays','fetusesCount','laborPhase']),
-  wardrobe:list(p.wardrobe?.items).map(x=>fields(x,['id','name','title','category','slot','description'])),
+  pregnancy:fields(p.pregnant,['pregnantDays','effectivePregnantDays','fetusesCount','laborPhase','laborHours','effectiveLaborHours','deliveredCount']),
+  wardrobe:list(p.wardrobe?.items).map(x=>fields(x,['id','name','title','category','slot','description','note'])),
   skills:list(p.skills).map(x=>fields(x,['skillId','name','level','exp'])),
   talents:list(p.talents).map(x=>fields(x,['skillId','name','level','exp'])),
-  children:list(p.children).map(x=>fields(x,['id','name','race','age','birthday','registeredAs'])),
+  children:list(p.children).map(x=>fields(x,['id','name','age','birthday','registeredAs'])),
   diary:list(p.diary).map(x=>fields(x,['time','date','title','content','text','summary'])),
-  note:scalar(b?.note)||'',description:scalar(p.descriptions?.normalDescription)||null};
+  note:scalar(b?.note)||'',description:p.descriptions?.normalDescription??[],psychology:fields(p.psychology,['mood','stress','description']),outfit:{mainItemId:p.outfit?.mainItemId??null,accessoryItemIds:list(p.outfit?.accessoryItemIds),transientItems:list(p.outfit?.transientItems).map(x=>fields(x,['id','name','slot','note','category']))}};
 }
 export function projectChat(ctx){
  const key=currentChatId(ctx),b=key?ctx?.chatMetadata?.bodycord_state:null,s=key?trackerChat(ctx):null;
@@ -32,7 +32,7 @@ export function projectChat(ctx){
   skills:list(s?.skillCatalog).map(x=>fields(x,['id','name','description','body'])),
   operationLogs:list(s?.lastOperationLogs).map(x=>fields(x,['name','message','applied'])),
   achievements:list(b?.achievements).map(x=>fields(x,['id','name','why','target','date','floor'])),
-  bodySnapshots:list(b?.snapshots).map(x=>({floor:Number.isInteger(x?.messageIndex)?x.messageIndex+1:null,date:scalar(x?.date),at:scalar(x?.ts),keys:Object.keys(x?.raw||{})})),
+  bodySnapshots:list(b?.snapshots).map(x=>({floor:Number.isInteger(x?.messageIndex)?x.messageIndex+1:null,date:scalar(x?.date),at:scalar(x?.ts),keys:Object.keys(x?.raw||{}),hash:scalar(x?.hash),swipe:scalar(x?.swipe)})),
   trackerSnapshots:list(s?.snapshots).map((x,index)=>({index,floor:scalar(x?.messageCount),reason:scalar(x?.reason),at:scalar(x?.createdAt)}))};
 }
 export function historyFor(ctx,id,trackerRows=[]){

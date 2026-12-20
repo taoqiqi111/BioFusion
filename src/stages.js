@@ -292,7 +292,8 @@ export function pregnantKeyOf(n) {
  *   · 开关打开 ⇒ 照老规矩回落（无月经 → 非月经 → 有月经 ✓）
  *   ⚠️ 内置图是**全局一套**（不分模式）⇒ 两种情况下都照用（不然没填图的人永远是空白 ✗）
  */
-function resolveStageImage(mode, playerKey, builtinFile) {
+function resolveStageImage(mode, playerKey, builtinFile) { return ''; }
+function legacyResolveStageImage(mode, playerKey, builtinFile) {
     const self = (mode === 'amenorrhea') ? 'amenorrhea' : (isNeutralMode(mode) ? 'none' : 'normal');
     // ★ 2026-10-18：开关打开之后**借哪一档也要能选**（月经 / 非月经 / 两档依次 ✓）
     const chain = [self];

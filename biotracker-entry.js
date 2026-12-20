@@ -6450,7 +6450,8 @@ function hasBellyCloseup(viewModel) {
 }
 
 /** 描述页最上面的孕体特写（身体侧面像素画）。非人形、或设定里关掉时不放 */
-function renderBellyCloseupSection(viewModel) {
+function renderBellyCloseupSection(viewModel) { return ''; }
+function legacyRenderBellyCloseupSection(viewModel) {
   if (!hasBellyCloseup(viewModel)) return '';
   const overview = viewModel.overview || {};
   // 体型标在画面角落；身材、孕期变化、孕肚大小改看像素画（文字只留给模型）

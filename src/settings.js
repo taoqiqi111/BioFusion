@@ -372,7 +372,7 @@ export function apiCount() { return apiList().length; }
 }
 
 /** 阶段插图开着没有（默认开 ✓） */
-export function stagesOn() { return stagesCfg().on !== false; }
+export function stagesOn() { return false; }
 
 export function setStagesOn(v) { stagesCfg().on = !!v; save(); }
 
@@ -383,7 +383,7 @@ export function setStagesOn(v) { stagesCfg().on = !!v; save(); }
  *   内置图一直有 ⇒ 不切的话**文字版永远不会生效** ✗ ⇒ 给它一颗开关：
  *   打开时外壳**不发图**（`stagesForPanel` 里 image 留空、层给空）⇒ 面板照它原来的规矩走文字版 ✓
  */
-export function stageTextOnly() { return stagesCfg().textOnly === true; }
+export function stageTextOnly() { return true; }
 export function setStageTextOnly(v) { stagesCfg().textOnly = !!v; save(); }
 
 /**
