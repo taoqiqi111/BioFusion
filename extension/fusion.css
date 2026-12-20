@@ -128,3 +128,5 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 #bf-window .bf-work-card details{min-width:0;overflow:hidden;border:1px solid var(--bf-line);border-radius:8px;padding:8px;display:block}
 #bf-window .bf-work-card details>button{width:100%!important;inline-size:100%!important;margin:5px 0!important}
 #bf-window .bf-work-card details .bf-field-row{margin-top:6px}
+
+#bf-window #bs-biotracker-settings [data-nav-view="race-encyclopedia"],#bf-window #bc-root [data-sub="stages"],#bf-window #bc-root [data-sub="codex"]{display:none!important}
