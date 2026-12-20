@@ -385,7 +385,7 @@ export const TRACKER_VARIABLE_GUIDE_PROMPT = [
   '- normalDescription / pregnantDescription 为文字描述栏位；pregnantDescription 只在妊娠相关阶段（有胎儿、孕期、产兆前驱、产程、产后恢复、假孕期）发送，其余阶段不要更新它。',
   '- 两者都是以字段名为键的物件 {"字段名":"描述内容"}，键的先后即字段顺序。',
   '- staleDescriptionFields 列出超过一天（游戏时间）没更新的字段，按栏位分组；没有就不出现。',
-  '- 不要新增角色原本没有的描述字段；只能更新 existing_state 中该角色该 descriptions 已存在的字段名。唯一例外：当本提示词包含 [pregnantDescription 初始化] 段时，可为其中点名角色的空 pregnantDescription 建立规范内的首批字段。',
+  '- 通常只更新 existing_state 中已有的描述字段；允许按 BioFusion 健康描述规范补充下列字段：normalDescription 的身体健康、心理状态、日常需求、周期状态、行动与休养；pregnantDescription 的母体状态、母体心理、胎儿发育、供养与羊水、护理与风险、母胎变化。仅在妊娠相关阶段写孕期描述。旧字段保留；其他未定义字段不新增。',
   '- 描述内容不要换行，也不要把多个字段并成一段。',
   '',
   '[notify]',
@@ -705,6 +705,7 @@ export function buildTrackerSystemPrompt(basePrompt = '', descriptionGuides = nu
     '[descriptions 更新规则]',
     '- 调用 bsSetDescription 时只传本轮受剧情、姿势、衣着、表情、身体状态或环境影响的字段，以及下方被点名待确认的字段；未传的字段保留原值。',
     '- 不要为了简短而漏掉确实受影响的字段；因上下文不足而没把握的字段不要编造，留给下次。',
+    '- BioFusion：逐一检查已注册角色的身体健康、心理状态、日常需求、周期状态、行动与休养；妊娠相关阶段再检查母体状态、母体心理、胎儿发育、供养与羊水、护理与风险、母胎变化。已明确变化的字段用 bsSetDescription 更新；首次缺字段且有可靠剧情或现有数值依据时补齐；无依据不伪造，不把推测当事实，不重复结算时间或数值。描述聚焦健康与剧情记录，使用非色情、客观措辞。',
   ].join('\n'));
   const realtimeLines = collectRealtimeDescriptionLines(payload, descriptionGuides);
   if (realtimeLines.length > 0) {

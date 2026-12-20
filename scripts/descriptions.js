@@ -1,3 +1,4 @@
+import {canonicalFields as bfCanonicalFields} from '../detail-model.mjs';
 /**
  * 角色文字描述：profile.descriptions.normalDescription／pregnantDescription 各是一个有序阵列
  *   [{ name, value, updatedAt }]
@@ -101,6 +102,7 @@ export function applyDescriptionPatch(currentList, patch, minutesPassed = 0) {
   for (const { name, value } of patchEntries) {
     const entry = byName.get(name);
     if (!entry) {
+      if (bfCanonicalFields.has(name) && value && list.length<100) {const next={name,value,updatedAt:now};list.push(next);byName.set(name,next);result.updated.push(name);continue;}
       if (!result.unknown.includes(name)) result.unknown.push(name);
       continue;
     }

@@ -1,3 +1,4 @@
+import {DETAIL_GUIDES as bfDetailGuides} from '../detail-model.mjs';
 import {permit as bfPermit, runExclusive as bfRun} from '../gate.mjs';
 import { describeProlapse } from './prolapse.js';
 import { EARTH_YEAR_DAYS, describeCalendarForPrompt, describeCalendarStructure, describeCalendarToday, formatBirthday, getActiveCalendar, legalAge, toLocalYears } from './calendar.js';
@@ -2506,7 +2507,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   // 「重掷/编辑/删楼的合法改动」与「正文替换的静默改写（替换戳前进且无编辑事件）」
   hydrateHostMutSeq(settings);
   const preCallFloorStamp = getFloorAnchorFields(chat[messageIndex]);
-  const systemPrompt = buildTrackerSystemPrompt(settings.systemPrompt || DEFAULT_SYSTEM_PROMPT, settings.registryDescriptionGuides || null, payload);
+  const systemPrompt = buildTrackerSystemPrompt(settings.systemPrompt || DEFAULT_SYSTEM_PROMPT, {...(settings.registryDescriptionGuides||{}),...bfDetailGuides}, payload);
   recordTrackerRequestDebug(systemPrompt, payload);
   const rawResult = await callOpenAICompatible(
     settings,

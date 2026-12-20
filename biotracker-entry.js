@@ -1,3 +1,4 @@
+import {field as bfDetailField,group as bfDetailGroup,describeRows as bfDescribeRows,known as bfKnown,formatValue as bfFormatValue,progressRow as bfProgressRow,fetalRows as bfFetalRows} from './detail-model.mjs';
 import {permit as bfPermit} from './gate.mjs';
 import { getStageProgress, formatProgressDays, formatProgressNumber } from './scripts/stage_progress.js';
 import { normalizeReproductiveSettings, COGNITION_METHODS, psychologySide } from './scripts/reproductive.js';
@@ -13268,6 +13269,44 @@ globalThis.__biofusion_tracker_run__ = async (auto=false) => {
     const c=getContextSafe(); if(!c || !getSettings(c).enabled) return {skipped:true,reason:'健康追踪未启用'};
     if(auto&&getSettings(c).autoTrackEnabled===false)return {skipped:true,reason:'健康自动追踪已关闭'};
     return await runTracker(c,trackerDeps,'manual');
+};
+globalThis.__biofusion_text_profile__ = (profile,minutesPassed) => {
+ const p=profile||{},base=p.base||{},preg=p.pregnant||{},met=p.metabolism||{},des=p.descriptions||{};
+ const field=bfDetailField,group=bfDetailGroup,desc=bfDescribeRows;
+ const out={health:[],cycle:[]};
+ const healthCap=VITALITY_CAPS[Math.max(1,Math.min(7,Math.round(Number(base.vitalityLevel)||4)))];
+ const stressCap=PSY_STRESS_CAPS[Math.max(1,Math.min(7,Math.round(Number(base.psyStressLevel)||4)))];
+ const score=(value,cap)=>bfKnown(value)?bfFormatValue(value)+(bfKnown(cap)?' / '+cap:''):null;
+ out.health.push(group('身体健康',[field('年龄',base.age),field('活力',score(base.vitality,healthCap)),field('活力等级',base.vitalityLevel),field('是否在场',base.isHere),field('当前生理阶段',base.stage),field('自理能力',SELF_CARE_LEVELS[getSelfCareLevel(p)]?.label),field('现有症状',listActiveSymptomBadges(p).map(x=>typeof x==='string'?x:x?.label).filter(Boolean).join('、')||null)]));
+ const psy=getPsychologyView(p);
+ const axes=(psy?.items||[]).filter(x=>['信心','接受','展现','掌控','自主'].includes(x.label)&&bfKnown(x.value));
+ out.health.push(group('心理状态',[field('心理压力',score(base.psyStress,stressCap)),field('压力等级',base.psyStressLevel),...axes.map(x=>field(x.label,x.value,x.prompt||'')),...desc(des.normalDescription,minutesPassed).filter(x=>/心理|情绪|表情|认知|想法/.test(x.label))]));
+ const summary=getMetabolismSummary(met,p.immune,base.derivedType,preg.blockage,preg.acceleration,preg.expansion);
+ const needRows=summary&&typeof summary==='object'?getMetabolismNeedItems(summary).filter(x=>x.key!=='flux'&&bfKnown(met[x.key])).map(x=>field(x.label,score(x.value,x.cap),[x.level,x.poolText,x.blocked?'存在阻塞':'',x.accelerated?'累积加快':'',x.expanded?'容量扩展':''].filter(Boolean).join(' · '))):[field('代谢状态',summary)];
+ const held=buildHoldingView(p);
+ out.health.push(group('日常生理需求',[...needRows,field('暂缓的需求',held.needs.filter(x=>x.held).map(x=>x.label).join('、')||'无暂缓记录',held.reason),...desc(des.normalDescription,minutesPassed).filter(x=>/需求|饮食|睡眠|休养|照料|清洁/.test(x.label))]));
+ const general=desc(des.normalDescription,minutesPassed).filter(x=>!/私处|后庭|性器|性交|性欲|胸部/.test(x.label));
+ out.health.push(group('完整文字记录',general));
+ const cognition=Array.isArray(p.cognitionRecords)?p.cognitionRecords:[];
+ out.health.push(group('认知与情绪变化记录',[...(describeCognitionSummary(p.cognitionSummary)?[field('更早记录',describeCognitionSummary(p.cognitionSummary))]:[]),...cognition.slice().reverse().map(x=>field(String(x.time||'时间未记录'),x.content,x.method||''))]));
+ out.cycle.push(group('健康引擎周期进度',[field('当前阶段',base.stage),field('本阶段已过天数',base.days),bfProgressRow('阶段进度',bfKnown(base.days)&&bfKnown(base.stage)?getStageProgress(p):null),field('周期长度比例',p.bio?.menstrualLengthRatio),field('本轮周期系数',base.cycleLengthFactor),field('恢复期天数',p.bio?.recoveryDays),...general.filter(x=>/周期|经期/.test(x.label))]));
+ const visible=(Array.isArray(preg.fetuses)?preg.fetuses:[]).filter(isFetusKnownToCharacter);
+ const active=visible.length>0||/孕|产程|产兆|产后/.test(String(base.stage||''));
+ out.cycle.push(group('孕期与母体状态',[field('孕期状态',base.stage),field('实际孕期天数',active?preg.pregnantDays:null),field('有效发育天数',active?preg.effectivePregnantDays:null),field('已知胎儿数量',active?visible.length:null),field('护理状态',active&&preg.prenatalCare?PRENATAL_CARE_LEVELS[getPrenatalCareKey(preg)]?.label:null),field('母体活力',score(base.vitality,healthCap)),field('母体心理压力',score(base.psyStress,stressCap)),field('产程阶段',preg.laborPhase),field('产程小时',/产程|产兆/.test(String(base.stage||''))?preg.laborHours:null),field('宫缩相关压力',active?base.uterinePressure:null)]));
+ if(active){
+  for(const [i,fetus] of visible.entries()){
+   const organ=describeOrganForTracker(preg,fetus,id=>visible.findIndex(x=>x.embryoId===id)+1,x=>getFetusGrowthShape(p,x));
+   const rows=bfFetalRows(fetus,preg.effectivePregnantDays,{healthLabel:bfKnown(fetus.health)?getFetalHealthTier(fetus)?.label:'',sizeLabel:bfKnown(fetus.weight)?getFetalSizeTier(fetus.weight).label||'适中':'',growthLabel:bfKnown(fetus.weight)&&bfKnown(fetus.weightAtConception)?getFetalGrowthLag(fetus).label||'未标记偏缓':'',supplyLabel:describeFetusSupply(p,fetus),position:describeFetalPosition(preg,fetus)});
+   if(organ?.visible)rows.push(field('供养器官',organ.label,[organ.spot,organ.sharing,...(organ.tags||[])].filter(Boolean).join(' · ')));
+   out.cycle.push(group('胎儿 '+(i+1)+' · 发育档案',rows));
+  }
+  const round=getFluidRoundSummary(p);
+  out.cycle.push(group('孕液与护理变化',[field('本轮液体流出量',round?.gush?.totalMl==null?null:round.gush.totalMl+' mL'),field('本轮持续流出量',round?.leak?.totalMl==null?null:round.leak.totalMl+' mL'),field('本轮液体调整量',round?.adjust?.totalMl==null?null:round.adjust.totalMl+' mL'),field('见红记录',round?.bloodyShow),field('护理说明',desc(des.pregnantDescription,minutesPassed).find(x=>/护理/.test(x.label))?.value)]));
+  out.cycle.push(group('孕期完整文字记录',desc(des.pregnantDescription,minutesPassed)));
+  const timeline=buildFetalEventTimelineView(preg);
+  out.cycle.push(group('母胎变化与发育事件',[...(timeline.earlier?[field('更早记录',timeline.earlier)]:[]),...timeline.events.slice().reverse().map(x=>field([x.time,x.label,x.target].filter(Boolean).join(' · '),x.content,[x.effectText,x.counted===false?'未计入数值':''].filter(Boolean).join(' · ')))]));
+ }
+ return out;
 };
 function openModal(ctx) {
   const modal = document.getElementById(MODAL_ID);
