@@ -6,6 +6,7 @@ export function planFor(mode,primary='biotracker'){
 export function allowed(runtime,engine,kind='auto'){
  if(!runtime||runtime.stop||!runtime.plan?.engines.includes(engine))return false;
  if(kind==='inject')return runtime.plan.primary===engine;
+ if(runtime.clockSync)return false;
  if(runtime.coordination)return kind==='manual'&&runtime.coordination.activeEngine===engine;
  if(kind==='manual')return runtime.plan.primary===engine||runtime.allowSecondaryManual===true;
  return runtime.plan.primary===engine;
@@ -13,7 +14,7 @@ export function allowed(runtime,engine,kind='auto'){
 export function permit(engine,kind='auto'){return allowed(globalThis.__biofusion_runtime__,engine,kind)}
 // Native same-engine locks remain authoritative; this gate prevents cross-engine requests.
 export async function withEngine(runtime,engine,task,blocked){
- if(!runtime||runtime.stop)return blocked();
+ if(!runtime||runtime.stop||runtime.clockSync)return blocked();
  if(runtime.lease&&runtime.lease.engine!==engine)return blocked();
  const lease=runtime.lease??={engine,count:0};
  lease.count++;
