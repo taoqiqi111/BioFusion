@@ -23,3 +23,49 @@ body.bf-unified #bc-fab,body.bf-unified #bs-bt-floating-sphere,body.bf-unified .
 /* Extension-list row uses native inline-drawer styling, with only inner controls scoped here. */
 #bf-root > .inline-drawer-content .bf-drawer-open{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0;white-space:normal}
 #bf-root > .inline-drawer-content .bf-drawer-version{display:block;opacity:.65;font-size:.8em;text-align:right;margin:4px 0}
+
+/* v0.5.3: do not inherit the host's global menu_button sizing in the unified shell. */
+#bf-window,#bf-fab{--bf-bg:#faf9f8;--bf-fg:#18191d;--bf-muted:#5d6066;--bf-surface:#f0eeec;--bf-elevated:#e8e5e2;--bf-line:#c7c3c0;--bf-accent:#404652;--bf-active:#e2e3e7}
+#bf-window{background:var(--bf-bg)!important;color:var(--bf-fg)!important;border-color:var(--bf-line)!important;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;font-size:14px!important;line-height:1.5!important;color-scheme:light}
+#bf-window[data-bf-scheme=dark]{color-scheme:dark}
+#bf-window .bf-head,#bf-window .bf-local,#bf-window #bf-nav,#bf-window #bf-page-title,#bf-window #bf-nav-select{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;font-size:14px!important;line-height:1.5!important;letter-spacing:normal!important;text-shadow:none!important;-webkit-text-stroke:0!important}
+#bf-window .bf-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:54px!important;padding:8px 12px!important;background:var(--bf-surface)!important;border-bottom:1px solid var(--bf-line)!important}
+#bf-window .bf-brand{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;gap:0!important}
+#bf-window .bf-brand strong{font:700 17px/1.25 system-ui,sans-serif!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#bf-window .bf-brand small{font:400 11px/1.4 system-ui,sans-serif!important;color:var(--bf-muted)!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+#bf-window .bf-head-actions{display:flex!important;flex:0 0 auto!important;gap:6px!important;align-items:center!important}
+#bf-window button.bf-btn{appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:auto!important;inline-size:auto!important;min-width:64px!important;min-inline-size:64px!important;max-width:100%!important;height:40px!important;min-height:40px!important;max-height:none!important;flex:0 0 auto!important;padding:0 12px!important;margin:0!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;writing-mode:horizontal-tb!important;letter-spacing:normal!important;font:500 14px/1 system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;color:var(--bf-fg)!important;background:var(--bf-surface)!important;border:1px solid var(--bf-line)!important;border-radius:8px!important;text-shadow:none!important;-webkit-text-stroke:0!important;box-shadow:none!important}
+#bf-window button.bf-btn.bf-primary{background:var(--bf-active)!important;border-color:var(--bf-accent)!important;color:var(--bf-accent)!important;font-weight:600!important}
+#bf-window button.bf-close{min-width:40px!important;min-inline-size:40px!important;width:40px!important;inline-size:40px!important;padding:0!important;font-size:24px!important}
+#bf-window .bf-head-actions .bf-primary{min-width:70px!important}
+#bf-window .bf-local{padding:0 12px 16px!important;color:var(--bf-fg)!important}
+#bf-window .bf-local :is(p,span,small,strong,label,summary){font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important;line-height:1.5!important;font-size:14px!important;text-shadow:none!important;letter-spacing:normal!important;writing-mode:horizontal-tb!important}
+#bf-window .bf-local small{font-size:12px!important;color:var(--bf-muted)!important}
+#bf-window #bf-page-title{font-size:15px!important;font-weight:650!important;margin:10px 12px 6px!important}
+#bf-window #bf-chat{overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;font-weight:600!important}
+#bf-window #bf-source,#bf-window #bf-time{font-size:12px!important;color:var(--bf-muted)!important}
+#bf-window .bf-empty{padding:18px 10px!important;text-align:center!important;border:1px dashed var(--bf-line)!important;border-radius:10px!important;background:var(--bf-surface)!important;color:var(--bf-fg)!important}
+#bf-window .bf-empty p{font-size:12px!important;color:var(--bf-muted)!important;margin:4px 0 0!important}
+#bf-window .bf-overview-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#bf-window .bf-overview-actions button.bf-btn{width:100%!important;inline-size:100%!important;min-width:0!important;min-inline-size:0!important}
+#bf-window #bf-nav{background:var(--bf-bg)!important;border-color:var(--bf-line)!important}
+#bf-window #bf-nav button.bf-btn{width:100%!important;inline-size:100%!important;justify-content:flex-start!important;border-color:transparent!important}
+#bf-window #bf-nav button.active{background:var(--bf-active)!important;color:var(--bf-accent)!important;border-color:var(--bf-line)!important}
+#bf-window #bf-nav-select,#bf-window .bf-local select,#bf-window .bf-local input:not([type=checkbox]){width:100%!important;min-width:0!important;min-inline-size:0!important;max-width:100%!important;min-height:38px!important;font:400 14px/1.4 system-ui,sans-serif!important;color:var(--bf-fg)!important;background:var(--bf-surface)!important;border:1px solid var(--bf-line)!important;border-radius:8px!important;padding:6px 10px!important;box-sizing:border-box!important}
+#bf-window .bf-role{background:var(--bf-bg)!important;color:var(--bf-fg)!important;border-color:var(--bf-line)!important}
+#bf-window .bf-metric{background:var(--bf-surface)!important;color:var(--bf-fg)!important}
+#bf-window #bf-links{display:grid;gap:8px}
+#bf-fab{background:var(--bf-surface)!important;color:var(--bf-accent)!important;border-color:var(--bf-line)!important;min-width:40px!important;max-width:44px!important;min-height:40px!important;writing-mode:horizontal-tb!important}
+body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!important}
+/* Embedded native controls retain their behavior while common palette tokens are inherited. */
+#bf-window #bc-root{--bc-main:var(--bf-bg)!important;--bc-side:var(--bf-surface)!important;--bc-surface:var(--bf-surface)!important;--bc-line:var(--bf-line)!important;--bc-hover:var(--bf-active)!important;--bc-hover-strong:var(--bf-elevated)!important;--bc-tx:var(--bf-fg)!important;--bc-tx-2:var(--bf-muted)!important;--bc-tx-3:var(--bf-muted)!important;--bc-blurple:var(--bf-accent)!important;--bc-sel-bg:var(--bf-active)!important;--bc-sel-tx:var(--bf-fg)!important}
+#bf-window #bs-biotracker-settings{--bsbt-pager-bg:var(--bf-bg)!important;--bsbt-lcd-bg:var(--bf-bg)!important;--bsbt-lcd-text:var(--bf-fg)!important;--bsbt-border-color:var(--bf-line)!important;--bsbt-btn-grad-1:var(--bf-surface)!important;--bsbt-btn-grad-2:var(--bf-elevated)!important;--bsbt-btn-text:var(--bf-fg)!important;--bsbt-home-tile-bg:var(--bf-surface)!important;--bsbt-font-main:system-ui,"PingFang SC","Microsoft YaHei",sans-serif!important}
+#bf-window #bs-biotracker-settings .bs-bt-screen::after{display:none!important}
+#bf-window #bs-biotracker-settings .bs-bt-screen-content{font-size:14px!important}
+#bf-window[data-bf-mobile=true]{padding-top:max(env(safe-area-inset-top,0px),12px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important;border:0!important;border-radius:0!important}
+#bf-window[data-bf-mobile=true] #bf-nav{display:none!important}
+#bf-window[data-bf-mobile=true] #bf-nav-select{display:block!important;width:calc(100% - 24px)!important;margin:8px 12px 0!important;flex:0 0 auto!important}
+#bf-window[data-bf-mobile=true] .bf-head{min-height:52px!important;padding:6px 12px!important}
+#bf-window[data-bf-mobile=true] .bf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#bf-window[data-bf-mobile=true] .bf-local{overscroll-behavior:contain!important}
+@media(max-width:340px){#bf-window .bf-head{gap:4px!important;padding-inline:8px!important}#bf-window .bf-brand strong{font-size:15px!important}#bf-window .bf-head-actions{gap:4px!important}}
