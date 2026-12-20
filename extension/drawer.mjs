@@ -10,7 +10,7 @@ export function mountExtensionDrawer(doc,host,onOpen){
  header.append(make('b',null,'BioFusion · 生理状态'),icon);
  const content=make('div','inline-drawer-content');content.id='bf-drawer-content';content.style.display='none';
  const action=make('input','menu_button bf-drawer-open');action.type='button';action.value='打开面板';action.addEventListener('click',onOpen);
- const version=make('small','bf-drawer-version','v0.6.2');content.append(action,version);
+ const version=make('small','bf-drawer-version','v0.6.3');content.append(action,version);
  header.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();header.click()}});
  // The host toggles classes in its delegated click listener. Read after that event completes.
  header.addEventListener('click',()=>queueMicrotask(()=>header.setAttribute('aria-expanded',String(icon.classList.contains('up')))));
