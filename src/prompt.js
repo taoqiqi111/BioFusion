@@ -434,7 +434,7 @@ function putTail(key, value) {
 
 /** 酒馆在构建提示词时会调用这个 —— 返回 false 就不注入 */
 function injectionFilter() {
-    if (!bfPermit('bodycord')) return false;
+    if (!bfPermit('bodycord','inject')) return false;
     // ① 被酒馆禁用（扩展管理器里取消勾选）→ 绝不注入
     if (isMyExtensionDisabled()) {
         // 打到日志里，方便在控制台确认"闸刀到底落没落"
@@ -1391,7 +1391,7 @@ export function codexTargets() {
 
 export function rebuildInjection() {
     clearInjection();
-    if (!bfPermit('bodycord')) return;
+    if (!bfPermit('bodycord','inject')) return;
 
     // ⚠️ 被酒馆禁用时**绝不再注入**。
     //   这一条是必须的：酒馆禁用扩展**不重载页面**，插件的 JS 还在跑，
