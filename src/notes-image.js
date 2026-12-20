@@ -118,7 +118,7 @@ export async function deleteNotesImage(path) {
         await postJsonStrict('/api/images/delete', { path });
         return true;
     } catch (e) {
-        console.warn('[Bodycord] 删图失败（会留个孤儿文件）', e);
+        console.warn('[BioFusion] 删图失败（会留个孤儿文件）', e);
         return false;
     }
 }

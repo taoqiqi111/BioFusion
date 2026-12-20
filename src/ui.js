@@ -513,7 +513,7 @@ export class StatusView {
             bar.appendChild(h('div', {
                 class: 'bc-floor-btn on bc-pill-picker',
                 title: '点开：搜索并切换要看的对象',
-                onclick: () => { try { this._openTargetPicker(shown); } catch (e) { console.error('[Bodycord] 打开对象选择窗失败', e); } },
+                onclick: () => { try { this._openTargetPicker(shown); } catch (e) { console.error('[BioFusion] 打开对象选择窗失败', e); } },
             },
                 h('span', { text: '◉' }),
                 this.pickerLabel,
@@ -872,7 +872,7 @@ function openFabMenu(x, y) {
             if (!av) return;
             setCardExcluded(av, false);
             // 不弹右上角（2026-10-28 需求方定的），只写控制台 ✓
-            console.log('[Bodycord] 这张卡已恢复推演');
+            console.log('[BioFusion] 这张卡已恢复推演');
             try { rebuildInjection(); } catch { /* 忽略 */ }
             try { refreshAll(); } catch { /* 忽略 */ }
         },
@@ -1309,7 +1309,7 @@ function openCalendarFromBubble() {
  */
 export function previewReminderBubble() {
     bubblePreview = true;
-    try { syncReminderBubble(); } catch (e) { console.warn('[Bodycord] 预览提醒气泡失败', e); }
+    try { syncReminderBubble(); } catch (e) { console.warn('[BioFusion] 预览提醒气泡失败', e); }
 }
 
 // ---------------------------------------------------------------------------
@@ -3765,7 +3765,7 @@ function showPane(tab) {
         try { renderSettingsPane(); }
         catch (e) {
             // ★ 2026-11-08：设置页画不出来时别留一片空白（空白会被当成"点不进去 / 打不开"）
-            console.warn('[Bodycord] 设置页渲染失败', e);
+            console.warn('[BioFusion] 设置页渲染失败', e);
             paintPaneError(els.panes.settings, e);
         }
     }
@@ -3982,7 +3982,7 @@ function renderSettingsPane(force = false) {
         });
         } catch (e) {
             // ★ 2026-11-08：子页画一半抛错时把原因写在这一页上（别让人只看到一片空白 ✓）
-            console.warn('[Bodycord] 设置子页渲染失败：' + which, e);
+            console.warn('[BioFusion] 设置子页渲染失败：' + which, e);
             paintPaneError(content, e);
         }
 
@@ -5189,7 +5189,7 @@ function openChildrenEditor() {
                         modal({ title: '重掷天赋与来源', width: 620, saveText: '关闭', hideCancel: true, build: (b) => b.appendChild(box) });
                       } catch (e) {
                         // ★ 2026-10-24（需求方报：点了没反应）—— 先把原因弹出来，别再静默
-                        console.warn('[Bodycord] 重掷弹窗没打开', e);
+                        console.warn('[BioFusion] 重掷弹窗没打开', e);
                         window.toastr?.error?.('重掷弹窗没打开：' + String(e?.message || e));
                       }
                     });
@@ -5671,7 +5671,7 @@ function openFieldEditor(focusKey) {
                     // ★ 「记下的日期一起改」：所有记下的日期一起改到新日期 ⇒ 之间的天数不变（孕周 / 周期第几天都不受影响 ✓）
                     let moved = 0;
                     if (prep.dd) {
-                        try { moved = shiftRecordedDatesBy(prep.dd); } catch (e) { console.warn('[Bodycord] 一起改已记日期失败', e); }
+                        try { moved = shiftRecordedDatesBy(prep.dd); } catch (e) { console.warn('[BioFusion] 一起改已记日期失败', e); }
                     }
                     // 钟点（历法开了「记钟点」才出现那一格）
                     let timeNote = '';
@@ -6141,7 +6141,7 @@ function openFieldEditor(focusKey) {
             //   先改日期再写 draft 的话，新算出来的值会被打开时那份旧 draft 盖回去 ✗
             let dateMsg = '';
             if (dp && dp.ok) {
-                try { dateMsg = dateSave(dp) || ''; } catch (e) { console.warn('[Bodycord] 保存剧情日期失败', e); }
+                try { dateMsg = dateSave(dp) || ''; } catch (e) { console.warn('[BioFusion] 保存剧情日期失败', e); }
             }
             // ★ 2026-12-08：只数**还锁着的**格 —— 「数据项六」改完就收进判定了，不算"先听你的" ✓
             const lockedCount = FIELD_DEFS
@@ -6198,7 +6198,7 @@ function showLog() {
                             await navigator.clipboard.writeText(cotText);
                             window.toastr?.success?.('已复制推演过程');
                         } catch (e) {
-                            console.warn('[Bodycord] 复制失败', e);
+                            console.warn('[BioFusion] 复制失败', e);
                             window.toastr?.warning?.('复制失败，可以手动选中下面的文字');
                         }
                     }, { title: '把这一轮的推演过程整段复制走' }),
@@ -6231,7 +6231,7 @@ function showLog() {
                         await navigator.clipboard.writeText(raw.text);
                         window.toastr?.success?.('原文已复制');
                     } catch (e) {
-                        console.warn('[Bodycord] 复制失败', e);
+                        console.warn('[BioFusion] 复制失败', e);
                         window.toastr?.warning?.('复制失败，可以手动选中下面的文字');
                     }
                 }, { title: '把模型这一趟回的原文整段复制走' })] : []),
@@ -6318,7 +6318,7 @@ async function doJudge(rejudge = [], opts = {}) {
     } catch (e) {
         // ★ 2026-10-24：以前这里只有 finally —— 中途抛错就变成"点了没反应"
         //   （异步函数抛出来的东西没人接，界面上一个字都不会说）✗
-        console.warn('[Bodycord] 推演过程抛错', e);
+        console.warn('[BioFusion] 推演过程抛错', e);
         window.toastr?.error?.('推演没跑起来：' + String(e?.message || e));
     } finally {
         // ⚠️ 要带上自己那份 signal：这次要是被别人抢了，清掉就等于把新那次的开关弄丢 ✗
@@ -6536,7 +6536,7 @@ export function togglePanel() {
     try { extOff = isMyExtensionDisabled(); } catch { /* 忽略 */ }
     if (extOff) {
         try {
-            window.toastr?.info?.('这个扩展在酒馆的「扩展」页面里被禁用了。到那里重新勾选 Bodycord，然后刷新页面');
+            window.toastr?.info?.('这个扩展在酒馆的「扩展」页面里被禁用了。到那里重新勾选 BioFusion，然后刷新页面');
         } catch { /* 忽略 */ }
         return;
     }
@@ -6559,7 +6559,7 @@ export function refreshAll(opts = {}) {
     //   所以进出聊天本来什么都不用做。而 `_mountPanel()` 会先 `this.panel.destroy()`
     //   再把 host 清空 —— iframe 一销毁，里面正在放的音乐就断了 ✗。
     //   既然外壳不随聊天页变化，就别动它；数据由下面的 refreshRaw + update 刷新。
-    try { refreshRaw({ force: opts.force === true }); } catch (e) { console.warn('[Bodycord] 重建面板文字失败', e); }
+    try { refreshRaw({ force: opts.force === true }); } catch (e) { console.warn('[BioFusion] 重建面板文字失败', e); }
     // ★ 2026-12-11：名字栏（「追踪中」那排）只在 render() 里建 ⇒
     //   加人 / 删人 / 换追踪模式 / 轻档转正 / 自动升档之后，数据变了但那排名字还是旧的
     //   （症状：档案在、推演能跑、设置页也有「上次推演」，可面板顶上只有「本人」，
@@ -6569,7 +6569,7 @@ export function refreshAll(opts = {}) {
         const sig = rosterUiSignature();
         if (rosterSig === null) rosterSig = sig;
         else if (sig !== rosterSig) { rosterSig = sig; rebuildStatusViews(); }
-    } catch (e) { console.warn('[Bodycord] 名单变了以后重画名字栏失败', e); }
+    } catch (e) { console.warn('[BioFusion] 名单变了以后重画名字栏失败', e); }
     syncPresentation();
     for (const v of statusViews) v.update();
     // 诊断面板开着的话顺手刷新，免得看到的是过期状态
@@ -6770,7 +6770,7 @@ function fireTimerNotice(v) {
             try { n.onclick = () => { try { window.focus(); } catch { /* 忽略 */ } try { n.close(); } catch { /* 忽略 */ } openTimerView(); }; } catch { /* 忽略 */ }
             shown = true;
         }
-    } catch (e) { console.warn('[Bodycord] 计时通知发不出去', e); }
+    } catch (e) { console.warn('[BioFusion] 计时通知发不出去', e); }
     if (!shown) {
         // 看着界面：页内气泡（+ 一声轻响，默认开、可在设置里关 ✓）
         try { showTimerBubble(title, body); } catch { /* 忽略 */ }
@@ -7138,7 +7138,7 @@ function buildTimerBall() {
                 try { placeTimerBubble(); } catch { /* 忽略 */ }
             },
         });
-    } catch (e) { console.warn('[Bodycord] 番茄钟悬浮球拖拽没接上', e); }
+    } catch (e) { console.warn('[BioFusion] 番茄钟悬浮球拖拽没接上', e); }
     return el;
 }
 
@@ -7704,7 +7704,7 @@ function attachFabHandlers() {
             // ★ 长按刚开过快捷菜单 ⇒ 这一次"点击"要吃掉（长按本来就只该等于开菜单 ✓
             //   不然菜单还开着、面板被同时打开 ✗）
             if (fabHoldOpened) { fabHoldOpened = false; return; }
-            try { togglePanel(); } catch (e) { console.error('[Bodycord] 开面板失败', e); showStartupError(e); }
+            try { togglePanel(); } catch (e) { console.error('[BioFusion] 开面板失败', e); showStartupError(e); }
         },
         // ★ 拖的期间别让心跳里的 clampFabIntoView() 把球拽回存档位置 ✓
         onDragStart: () => { fabDragging = true; },
@@ -7772,20 +7772,20 @@ export function initUI() {
         try {
             rebuildStatusViews();
             refreshAll({ force: false });
-        } catch (e) { console.warn('[Bodycord] 添加联系人后刷新失败', e); }
+        } catch (e) { console.warn('[BioFusion] 添加联系人后刷新失败', e); }
     });
 
     // ★ 推演 / 手动补成就时，store.js 会发这个事件（只带**这一批真新加**的条目 ✓）
     //   ⇒ 右上角滑一张成就气泡（面板没开着也看得见 ✓）
     window.addEventListener('bodycord:achievementsAdded', (ev) => {
         try { showAchievementToasts(ev?.detail?.items || []); }
-        catch (e) { console.warn('[Bodycord] 成就气泡显示失败', e); }
+        catch (e) { console.warn('[BioFusion] 成就气泡显示失败', e); }
     });
 
     // ★ 面板里按 ESC、而它自己已经没有浮层可收 ⇒ 面板把 ESC 交回外壳
     //   （否则随手记按 ESC 的时候不会跟随主面板一起关闭）——走同一条 handleEsc（先退设置页、再关面板 ✓）
     window.addEventListener('bodycord:escFromPanel', () => {
-        try { handleEsc(); } catch (e) { console.warn('[Bodycord] 面板 ESC 处理失败', e); }
+        try { handleEsc(); } catch (e) { console.warn('[BioFusion] 面板 ESC 处理失败', e); }
     });
 
     // ⚠️ 先把悬浮球接好事件，再建面板。
@@ -7800,13 +7800,13 @@ export function initUI() {
     try {
         showPane(settings().ui.openTab || 'status');
     } catch (e) {
-        console.error('[Bodycord] 建面板失败', e);
+        console.error('[BioFusion] 建面板失败', e);
         showStartupError(e);
     }
 
     // ★ 番茄钟：恢复上次的计时 + 起"每秒一下"的心跳 ✓
     //   ⚠️ 放在建面板**之后**：它要往各份面板推读数，面板得先在 ✓
-    try { initTimer(); } catch (e) { console.warn('[Bodycord] 计时器初始化失败', e); }
+    try { initTimer(); } catch (e) { console.warn('[BioFusion] 计时器初始化失败', e); }
 
     // Esc：在设置页就退回状态页，在状态页就关面板
     if (!els._onEsc) {

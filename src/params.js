@@ -1390,7 +1390,7 @@ export function writeRegion(spec, targetKey, value) {
     const t = textOf(spec, targetKey);
     const s0 = pickAnchor(t, spec.region.start);
     if (!s0) {
-        console.warn('[Bodycord] 找不到自由填写区的锚点，这一块写不进去');
+        console.warn('[BioFusion] 找不到自由填写区的锚点，这一块写不进去');
         return false;
     }
     const start = s0.text;

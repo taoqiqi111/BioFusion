@@ -240,7 +240,7 @@ export function installMvuGateListener(ctx) {
       installed = true;
     }
   } catch (error) {
-    console.warn('[BS BioTracker] 无法订阅 MVU 变量更新事件', error);
+    console.warn('[BioFusion] 无法订阅 MVU 变量更新事件', error);
   }
   mvuGateState.eventInstalled = installed;
 }
@@ -402,7 +402,7 @@ export function shouldWaitForMvuExtraAnalysis(ctx, _settings) {
   const waiting = resolveMvuGateWaiting(roundKey, contentKey, now, during || generateActive, replacementAfterEnd);
   // 等待全程静默：MVU 解析结束紧接着就是追踪提示，中间再弹一条等待提示纯属噪音；
   // 排查时看 console 即可
-  if (waiting) console.debug('[BS BioTracker] MVU 額外解析尚未結束，本輪追蹤推遲');
+  if (waiting) console.debug('[BioFusion] MVU 額外解析尚未結束，本輪追蹤推遲');
   return waiting;
 }
 
@@ -565,7 +565,7 @@ export function installHostRunWatchers(ctx) {
     // 自己发的那一发 MESSAGE_UPDATED 由 isReplacementWritebackNotice 识别后不计。
     source.on(resolveHostEventName(ctx, 'MESSAGE_UPDATED', 'message_updated'), bumpHostMutSeqUnlessReplacementNotice);
   } catch (error) {
-    console.warn('[BS BioTracker] 無法訂閱宿主生成/編輯事件', error);
+    console.warn('[BioFusion] 無法訂閱宿主生成/編輯事件', error);
   }
 }
 
@@ -727,7 +727,7 @@ export function tryAdoptSilentTailReplacement(ctx, settings, chatState) {
   rememberEditGateBaseline(settings, chatState, anchored, last);
   chatState.lastProcessedSignature = currentSignature;
   saveSettings(ctx);
-  console.debug('[BS BioTracker] 偵測到正文替換回寫（替换戳前进且无编辑事件），已重新锚定，未重發請求');
+  console.debug('[BioFusion] 偵測到正文替換回寫（替换戳前进且无编辑事件），已重新锚定，未重發請求');
   return true;
 }
 
@@ -783,13 +783,13 @@ function startEditGateDecision(key, settings, before, after) {
   requestEditGateDecision(settings, before, after)
     .then((decision) => {
       rememberEditGateRun(key, { status: decision.retrack ? 'retrack' : 'adopt', reason: 'decision', decision });
-      console.debug('[BS BioTracker] 修改判断结果', decision);
+      console.debug('[BioFusion] 修改判断结果', decision);
     })
     .catch((error) => {
       const message = String(error?.message || error);
       rememberEditGateRun(key, { status: 'retrack', reason: 'error', error: message });
-      console.warn('[BS BioTracker] 修改判断失败，照常重新追踪', error);
-      globalThis.toastr?.warning?.(`[BS BioTracker] 修改判断失败，照常重新追踪：${message}`);
+      console.warn('[BioFusion] 修改判断失败，照常重新追踪', error);
+      globalThis.toastr?.warning?.(`[BioFusion] 修改判断失败，照常重新追踪：${message}`);
     });
 }
 
@@ -839,9 +839,9 @@ function evaluateEditedTail(ctx, settings, chatState) {
   chatState.lastProcessedSignature = currentSignature;
   saveSettings(ctx);
   if (run.reason === 'decision') {
-    globalThis.toastr?.info?.('[BS BioTracker] 这次修改没有动到生理相关的内容，沿用上次的追踪结果');
+    globalThis.toastr?.info?.('[BioFusion] 这次修改没有动到生理相关的内容，沿用上次的追踪结果');
   } else if (run.reason === 'cosmetic') {
-    globalThis.toastr?.info?.('[BS BioTracker] 只改了空白或标点，沿用上次的追踪结果');
+    globalThis.toastr?.info?.('[BioFusion] 只改了空白或标点，沿用上次的追踪结果');
   }
   return { action: 'adopted', reason: run.reason };
 }
@@ -1996,13 +1996,13 @@ async function getFilteredGlobalWorldbooks(ctx, settings, recentMessages = []) {
         const worldBook = await loadGlobalWorldBook(ctx, name);
         return filterTrackerWorldbookEntries(worldBook || null, excludedNames, settings, recentMessages, { globalBookName: name });
       } catch (error) {
-        console.warn(`[BS BioTracker] load global worldbook "${name}" for tracker failed`, error);
+        console.warn(`[BioFusion] load global worldbook "${name}" for tracker failed`, error);
         return null;
       }
     }));
     return books.filter((book) => book && ((Array.isArray(book.entries) && book.entries.length > 0) || (book.entries && typeof book.entries === 'object' && Object.keys(book.entries).length > 0)));
   } catch (error) {
-    console.warn('[BS BioTracker] load active global worldbooks for tracker failed', error);
+    console.warn('[BioFusion] load active global worldbooks for tracker failed', error);
     return [];
   }
 }
@@ -2072,12 +2072,12 @@ async function repairMainflowSnapshotWorldInfo(ctx, settings, payload) {
   const { snapshot, stripped, unmatched } = stripExcludedFromSnapshot(ctx, payload.mainflow_context_snapshot, resolved.removedEntries);
   if (snapshot.messages.length > 0) payload.mainflow_context_snapshot = snapshot;
   if (unmatched.length > 0) {
-    console.warn(`[BS BioTracker] 这些被排除的条目含模板语法，主流渲染后无法从快照中辨认删除：${unmatched.join('、')}`);
+    console.warn(`[BioFusion] 这些被排除的条目含模板语法，主流渲染后无法从快照中辨认删除：${unmatched.join('、')}`);
   }
   const missing = findWorldInfoMissingFromSnapshot(ctx, payload.mainflow_context_snapshot, resolved);
   if (missing.length > 0) payload.mainflow_new_worldinfo = missing.map(({ name, content }) => ({ name, content }));
   if (stripped.length > 0 || missing.length > 0) {
-    console.debug('[BS BioTracker] mainflow snapshot world info repaired', { stripped, added: missing.map((item) => item.name) });
+    console.debug('[BioFusion] mainflow snapshot world info repaired', { stripped, added: missing.map((item) => item.name) });
   }
 }
 
@@ -2351,7 +2351,7 @@ function showTrackerBusyToast() {
     // timeOut/extendedTimeOut = 0：不自动消失，由本轮结束时显式清掉。
     // 点一下就终止本轮（模型陷入超长思维链或网络卡住时不必干等总时限）；
     // tapToDismiss 关掉，免得误点只是把提示关了、请求却还在跑
-    trackerBusyToast = globalThis.toastr?.info?.('追踪更新中…（点此终止）', '[BS BioTracker]', {
+    trackerBusyToast = globalThis.toastr?.info?.('追踪更新中…（点此终止）', '[BioFusion]', {
       timeOut: 0,
       extendedTimeOut: 0,
       tapToDismiss: false,
@@ -2376,7 +2376,7 @@ function notifyTrackerDone(hasChanges) {
   try {
     globalThis.toastr?.success?.(
       hasChanges ? '追踪完成，状态已更新' : '追踪完成，本轮无状态变化',
-      '[BS BioTracker]',
+      '[BioFusion]',
       { timeOut: 3000 },
     );
   } catch {
@@ -2485,7 +2485,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
         payload.recent_messages,
       );
     } catch (error) {
-      console.warn('[BS BioTracker] loadWorldInfo for tracker failed', error);
+      console.warn('[BioFusion] loadWorldInfo for tracker failed', error);
     }
   }
   if (payload.mainflow_context_snapshot) {
@@ -2527,7 +2527,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
       contextSize: settings.contextSize,
     });
   } catch (error) {
-    console.warn('[BS BioTracker] 分析后刷新聊天视图失败，改用现有视图比对', error);
+    console.warn('[BioFusion] 分析后刷新聊天视图失败，改用现有视图比对', error);
   }
   const postCallSignature = buildSignature(ctx, messageIndex + 1);
   // 在飞期间正文被改写：只有「替换戳相对发出时前进、且没有编辑/抽卡事件、
@@ -2541,7 +2541,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
     && hostRunState.mutSeq === preCallFloorStamp.hostMutSeq
     && !isHostGenerationBusy(ctx);
   if (postCallSignature !== attemptedSignature && !silentReplacementDuringRun) {
-    console.warn('[BS BioTracker] 该消息在分析期间被修改或删除，本次结果已作废');
+    console.warn('[BioFusion] 该消息在分析期间被修改或删除，本次结果已作废');
     chatState.lastRawResult = {
       message: '该消息在分析期间被修改或删除，本次结果已作废，未写入任何状态。',
       tool_calls: [],
@@ -2552,7 +2552,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
     return { discarded: true };
   }
   if (silentReplacementDuringRun) {
-    console.debug('[BS BioTracker] 追踪进行期间正文被静默替换，沿用本次结果并改按替换后正文重新锚定');
+    console.debug('[BioFusion] 追踪进行期间正文被静默替换，沿用本次结果并改按替换后正文重新锚定');
   }
 
   const result = normalizeTrackerResult(rawResult);
@@ -2687,7 +2687,7 @@ async function runTrackerNative(ctx, deps, reason = 'manual') {
       }
       return { skipped: true, reason: 'already_running' };
     }
-    console.warn('[BS BioTracker] 上一轮追踪已超时未结束，强制释放运行锁');
+    console.warn('[BioFusion] 上一轮追踪已超时未结束，强制释放运行锁');
     globalThis[RUN_RUNTIME_KEY] = null;
   }
   if (registeredTargets.length === 0) {
@@ -2851,7 +2851,7 @@ async function runTrackerNative(ctx, deps, reason = 'manual') {
     if (triggeredCount > 0) notifyTrackerDone(toolCalls.length > 0);
     return { skipped: false, processedCount, triggeredCount, toolCalls };
   } catch (error) {
-    console.error('[BS BioTracker] runTracker failed', error);
+    console.error('[BioFusion] runTracker failed', error);
     recordTrackerResultDebug(null, error);
     // 记下失败当下「整段对话」的签名：只要对话没变，自动重试就该被挡住。
     // 失败可能发生在回放的中间楼，只比对尾楼会让轮询无限重发。
@@ -2902,6 +2902,6 @@ export function resetPoller(ctx, deps) {
   const settings = getSettings(ctx);
   globalThis[POLL_RUNTIME_KEY] = setInterval(() => {
     deps.updateClock(settings);
-    poll(ctx, deps).catch((error) => console.error('[BS BioTracker] poll failed', error));
+    poll(ctx, deps).catch((error) => console.error('[BioFusion] poll failed', error));
   }, Math.max(800, Number(settings.pollMs) || DEFAULT_SETTINGS.pollMs));
 }

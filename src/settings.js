@@ -1565,7 +1565,7 @@ function migrate(s) {
     if (!Array.isArray(s.realEvents)) s.realEvents = [];
     if (!Array.isArray(s.realAlerted)) s.realAlerted = [];
     // ★ 插件 API 是**多套**⇒ 老存档里那套扁平的要搬进 list[0] ✓
-    try { normalizeApi(s.api || (s.api = {})); } catch (e) { console.warn('[Bodycord] 迁移接口配置失败', e); }
+    try { normalizeApi(s.api || (s.api = {})); } catch (e) { console.warn('[BioFusion] 迁移接口配置失败', e); }
     // ★ 身体模块的 id 用 `body_base`（不能只叫 `body`：它旁边就有 body_trace / row_body，
     //   仓库里还有一屏 DOM 的 .modal-body，太容易撞 ✓）
     //   ⇒ **对象专属补丁**是按模块 id 存的 ⇒ 老的键得搬过来，不然玩家手改过的那份会失效 ✗
@@ -1780,7 +1780,7 @@ export function settings() {
     }
 
     if (!store) {
-        console.warn('[Bodycord] 拿不到酒馆的 extension_settings，设置暂时只在内存里');
+        console.warn('[BioFusion] 拿不到酒馆的 extension_settings，设置暂时只在内存里');
         _detached = true;
         _cache = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
         return _cache;

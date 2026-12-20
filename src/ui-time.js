@@ -839,7 +839,7 @@ function importArchive(onDone) {
             }));
             onDone?.({ name: f.name, list });
         } catch (e) {
-            console.warn('[Bodycord] 导入档案失败', e);
+            console.warn('[BioFusion] 导入档案失败', e);
             window.toastr?.error?.('这个文件读不了：' + (e?.message || e));
         }
     });

@@ -237,7 +237,7 @@ export async function flushChatMetadataNow() {
         return true;
     } catch (e) {
         _lastSaveOk = false;
-        console.warn('[Bodycord] 保存失败，改动还留着，下次再试', e);
+        console.warn('[BioFusion] 保存失败，改动还留着，下次再试', e);
         return bail();
     }
 }
@@ -310,7 +310,7 @@ export function saveChat() {
     // 实测代价：一整份聊天就是这样被覆盖成「1 条消息 + 一份全新的 chat_metadata」的 ✗
     //
     // 插件没有任何理由去改聊天文件。楼层排除标记现在存在插件自己的 state 里。
-    console.warn('[Bodycord] saveChat() 被调用，但已禁用以保护你的聊天记录');
+    console.warn('[BioFusion] saveChat() 被调用，但已禁用以保护你的聊天记录');
     return false;
 }
 
@@ -403,9 +403,9 @@ export async function renderTemplate(file, data = {}) {
         const url = new URL(leaf, EXT_ROOT);
         const res = await fetch(url, { cache: 'no-cache' });
         if (res.ok) return await res.text();
-        console.warn(`[Bodycord] 读不到 ${leaf}：HTTP ${res.status}`);
+        console.warn(`[BioFusion] 读不到 ${leaf}：HTTP ${res.status}`);
     } catch (e) {
-        console.warn(`[Bodycord] 读 ${leaf} 出错`, e);
+        console.warn(`[BioFusion] 读 ${leaf} 出错`, e);
     }
 
     // 兜底：走 ST 的模板接口，这次参数是对的
@@ -440,7 +440,7 @@ export function toast(msg, type = 'info', opts = null) {
             return;
         }
     } catch { /* 忽略 */ }
-    console.log('[Bodycord]', type, msg);
+    console.log('[BioFusion]', type, msg);
 }
 
 // ---------------------------------------------------------------------------

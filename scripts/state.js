@@ -1285,7 +1285,7 @@ export function normalizeWorldbookMode(value) {
 
 export function getSettings(ctx) {
   const root = getHostExtensionSettings(ctx);
-  if (!root) throw new Error('[BS BioTracker] host extension settings are unavailable');
+  if (!root) throw new Error('[BioFusion] host extension settings are unavailable');
   let shouldSave = false;
   if (!root[MODULE_NAME]) root[MODULE_NAME] = cloneValue(DEFAULT_SETTINGS);
   const settings = root[MODULE_NAME];
@@ -1307,7 +1307,7 @@ export function getSettings(ctx) {
       });
       if (!descriptor || descriptor.enumerable !== false) shouldSave = true;
     } catch (error) {
-      console.warn('[BS BioTracker] unable to normalize chatStates for host store, continuing', error);
+      console.warn('[BioFusion] unable to normalize chatStates for host store, continuing', error);
     }
   }
   // 1.1.6 前 enabled 只管自动追踪，关掉时注入照常；拆成总开关与自动追踪后，
@@ -1566,7 +1566,7 @@ export async function refreshChatStatesFromHost(ctx, keys) {
         refreshed.push(key);
       }
     } catch (error) {
-      console.warn('[BS BioTracker] unable to refresh chat states from SillyTavern settings', error);
+      console.warn('[BioFusion] unable to refresh chat states from SillyTavern settings', error);
       return [];
     }
   } else {
@@ -1631,7 +1631,7 @@ function claimCurrentChatRevision(ctx) {
   if (!changed) return { chatKey, chatState, revision: null };
   const claim = claimChatRevision(chatKey, chatState.saveRevision, { force: true });
   if (claim.latest && claim.latest > (Number(chatState.saveRevision) || 0)) {
-    console.warn(`[BS BioTracker] chat ${chatKey} was also changed in another tab; keeping this tab's changes`);
+    console.warn(`[BioFusion] chat ${chatKey} was also changed in another tab; keeping this tab's changes`);
   }
   chatState.saveRevision = claim.revision;
   syncedChatHashes.set(chatKey, hashChatState(chatState));
@@ -1665,7 +1665,7 @@ function scheduleHostSettingsSave(ctx) {
         clearHostSettingsPendingUpTo(startedAt);
       } catch (error) {
         // 立即存档不可用（例如宿主没开放）时退回宿主自己的延迟存档，资料仍会写入，只是慢一点
-        console.warn('[BS BioTracker] immediate settings save failed; falling back to the host debounce', error);
+        console.warn('[BioFusion] immediate settings save failed; falling back to the host debounce', error);
         saveHostSettings(ctx);
       }
     });
@@ -2105,7 +2105,7 @@ export async function getCharacterWorldBookNameViaSTscript() {
     const name = String(result?.pipe ?? result ?? '').trim();
     return name;
   } catch (error) {
-    console.warn('[BS BioTracker] /getcharbook failed', error);
+    console.warn('[BioFusion] /getcharbook failed', error);
     return '';
   }
 }
@@ -2115,7 +2115,7 @@ async function getWorldInfoModule() {
   if (!worldInfoModulePromise) {
     const moduleUrl = new URL('../../../../world-info.js', import.meta.url).href;
     worldInfoModulePromise = import(moduleUrl).catch((error) => {
-      console.warn('[BS BioTracker] import world-info module failed', error);
+      console.warn('[BioFusion] import world-info module failed', error);
       return null;
     });
   }
@@ -2253,7 +2253,7 @@ export async function loadCharacterAdditionalWorldBooks(ctx, { loadBook, filterB
       if (!hasEntries) return null;
       return { ...worldBook, name, source: 'character_additional' };
     } catch (error) {
-      console.warn(`[BS BioTracker] load character additional worldbook "${name}" failed`, error);
+      console.warn(`[BioFusion] load character additional worldbook "${name}" failed`, error);
       return null;
     }
   }));
@@ -2267,14 +2267,14 @@ export async function loadGlobalWorldBook(ctx, name) {
     try {
       return await loadHostWorldInfo(ctx, normalizedName);
     } catch (error) {
-      console.warn(`[BS BioTracker] load active global worldbook "${normalizedName}" failed`, error);
+      console.warn(`[BioFusion] load active global worldbook "${normalizedName}" failed`, error);
     }
   }
   try {
     const worldBook = await getHostWorldBook(normalizedName, 'global');
     if (worldBook) return worldBook;
   } catch (error) {
-    console.warn(`[BS BioTracker] host get active global worldbook "${normalizedName}" failed`, error);
+    console.warn(`[BioFusion] host get active global worldbook "${normalizedName}" failed`, error);
   }
   // 附加知识书有时只能按 character scope 取到
   try {

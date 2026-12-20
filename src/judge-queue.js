@@ -74,7 +74,7 @@ export function scheduleRun(run, delay) {
     const ms = Math.max(0, Number(delay) || 0);
     _pendingTimer = setTimeout(() => {
         _pendingTimer = null;
-        try { run(); } catch (e) { console.warn('[Bodycord] 排队的推演跑挂了', e); }
+        try { run(); } catch (e) { console.warn('[BioFusion] 排队的推演跑挂了', e); }
     }, ms);
     notifyQueue();
 }

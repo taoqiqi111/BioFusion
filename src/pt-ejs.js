@@ -62,7 +62,7 @@ export async function renderEjsText(text) {
     } catch (e) {
         if (!_warnedOnce) {
             _warnedOnce = true;
-            console.warn('[Bodycord] 世界书里的模板代码渲染失败（这一条不给推演）', e);
+            console.warn('[BioFusion] 世界书里的模板代码渲染失败（这一条不给推演）', e);
         }
         return null;
     }

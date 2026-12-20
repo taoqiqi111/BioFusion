@@ -101,7 +101,7 @@ export async function nameHeldSymptoms(settings, chatState, isCurrent = () => tr
       if (profile) applySymptomFlavorResult(profile, payload, result);
     } catch (error) {
       if (!isCurrent()) return [];
-      console.warn(`[BS BioTracker] ${name} 的症状命名失败，这一楼照原文提示`, error);
+      console.warn(`[BioFusion] ${name} 的症状命名失败，这一楼照原文提示`, error);
     }
   }
   if (!isCurrent()) return [];

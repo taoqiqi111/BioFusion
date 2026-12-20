@@ -131,20 +131,20 @@ export function cleanStaleScriptInjects() {
         if (out.removed.length) {
             if (Object.keys(map).length === 0) delete meta[SCRIPT_INJECTS_KEY];
             try { saveChatMetadata(); } catch { /* 忽略 */ }
-            console.log('[Bodycord] 已清掉历史遗留的脚本注入（酒馆 /inject 落盘的那种）：'
+            console.log('[BioFusion] 已清掉历史遗留的脚本注入（酒馆 /inject 落盘的那种）：'
                 + out.removed.join('、'));
         }
 
         out.remaining = Object.keys(meta[SCRIPT_INJECTS_KEY] || {}).length;
         out.ours = Object.keys(meta[SCRIPT_INJECTS_KEY] || {}).filter((id) => OUR_PREFIX.test(id)).length;
         if (out.cleared.length) {
-            console.log('[Bodycord] 已清掉内存里的脚本注入（不然当前这次会话还会带上它）：'
+            console.log('[BioFusion] 已清掉内存里的脚本注入（不然当前这次会话还会带上它）：'
                 + out.cleared.join('、'));
         }
         out.ok = true;
         return out;
     } catch (e) {
-        console.warn('[Bodycord] 清理历史脚本注入失败', e);
+        console.warn('[BioFusion] 清理历史脚本注入失败', e);
         return out;
     }
 }

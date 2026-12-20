@@ -112,8 +112,8 @@ export function installPromptInterceptor() {
             try {
                 if (!bfPermit('bodycord','inject') || !data || !Array.isArray(data.chat)) return;
                 const r = stripOldStateBlocks(data.chat, keepCount());
-                if (r.stripped) console.debug(`[Bodycord] 状态栏瘦身：留 ${r.kept} 条，剥掉 ${r.stripped} 条（省 ${r.chars} 字符）`);
-            } catch (e) { console.warn('[Bodycord] 状态栏瘦身失败（聊天补全）', e); }
+                if (r.stripped) console.debug(`[BioFusion] 状态栏瘦身：留 ${r.kept} 条，剥掉 ${r.stripped} 条（省 ${r.chars} 字符）`);
+            } catch (e) { console.warn('[BioFusion] 状态栏瘦身失败（聊天补全）', e); }
         });
 
         // ② 文本补全：改整条 prompt 字符串
@@ -122,7 +122,7 @@ export function installPromptInterceptor() {
             try {
                 if (!bfPermit('bodycord','inject') || !data || typeof data.prompt !== 'string') return;
                 data.prompt = stripOldStateBlocksFromText(data.prompt, keepCount());
-            } catch (e) { console.warn('[Bodycord] 状态栏瘦身失败（文本补全）', e); }
+            } catch (e) { console.warn('[BioFusion] 状态栏瘦身失败（文本补全）', e); }
         });
 
         _installed = true;

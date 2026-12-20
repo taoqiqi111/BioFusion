@@ -173,7 +173,7 @@ export function pickAndCompressImage(onDone, opts = {}) {
             }
             onDone?.(res);
         } catch (e) {
-            console.warn('[Bodycord] 图片处理失败', e);
+            console.warn('[BioFusion] 图片处理失败', e);
             window.toastr?.error?.('这张图片处理不了：' + (e?.message || e));
         }
     });

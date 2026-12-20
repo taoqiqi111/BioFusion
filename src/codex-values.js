@@ -1407,7 +1407,7 @@ export function shadowLog(key) {
         const sig = bad.map((x) => x.label + '=' + x.entry + '|' + x.old).join('§');
         if (_shadowSig.get(key) === sig) return 0;
         _shadowSig.set(key, sig);
-        console.warn('[Bodycord] 影子比对有差异（' + (key || '?') + '）：'
+        console.warn('[BioFusion] 影子比对有差异（' + (key || '?') + '）：'
             + bad.map((x) => x.label + ' 条目=' + x.entry + ' / 原来=' + x.old).join('；'));
         return bad.length;
     } catch { return 0; }

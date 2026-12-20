@@ -440,7 +440,7 @@ function injectionFilter() {
         // 打到日志里，方便在控制台确认"闸刀到底落没落"
         if (!injectionFilter._logged) {
             injectionFilter._logged = true;
-            console.log('[Bodycord] 已被酒馆禁用 → 提示词注入已停止（这条注入不会再发出去）');
+            console.log('[BioFusion] 已被酒馆禁用 → 提示词注入已停止（这条注入不会再发出去）');
         }
         return false;
     }
@@ -1439,7 +1439,7 @@ export function rebuildInjection() {
         try {
             const codexPlan = buildCodexPlan(cxTargets, { needRepro: codexNeedRepro, bodyOn: settings().codexIntroOn === true, sexOn: settings().sexTraitsOn === true });
             if (codexPlan.text) put(KEY_CODEX, substitute(codexPlan.text));
-        } catch (e) { console.warn('[Bodycord] 种族设定那段没发出去（不影响别的注入）', e); }
+        } catch (e) { console.warn('[BioFusion] 种族设定那段没发出去（不影响别的注入）', e); }
     }
 
     // ★ 孩子（默认关）：开了才发，而且**只给主 API** ✓

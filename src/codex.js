@@ -62,7 +62,7 @@ export function ensureBuiltinCodex() {
         return BUILTIN;
     }).catch((e) => {
         _builtinLoad = null;      // 允许下次再试（比如网络 / 文件暂时读不到）
-        console.error('[Bodycord] 图鉴数据没读进来，这一轮先不发种族设定', e);
+        console.error('[BioFusion] 图鉴数据没读进来，这一轮先不发种族设定', e);
         return [];
     });
     return _builtinLoad;

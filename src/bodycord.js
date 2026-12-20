@@ -290,7 +290,7 @@ function buildShim({ raw, chat, chatId, avatarScope = 'nochat', userName, theme,
     REAL_LS = window.localStorage;
     if (!REAL_LS) throw new Error('localStorage 不可用');
   } catch(e) {
-    try { console.warn('[Bodycord] localStorage 不可用，退回内存存储：' + e); } catch(_){}
+    try { console.warn('[BioFusion] localStorage 不可用，退回内存存储：' + e); } catch(_){}
     var _memStore = {};
     var _memKeys = [];
     REAL_LS = {
@@ -695,7 +695,7 @@ function buildShim({ raw, chat, chatId, avatarScope = 'nochat', userName, theme,
   };
  }catch(_bcShimErr){
   // 到了这一步说明 shim 挂了 —— 绝不能静默。既写进控制台，也显示在面板上。
-  try{ console.error('[Bodycord] shim 初始化失败（插件功能会大面积失效）：', _bcShimErr); }catch(_){}
+  try{ console.error('[BioFusion] shim 初始化失败（插件功能会大面积失效）：', _bcShimErr); }catch(_){}
   try{
     var _b = document.createElement('div');
     _b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:999999;background:#a3262b;color:#fff;'
@@ -1004,15 +1004,15 @@ export class BodycordPanel {
         // 只处理自己 iframe 发来的消息
         if (this.iframe && ev.source !== this.iframe.contentWindow) return;
         if (d.type === 'save') {
-            try { applySnapshotChat(d.chat); } catch (e) { console.warn('[Bodycord] 保存失败', e); }
+            try { applySnapshotChat(d.chat); } catch (e) { console.warn('[BioFusion] 保存失败', e); }
         } else if (d.type === 'mountDice') {
-            try { this._mountDiceInto(true); } catch (e) { console.warn('[Bodycord] 挂骰子面板失败', e); }
+            try { this._mountDiceInto(true); } catch (e) { console.warn('[BioFusion] 挂骰子面板失败', e); }
         } else if (d.type === 'zoomStage') {
             // ★★ 插图点击无法放大的修法：面板里点那张插图 → 外壳在酒馆页面上铺一层全屏 ✓
-            try { this._openStageZoom(); } catch (e) { console.warn('[Bodycord] 放大插图失败', e); }
+            try { this._openStageZoom(); } catch (e) { console.warn('[BioFusion] 放大插图失败', e); }
         } else if (d.type === 'openTime') {
             // 面板侧栏点了「时光机」频道 —— 时光机是独立窗口，不嵌进 iframe
-            try { this._onOpenTime?.(); } catch (e) { console.warn('[Bodycord] 打开时光机失败', e); }
+            try { this._onOpenTime?.(); } catch (e) { console.warn('[BioFusion] 打开时光机失败', e); }
         } else if (d.type === 'notesStats') {
             // 随手记的计数（只报条数/图片数/失败数，不带内容 ⇒ 不涉隐私 ✓）
             _lastNotesStats = d.stats || null;
@@ -1025,9 +1025,9 @@ export class BodycordPanel {
             //      （写入失败要提示）
             try {
                 const what = applyPanelNoteWrite(d.key, d.value);
-                if (!what) console.warn('[Bodycord] 这份内容只留在浏览器缓存里（没落进插件数据）：' + d.key);
+                if (!what) console.warn('[BioFusion] 这份内容只留在浏览器缓存里（没落进插件数据）：' + d.key);
             } catch (e) {
-                console.warn('[Bodycord] 面板内容落盘失败', e);
+                console.warn('[BioFusion] 面板内容落盘失败', e);
                 try { window.toastr?.warning?.('这份内容没能存进插件的聊天数据，建议先导出一份'); } catch { /* 忽略 */ }
             }
         } else if (d.type === 'avatarReset') {
@@ -1294,30 +1294,30 @@ export class BodycordPanel {
             // 删笔记时顺手把图也删掉（不然酒馆图片目录里会攒孤儿文件）
             deleteNotesImages(d.paths).then((r) => {
                 this._replyPanel('__bodycordNotesImageDeleted', r);
-            }).catch((e) => console.warn('[Bodycord] 删笔记图片失败', e));
+            }).catch((e) => console.warn('[BioFusion] 删笔记图片失败', e));
         } else if (d.type === 'lyricState') {
             // ★ 悬浮歌词条：面板推"现在唱到哪" ⇒ 交给外壳更新那一条 ✓
             //   （音频在面板那个 iframe 里，配置在插件设置里 ⇒ 两边各管一半，靠消息对起来 ✓）
-            try { this._onLyricState?.(d.state || {}); } catch (e) { console.warn('[Bodycord] 更新悬浮歌词失败', e); }
+            try { this._onLyricState?.(d.state || {}); } catch (e) { console.warn('[BioFusion] 更新悬浮歌词失败', e); }
         } else if (d.type === 'lyricCfgGet') {
             // 面板那颗"遥控器"要一份当前配置（它的音乐页每画一次问一次 ✓）
-            try { this._replyPanel('__bodycordLyricCfg', this._onLyricCfgGet?.() || null); } catch (e) { console.warn('[Bodycord] 取歌词配置失败', e); }
+            try { this._replyPanel('__bodycordLyricCfg', this._onLyricCfgGet?.() || null); } catch (e) { console.warn('[BioFusion] 取歌词配置失败', e); }
         } else if (d.type === 'lyricCfgSet') {
             // 面板改了配置（开关/颜色/透明度/锁）⇒ 外壳存下来 + 立刻生效，并把完整配置回过去 ✓
-            try { this._replyPanel('__bodycordLyricCfg', this._onLyricCfgSet?.(d.patch || {}) || null); } catch (e) { console.warn('[Bodycord] 改歌词配置失败', e); }
+            try { this._replyPanel('__bodycordLyricCfg', this._onLyricCfgSet?.(d.patch || {}) || null); } catch (e) { console.warn('[BioFusion] 改歌词配置失败', e); }
         } else if (d.type === 'lyricReset') {
             // 面板点了「一键重置」✓
-            try { this._replyPanel('__bodycordLyricCfg', this._onLyricReset?.() || null); } catch (e) { console.warn('[Bodycord] 重置歌词配置失败', e); }
+            try { this._replyPanel('__bodycordLyricCfg', this._onLyricReset?.() || null); } catch (e) { console.warn('[BioFusion] 重置歌词配置失败', e); }
         } else if (d.type === 'timerGet') {
             // ★ 番茄钟：面板刚打开「计时」那一页，问一份当前读数 ✓
-            try { this._replyPanel('__bodycordTimerSet', this._onTimerSnapshot?.() || null); } catch (e) { console.warn('[Bodycord] 取计时读数失败', e); }
+            try { this._replyPanel('__bodycordTimerSet', this._onTimerSnapshot?.() || null); } catch (e) { console.warn('[BioFusion] 取计时读数失败', e); }
         } else if (d.type === 'timerAction') {
             // 面板按了某颗按钮（开始 / 暂停 / 重来 / 切档 / 快选分钟 / 清轮数）——
             //   **真相只在外壳**，动作改完顺手把新读数回给它 ✓
-            try { this._onTimerAction?.(String(d.action || ''), d.arg); } catch (e) { console.warn('[Bodycord] 计时操作失败', e); }
+            try { this._onTimerAction?.(String(d.action || ''), d.arg); } catch (e) { console.warn('[BioFusion] 计时操作失败', e); }
         } else if (d.type === 'timerPerm') {
             // 玩家点了「允许通知」⇒ 这一下就是玩家手势，正好用来要权限 ✓
-            try { this._onTimerPerm?.(); } catch (e) { console.warn('[Bodycord] 请求通知权限失败', e); }
+            try { this._onTimerPerm?.(); } catch (e) { console.warn('[BioFusion] 请求通知权限失败', e); }
         }
     }
 
@@ -1376,7 +1376,7 @@ export class BodycordPanel {
                 onCustom: (v) => write(v),
             });
         } catch (e) {
-            console.warn('[Bodycord] 改种族失败', e);
+            console.warn('[BioFusion] 改种族失败', e);
             try { window.toastr?.warning?.('改种族失败：' + (e?.message || e)); } catch { /* 忽略 */ }
         }
     }
@@ -1387,7 +1387,7 @@ export class BodycordPanel {
             const w = this.iframe?.contentWindow;
             const fn = w && w[fnName];
             if (typeof fn === 'function') fn(...args);
-        } catch (e) { console.warn('[Bodycord] 回消息给面板失败', e); }
+        } catch (e) { console.warn('[BioFusion] 回消息给面板失败', e); }
     }
 
     /** 压好一张图并上传（面板只给 File + 这张笔记属于哪个文件夹）*/
@@ -1396,7 +1396,7 @@ export class BodycordPanel {
             const image = await saveNotesImage(d.file, d.scopeId || 'global');
             this._replyPanel('__bodycordNotesImageResult', d.id, { ok: true, image });
         } catch (e) {
-            console.warn('[Bodycord] 保存笔记图片失败', e);
+            console.warn('[BioFusion] 保存笔记图片失败', e);
             this._replyPanel('__bodycordNotesImageResult', d.id, { ok: false, error: String(e?.message || e) });
         }
     }
@@ -1434,7 +1434,7 @@ export class BodycordPanel {
                 const existing = host.querySelector('.bc-embed');
                 if (existing) renderDiceTab(existing, { embedded: true });
                 if (sig) host.dataset.bcSig = sig;
-            } catch (e) { console.warn('[Bodycord] 重画骰子面板失败', e); }
+            } catch (e) { console.warn('[BioFusion] 重画骰子面板失败', e); }
             return;
         }
 
@@ -1452,7 +1452,7 @@ export class BodycordPanel {
             // ★ 记下这次画的是哪一份数据（下次推送就能比出"变没变" ✓）
             try { host.dataset.bcSig = this._diceSignature(); } catch { /* 忽略 */ }
         } catch (e) {
-            console.warn('[Bodycord] 挂骰子面板失败', e);
+            console.warn('[BioFusion] 挂骰子面板失败', e);
             this._diceDiag('挂载失败：' + ((e && e.message) || e));
             return;
         }
@@ -1499,7 +1499,7 @@ export class BodycordPanel {
             st.textContent = css;
             (doc.head || doc.documentElement).appendChild(st);
         } catch (e) {
-            console.warn('[Bodycord] 骰子面板样式注入失败', e);
+            console.warn('[BioFusion] 骰子面板样式注入失败', e);
         }
     }
 
@@ -1591,7 +1591,7 @@ export class BodycordPanel {
                 const cur = s.panelUpdate;
                 if (!cur || cur.sig !== sig || Number(cur.ts) !== ts) {
                     s.panelUpdate = { ts: ts || Number(cur && cur.ts) || 0, sig, raw: text };
-                    try { commit(); } catch (e) { console.warn('[Bodycord] 更新时间戳落盘失败（内存里那份照用）：', e); }
+                    try { commit(); } catch (e) { console.warn('[BioFusion] 更新时间戳落盘失败（内存里那份照用）：', e); }
                 }
             }
             const now = s.panelUpdate;
@@ -1603,7 +1603,7 @@ export class BodycordPanel {
         } catch (e) {
             // ⚠️ **不许静默吞**（2026-10-15 的教训：这里一吞，面板就永远"刚刚更新"，
             //   而且从界面上一点线索都没有 ✗）—— 出问题要留一行，诊断/控制台看得见 ✓
-            console.warn('[Bodycord] 面板更新时间戳算失败（这一趟不给面板发更新时间）：', e);
+            console.warn('[BioFusion] 面板更新时间戳算失败（这一趟不给面板发更新时间）：', e);
             return { keys: {}, ts: 0 };
         }
     }
@@ -1746,7 +1746,7 @@ export class BodycordPanel {
             if (v.sel) _calSel = v.sel;      // 视图会把选区归一到"正在看的那个月" ✓
             return { html: v.html, y: v.y, m: v.m, months: v.months, inChat: v.inChat, mode: v.mode };
         } catch (e) {
-            console.warn('[Bodycord] 拼日历失败', e);
+            console.warn('[BioFusion] 拼日历失败', e);
             return null;
         }
     }
@@ -1910,7 +1910,7 @@ export class BodycordPanel {
             // 每次刷新也顺手把骰子补挂上（不在骰子页时它是空操作）
             this._mountDiceInto();
         } catch (e) {
-            console.warn('[Bodycord] 刷新面板失败，改为重建', e);
+            console.warn('[BioFusion] 刷新面板失败，改为重建', e);
             this._rebuild(p);
         }
     }
@@ -1935,7 +1935,7 @@ export class BodycordPanel {
      * 见文件上面那段说明：先灌回插件数据、再写回浏览器缓存（值一样就不写 ✓）。
      */
     _syncNotesBridge() {
-        try { syncPanelNotesBridge(hostLS()); } catch (e) { console.warn('[Bodycord] 面板数据对齐失败', e); }
+        try { syncPanelNotesBridge(hostLS()); } catch (e) { console.warn('[BioFusion] 面板数据对齐失败', e); }
     }
 
     async update() {
@@ -1989,7 +1989,7 @@ export class BodycordPanel {
         try {
             w.__bodycordSetVision(this.vision);
             this._visionPushed = true;
-        } catch (e) { this._visionPushed = false; console.warn('[Bodycord] 推易读模式失败', e); }
+        } catch (e) { this._visionPushed = false; console.warn('[BioFusion] 推易读模式失败', e); }
     }
 
     /** 把当前主题推给 iframe（内部方法） */
@@ -2000,13 +2000,13 @@ export class BodycordPanel {
             this._themePushed = false;
             // ⚠️ iframe 还没 load 的时候必然取不到这个函数 —— 那是正常的，
             //   别在这儿刷警告（会让人以为主题坏了）。只有**加载完之后**还取不到才值得报。
-            if (this._loaded) console.warn('[Bodycord] iframe 已加载但取不到 __bodycordSetTheme，shim 可能没跑起来');
+            if (this._loaded) console.warn('[BioFusion] iframe 已加载但取不到 __bodycordSetTheme，shim 可能没跑起来');
             return;
         }
         try {
             w.__bodycordSetTheme(this.theme);
             this._themePushed = true;
-        } catch (e) { this._themePushed = false; console.warn('[Bodycord] 推主题失败', e); }
+        } catch (e) { this._themePushed = false; console.warn('[BioFusion] 推主题失败', e); }
     }
 
     /**

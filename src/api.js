@@ -18,7 +18,7 @@ function parseJsonLoose(text, what) {
     if (!text || !text.trim()) return null;
     try { return JSON.parse(text); }
     catch (e) {
-        console.warn(`[Bodycord] ${what} 不是合法 JSON，已忽略：`, e.message);
+        console.warn(`[BioFusion] ${what} 不是合法 JSON，已忽略：`, e.message);
         return null;
     }
 }
@@ -252,7 +252,7 @@ export async function chatCompletion(messages, opts = {}) {
         //   玩家勾这个开关是为了省思考那一段 token，绝不能因此让整条推演失败 ✗
         //   （出错就退回"跟没勾一样"，并在推演状态里记一笔，让玩家知道这次没省到 ✓）
         if (!direct.ok && !direct.cancelled && wantThink && REJECT_THINK.test(String(direct.error || ''))) {
-            console.warn('[Bodycord] 这个接口不认 thinking 这一项，去掉它再试一次');
+            console.warn('[BioFusion] 这个接口不认 thinking 这一项，去掉它再试一次');
             const again = await tryDirect(useJson, false);
             if (again.ok) direct = { ...again, thinkDropped: true };
         }

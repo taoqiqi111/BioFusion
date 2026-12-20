@@ -1846,7 +1846,7 @@ export function ensureGestationDates() {
                                 kind: 'due', target: t.key, sub, name: cur.name || who0, date: due,
                                 gestDays: days, ...eggFields, note: mkNote(due),
                             });
-                            console.log('[Bodycord] 卵生那窝跟着条目改（' + who0 + ' 子' + (i + 1) + '）：'
+                            console.log('[BioFusion] 卵生那窝跟着条目改（' + who0 + ' 子' + (i + 1) + '）：'
                                 + totalOld + ' → ' + days + ' 天 ⇒ ' + due + '（' + why + '）');
                         }
                         return;
@@ -1857,7 +1857,7 @@ export function ensureGestationDates() {
                         kind: 'due', target: t.key, sub, name: who0, date: due,
                         gestDays: days, ...eggFields, note: mkNote(due),
                     });
-                    console.log('[Bodycord] 卵生那窝定下（' + who0 + ' 子' + (i + 1) + '）：孕期 '
+                    console.log('[BioFusion] 卵生那窝定下（' + who0 + ' 子' + (i + 1) + '）：孕期 '
                         + (egg.gestText || '') + ' ⇒ 体内 ' + inD + ' 天 ＋ 孵化 ' + outD + ' 天'
                         + (egg.mode === 'in' ? '（体内孵化，出生＝产卵日）' : '') + ' ⇒ ' + label + ' ' + due);
                     return;
@@ -1886,7 +1886,7 @@ export function ensureGestationDates() {
                                 date: due, gestDays: days,
                                 note: (cur.name || '') + ' 的预产期（第 ' + (i + 1) + ' 胎）：' + due,
                             });
-                            console.log('[Bodycord] 预产期跟着条目改（' + (displayName(t) || t.key) + ' 子' + (i + 1)
+                            console.log('[BioFusion] 预产期跟着条目改（' + (displayName(t) || t.key) + ' 子' + (i + 1)
                                 + '）：' + oldDays + ' → ' + days + ' 天 ⇒ ' + due + '（' + why + '）');
                         }
                     }
@@ -1914,7 +1914,7 @@ export function ensureGestationDates() {
                     gestDays: days,
                     note: who + ' 的预产期（第 ' + (i + 1) + ' 胎）：' + due,
                 });
-                console.log('[Bodycord] 预产期定下（' + who + '）：孕期 '
+                console.log('[BioFusion] 预产期定下（' + who + '）：孕期 '
                     + (pr ? (pr.text + '（' + (pr.layer === 'person' ? '单独调' : pr.layer === 'entry' ? '这一条' : '人类那一条') + '）') : (k.gest || ''))
                     + ' ⇒ ' + days + ' 天 ⇒ ' + due + '（' + source + '）');
                 if (hiD > loD) {
@@ -1931,7 +1931,7 @@ export function ensureGestationDates() {
             }
             // ★ 影子比对：只报不拦（同一个差异只报一次 ✓）
             try { shadowLog(t.key); } catch { /* 忽略 */ }
-        } catch (e) { console.warn('[Bodycord] 定预产期失败', e); }
+        } catch (e) { console.warn('[BioFusion] 定预产期失败', e); }
     }
 }
 
@@ -2179,7 +2179,7 @@ function seedZones(t) {
         t.profile.d9 = next;
         t.zonesSeed = next;
     } catch (e) {
-        console.warn('[Bodycord] 写入敏感带初始设定失败', e);
+        console.warn('[BioFusion] 写入敏感带初始设定失败', e);
     }
 }
 
@@ -2421,7 +2421,7 @@ export function restoreCachedCandidate() {
         refreshRaw({ force: true });
         return { ok: true, cached: true, floor };
     } catch (e) {
-        console.warn('[Bodycord] 切候选读记录失败', e);
+        console.warn('[BioFusion] 切候选读记录失败', e);
         return { ok: false };
     }
 }
@@ -2468,7 +2468,7 @@ async function buildPresetText() {
         _presetStats = { rendered, skipped };
         return parts.join('\n\n');
     } catch (e) {
-        console.warn('[Bodycord] 读取预设条目失败', e);
+        console.warn('[BioFusion] 读取预设条目失败', e);
         _presetStats = { rendered: 0, skipped: 0 };
         return '';
     }
@@ -2563,7 +2563,7 @@ function applyPregnancyVerdict(t, item) {
                 implantJudge: { value: null, source: '剧情确认' },
                 storyConfirmed: true,
             });
-            console.log('[Bodycord] 剧情已确认怀孕（' + (displayName(t) || key) + '）：直接采信');
+            console.log('[BioFusion] 剧情已确认怀孕（' + (displayName(t) || key) + '）：直接采信');
         } catch { /* 记不上下一轮再来 */ }
         return;
     }
@@ -2585,7 +2585,7 @@ function applyPregnancyVerdict(t, item) {
         }
     } catch { reached = false; }
     if (!reached) {
-        console.log('[Bodycord] 剧情说没怀孕但还不到着床日（' + (displayName(t) || key) + '）：太早，不采信');
+        console.log('[BioFusion] 剧情说没怀孕但还不到着床日（' + (displayName(t) || key) + '）：太早，不采信');
         return;
     }
     try {
@@ -2593,7 +2593,7 @@ function applyPregnancyVerdict(t, item) {
             implantPassed: false,
             implantJudge: { value: null, source: '剧情确认' },
         });
-        console.log('[Bodycord] 剧情已确认没怀孕（' + (displayName(t) || key) + '）：采信');
+        console.log('[BioFusion] 剧情已确认没怀孕（' + (displayName(t) || key) + '）：采信');
     } catch { /* 记不上不影响 */ }
 }
 
@@ -2644,7 +2644,7 @@ function settleImplantFor(t) {
         try {
             const got = implantRangeOf();
             if (got && Array.isArray(got.ok)) return got;
-            console.warn('[Bodycord] 怀孕判定模块里没认出着床率那行，按默认 1-80 判');
+            console.warn('[BioFusion] 怀孕判定模块里没认出着床率那行，按默认 1-80 判');
             return { ok: [1, 80], fail: [81, 100] };
         } catch { return { ok: [1, 80], fail: [81, 100] }; }
     })();
@@ -2681,7 +2681,7 @@ function settleImplantFor(t) {
             }
         } catch { /* 记不上不影响正事 */ }
     }
-    console.log('[Bodycord] 着床判定（到日子了才掷）：' + (displayName(t) || key)
+    console.log('[BioFusion] 着床判定（到日子了才掷）：' + (displayName(t) || key)
         + ' 掷出 ' + roll.value + ' → ' + (passedI ? '着床成功' : '没着床'));
 }
 
@@ -2736,7 +2736,7 @@ function judgeAmenorrheaFor(t) {
     if (r2.passed) {
         try { conceiveDuringPostpartum(key, today); } catch { /* 交接不了不影响这一笔判定 */ }
     }
-    console.log(`[Bodycord] 受精判定（无月经档，本轮一次）：本轮累计 ${r2.rate}%`
+    console.log(`[BioFusion] 受精判定（无月经档，本轮一次）：本轮累计 ${r2.rate}%`
         + ` → 判定值 ${r2.judgeValue}% · 掷出 ${r2.roll.value} → ${r2.passed ? '受精成功' : '未受精'}`
         + (r2.implantJudge ? `｜着床判定 掷出 ${r2.implantJudge.value} → ${r2.implantPassed ? '着床成功' : '没着床'}` : ''));
     return { judged: true, why: '已判定', rate: r2.rate, passed: r2.passed };
@@ -2850,10 +2850,10 @@ function judgeCycleFor(t, rejudgeKeys = [], aiCandidates = []) {
         // ★ 'alive' 档、窗口内那几批全死光了 ⇒ 判定值就是 0，照样往下判（掷什么都超不过）
         //   日志说明白一点，免得以后看日志以为是"没账本"
         if (zeroIsReal) {
-            console.log('[Bodycord] 受精判定（' + (displayName(t) || key) + '）：窗口内 ' + ledger.inWindow
+            console.log('[BioFusion] 受精判定（' + (displayName(t) || key) + '）：窗口内 ' + ledger.inWindow
                 + ' 批到判定时全已失活，判定值 0%');
         } else {
-            console.log('[Bodycord] 受精判定跳过（' + (displayName(t) || key) + '）：本周期没有可参与判定的批次');
+            console.log('[BioFusion] 受精判定跳过（' + (displayName(t) || key) + '）：本周期没有可参与判定的批次');
             return { judged: false, why: '本周期没有可参与判定的批次' };
         }
     }
@@ -2872,7 +2872,7 @@ function judgeCycleFor(t, rejudgeKeys = [], aiCandidates = []) {
 
     const r2 = runFertilizationJudgment(rate, key);
     if (!r2.ok) {
-        console.warn('[Bodycord] 受精判定没执行：' + r2.error);
+        console.warn('[BioFusion] 受精判定没执行：' + r2.error);
         return { judged: false, why: '掷不出来' };
     }
     // ★ 判定这一轮就把胎位掷满（子1 到子4，各自独立从候选池里掷一次）✓
@@ -2930,7 +2930,7 @@ function judgeCycleFor(t, rejudgeKeys = [], aiCandidates = []) {
     // ★ 「中招」标记也归插件 —— 受精成功了、这个人在锁定名单里、这一笔又在受孕窗口内
     //   ⇒ 让账本自己标（AI 不用再贴这个标记 ✓）
     try { markConceivedInsems(key, windowLast); } catch { /* 标不上不影响判定 */ }
-    console.log(`[Bodycord] 受精判定（插件掷）：窗口 Day${windowLast} 截止，累计 ${r2.rate}%（${from}）`
+    console.log(`[BioFusion] 受精判定（插件掷）：窗口 Day${windowLast} 截止，累计 ${r2.rate}%（${from}）`
         + ` → 判定值 ${r2.judgeValue}%${basisUsed === 'alive' ? '（口径：仅存活精子）' : ''} · 掷出 ${r2.roll.value} → ${r2.passed ? '受精成功' : '未受精'}`
         + (r2.implantJudge ? `｜着床判定 掷出 ${r2.implantJudge.value} → ${r2.implantPassed ? '着床成功' : '没着床'}` : ''));
     return { judged: true, why: '已判定', rate: r2.rate, from, passed: r2.passed };
@@ -3146,7 +3146,7 @@ export function ensureFetusPlanFor(t) {
         //   按族的分档重掷胎数与性别 ⇒ 手填的双胎男变单胎男 / 女。
         //   外部植入跳过（枚数是剧情给的，不按条目算 ✓）。
         if (!implantDateOf(t.key) && adoptFetusFromD6(t.key)) {
-            console.log('[Bodycord] 手填的胎儿已收成判定（不重掷）：'
+            console.log('[BioFusion] 手填的胎儿已收成判定（不重掷）：'
                 + (displayName(t) || t.key));
             return;
         }
@@ -3157,7 +3157,7 @@ export function ensureFetusPlanFor(t) {
         //   这里的"吃掉标记"就是"这一轮不判"，下一轮才真正开判 ✓
         if (t.fetusPlanPending === true) {
             try { delete t.fetusPlanPending; } catch { /* 忽略 */ }
-            console.log('[Bodycord] 这一轮只判着床，胎数/性别留到下一轮');
+            console.log('[BioFusion] 这一轮只判着床，胎数/性别留到下一轮');
             return;
         }
         if (String(t?.vars?.Is_Pregnant ?? '').toLowerCase() !== 'true') return;
@@ -3376,10 +3376,10 @@ export function ensureFetusPlanFor(t) {
             catch { /* 记不上不影响判定 ✓ */ }
         }
         const mixedNow = (!plan.sameOvum) && hasSameGroup;
-        console.log('[Bodycord] 胎数判定（插件掷）：' + (displayName(t) || t.key)
+        console.log('[BioFusion] 胎数判定（插件掷）：' + (displayName(t) || t.key)
             + ' → ' + plan.count + ' 胎 · 性别 ' + plan.sexes.join('/')
             + (plan.sameOvum === true ? ' · 同卵' : (mixedNow ? ' · 混合（一对同卵）' : '')));
-    } catch (e) { console.warn('[Bodycord] 胎数/性别判定失败', e); }
+    } catch (e) { console.warn('[BioFusion] 胎数/性别判定失败', e); }
 }
 
 /**
@@ -3432,7 +3432,7 @@ function birthRecoveryHook(key, date) {
         const d = String(date || '').trim() || String(currentDate() || '');
         if (!d) return;
         startPostpartumFor(k, d, roll.days);
-    } catch (e) { console.warn('[Bodycord] 进入产后恢复失败', e); }
+    } catch (e) { console.warn('[BioFusion] 进入产后恢复失败', e); }
 }
 
 /**
@@ -3534,7 +3534,7 @@ export function settleAfterTimeShift() {
         // ★ 2026-11-08 产后恢复：恢复日过了先交接（见推演那段同一句说明 ✓）
         try { handOverPostpartum(k); } catch { /* 交接不了就照原样 */ }
         let due = { due: false, why: '', reason: '' };
-        try { due = timeSettleDue(t); } catch (e) { console.warn('[Bodycord] 补时间后结算判据失败', e); }
+        try { due = timeSettleDue(t); } catch (e) { console.warn('[BioFusion] 补时间后结算判据失败', e); }
         if (!due.due) continue;
         try {
             // ★ 2026-11-01：结算后按**周期长度折回**，不再写死第 1 天
@@ -3550,9 +3550,9 @@ export function settleAfterTimeShift() {
                 why: String(due.why || ''),
                 reason: String(r?.reason || due.reason || ''),
             });
-            console.log('[Bodycord] 补时间后时间型周期结算（' + (displayName(t) || k) + '）：'
+            console.log('[BioFusion] 补时间后时间型周期结算（' + (displayName(t) || k) + '）：'
                 + due.why + ' ⇒ ' + (r?.reason || due.reason));
-        } catch (e) { console.warn('[Bodycord] 补时间后时间型结算失败', e); }
+        } catch (e) { console.warn('[BioFusion] 补时间后时间型结算失败', e); }
     }
 
     // ③ 受精判定（刚结算过周期的对象跳过，跟推演里同一条守卫 ✓）
@@ -3565,7 +3565,7 @@ export function settleAfterTimeShift() {
             try { _pp = inPostpartumOf(k); } catch { _pp = false; }
             const j = _pp ? judgeAmenorrheaFor(t) : judgeCycleFor(t, [], []);
             if (j?.judged) out.judged.push(displayName(t) || k);
-        } catch (e) { console.warn('[Bodycord] 补时间后受精判定失败', e); }
+        } catch (e) { console.warn('[BioFusion] 补时间后受精判定失败', e); }
     }
 
     try { out.date = currentDate(); } catch { /* 忽略 */ }
@@ -3758,13 +3758,13 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 refreshRaw({ force: true });
                 try { syncLastFloorSnapshot(); } catch { /* 忽略 */ }
                 commit();
-                console.log('[Bodycord] 这一楼你手改过：保留你改的那份（不回滚、也不重算）');
+                console.log('[BioFusion] 这一楼你手改过：保留你改的那份（不回滚、也不重算）');
                 return {
                     ok: true, keptManual: true, floor: judgeFloor, updated: [], missed: [],
                     log: '（这一楼你手改过：保留了你的改法，没有重算）',
                 };
             }
-        } catch (e) { console.warn('[Bodycord] 手改保护检查失败', e); }
+        } catch (e) { console.warn('[BioFusion] 手改保护检查失败', e); }
     }
 
     // ① 这一条候选已经算过 ⇒ 读记录，走人（一次调用都不发）
@@ -3778,7 +3778,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 if (manualEditSeq() > (Number(cand.seq) || 0)) {
                     refreshRaw({ force: true });
                     commit();
-                    console.log('[Bodycord] 这条候选的记录是手改之前的，保留玩家改过的这一份');
+                    console.log('[BioFusion] 这条候选的记录是手改之前的，保留玩家改过的这一份');
                     return {
                         ok: true, cached: true, keptManual: true, floor: judgeFloor, updated: [], missed: [],
                         log: '（保留了玩家手改过的那一份，没有拿旧记录盖回去）',
@@ -3786,10 +3786,10 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 }
                 restoreCandidate(judgeFloor, judgeHash);
                 refreshRaw({ force: true });
-                console.log('[Bodycord] 这条候选回复已经算过了，直接读记录（不调接口）');
+                console.log('[BioFusion] 这条候选回复已经算过了，直接读记录（不调接口）');
                 return { ok: true, cached: true, floor: judgeFloor, updated: [], missed: [], log: '（这条候选已经算过了，直接读记录）' };
             }
-        } catch (e) { console.warn('[Bodycord] 读候选记录失败', e); }
+        } catch (e) { console.warn('[BioFusion] 读候选记录失败', e); }
     }
 
     // ② 没算过 ⇒ 从"这一楼之前"开始（同一楼先回滚，换了楼就记一份新底座）
@@ -3810,7 +3810,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 const back = restoreCheckpoint();
                 if (manualOv) { try { restoreManualOverlay(manualOv); } catch { /* 忽略 */ } }
                 if (back !== null) {
-                    console.log('[Bodycord] 这一楼换了内容，已回滚到它之前的状态（楼层 ' + back + '）');
+                    console.log('[BioFusion] 这一楼换了内容，已回滚到它之前的状态（楼层 ' + back + '）');
                     // 删楼作废了那一楼的回滚点；这一楼重新算出来之后要再记一份，
                     // 否则新推出来的这一楼在时光机里退不回去。
                     try { rememberRollbackPoint(judgeFloor, judgeSwipe); } catch { /* 忽略 */ }
@@ -3825,7 +3825,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             } else if (judgeFloor >= 0) {
                 setCheckpoint(judgeFloor, judgeSwipe);
             }
-        } catch (e) { console.warn('[Bodycord] 回滚检查点处理失败', e); }
+        } catch (e) { console.warn('[BioFusion] 回滚检查点处理失败', e); }
     } else if (judgeFloor >= 0) {
         // ★★ 2026-11-18：指定楼层（补推 / 时光机历史重推）也要留一份回滚点 ——
         //   以前整段跳过 ⇒ 补推出来的记录在时光机里**永远灰着**（最新那条也退不回去 ✗）。
@@ -3834,7 +3834,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         //   ⚠️ 只记回滚点，**不碰** checkpoint / 候选记录（那两样是最后一楼的底座，
         //      补推动它们会让下一次正常推演从错的地方起算 ✗）
         try { rememberRollbackPoint(judgeFloor, judgeSwipe); }
-        catch (e) { console.warn('[Bodycord] 补推记回滚点失败', e); }
+        catch (e) { console.warn('[BioFusion] 补推记回滚点失败', e); }
     }
 
     const pool = acquirePool();
@@ -3843,7 +3843,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     // ★★ 换聊天守卫（第二处）：上面 `buildPresetText()` 有 await ⇒ 回来时聊天可能已经换了
     //   （那时读到的名单 / 预设都不是这一次的）⇒ 比一次，换了就到此为止（**一个数都没动** ✓）
     if (chatKeyNow() !== runChatKey) {
-        console.log('[Bodycord] 推演中途换聊天了，这次结果作废（一个字都不写）');
+        console.log('[BioFusion] 推演中途换聊天了，这次结果作废（一个字都不写）');
         return { ok: false, cancelled: true, error: '中途换了聊天，这次推演作废', log: '' };
     }
 
@@ -3867,10 +3867,10 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     try { for (const t of roster) pregPre.set(String(t?.key || ''), isPregnant(t)); } catch { /* 忽略 */ }
     try {
         for (const t of roster) { try { settleImplantFor(t); } catch { /* 单个失败不影响别人 */ } }
-    } catch (e) { console.warn('[Bodycord] 发提示词前着床判定失败', e); }
+    } catch (e) { console.warn('[BioFusion] 发提示词前着床判定失败', e); }
     try {
         for (const t of roster) syncPregnancyState(t.key);
-    } catch (e) { console.warn('[Bodycord] 发提示词前同步孕期状态失败', e); }
+    } catch (e) { console.warn('[BioFusion] 发提示词前同步孕期状态失败', e); }
     // ★ 2026-11-06（第五批）：卵生到日子的也先推进（产卵 → 待孵 / 破壳 → 建档）——
     //   排在发提示词前，这一轮的【上一轮状态】里就是「待孵」而不是还在"怀着" ✓
     try {
@@ -3880,7 +3880,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             const r = syncEggStates(k, { floor: judgeFloor, round: (state().snapshots || []).length + 1, onBirth: birthRecoveryHook });
             if (r && r.hatched) evAch.birth.add(k);
         }
-    } catch (e) { console.warn('[Bodycord] 发提示词前同步卵生状态失败', e); }
+    } catch (e) { console.warn('[BioFusion] 发提示词前同步卵生状态失败', e); }
     // 发提示词前就切孕了的对象也算这一轮的「着床完成」事件 ✓
     try {
         for (const t of roster) {
@@ -3948,7 +3948,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             const d2 = fertilityRateTextOf(t.key);
             if (d2) t.profile.d2 = d2;
         }
-    } catch (e) { console.warn('[Bodycord] 发提示词前重算 d2 失败', e); }
+    } catch (e) { console.warn('[BioFusion] 发提示词前重算 d2 失败', e); }
 
     // ★ 遗传判定那一轮：临时把世界书 ＋ 用户角色设定带上（不改需求方的开关存值）
     const heritageWi = heritageAutoRoundNow(roster);
@@ -4014,12 +4014,12 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         if (bounds.length) wiOpts.bounds = bounds;
         if (cardDescs.length) wiOpts.cardDescs = cardDescs;
         wiText = await prepareWorldInfoForJudge(wiOpts);
-    } catch (e) { console.warn('[Bodycord] 取世界书失败', e); }
-    if (heritageWi) console.log('[Bodycord] 遗传判定这一轮：临时带上世界书与用户角色设定（不改开关）');
+    } catch (e) { console.warn('[BioFusion] 取世界书失败', e); }
+    if (heritageWi) console.log('[BioFusion] 遗传判定这一轮：临时带上世界书与用户角色设定（不改开关）');
 
     // ★★ 换聊天守卫（第三处）：`prepareWorldInfoForJudge()` 也有 await ⇒ 再比一次 ✓
     if (chatKeyNow() !== runChatKey) {
-        console.log('[Bodycord] 推演中途换聊天了，这次结果作废（一个字都不写）');
+        console.log('[BioFusion] 推演中途换聊天了，这次结果作废（一个字都不写）');
         return { ok: false, cancelled: true, error: '中途换了聊天，这次推演作废', log: '' };
     }
 
@@ -4106,7 +4106,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                         + `\n形态骰：${form || 1}。两边标签不同时用它：1 混合变异，2 并列继承；两边标签相同时是「同源加强」，这颗数不用管。`
                         + '\n把结果写进每个孩子 d6 括号里的「天赋：」那一格：写成完整一句话，说这个孩子实际拿到什么；不许写档位名，不许加括号后缀，不许改系统给的数。';
                 }
-            } catch (e) { console.warn('[Bodycord] 天赋判定掷骰失败', e); }
+            } catch (e) { console.warn('[BioFusion] 天赋判定掷骰失败', e); }
             // ★ 2026-10-24：卵群这类没有逐胎的，只能整批写一句（别逐枚分）
             if (hasBulk) {
                 try {
@@ -4117,7 +4117,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     }
     // 留一份给「查看提示词」用（内存；失败 / 取消也留着，正好能看当时发了什么 ✓）
     try { _lastPrompt = { ts: Date.now(), floor: judgeFloor, chatKey: runChatKey, text: messages.map(m => `===== ${m.role} =====\n${m.content}`).join('\n\n') }; } catch { /* 忽略 */ }
-    if (rejudgeKeys.length) console.log('[Bodycord] 本轮带重判许可：' + rejudgeKeys.join('、'));
+    if (rejudgeKeys.length) console.log('[BioFusion] 本轮带重判许可：' + rejudgeKeys.join('、'));
 
     const r = await chatCompletion(messages, { jsonMode: currentApi().jsonMode !== false, signal });
     // ★ 把这一趟的**原始回包**留一份（不管成没成）—— 「推演状态」那个弹窗里能看能复制。
@@ -4125,7 +4125,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     //   ⚠️ 同样守换聊天：这次的结果不属于新聊天，别把上一份现场塞进去 ✗
     try {
         if (r && r.text && chatKeyNow() === runChatKey) setLastJudgeRaw(r.text, { ok: !!r.ok });
-    } catch (e) { console.warn('[Bodycord] 留原始回包失败', e); }
+    } catch (e) { console.warn('[BioFusion] 留原始回包失败', e); }
     if (!r.ok) {
         // ★ 用户自己取消了（楼层上那颗按钮）⇒ 不是失败，别记"上次推演失败"、也别弹错误 ✓
         if (r.cancelled) {
@@ -4133,7 +4133,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             //   接手的那次已经在改状态了，这里再套一份旧数据回去就是把它盖掉 ✗
             //   （中断自动推演，按照手动的来）
             if (isSuperseded(signal)) {
-                console.log('[Bodycord] 这次推演被后来的那次接管了，什么都不写');
+                console.log('[BioFusion] 这次推演被后来的那次接管了，什么都不写');
                 return { ok: false, cancelled: true, superseded: true, error: '已被后来的推演接管', log };
             }
             // ★ 真·用户取消 ⇒ 把现场还原成他刚才看到的那一份（别让数字往回退 ✗）
@@ -4141,9 +4141,9 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             //      ＝把别人的现场写进来；成功路径早有守卫，
             //      失败 / 取消 / JSON 不合法这三条路以前一条都没有 ✗）
             if (chatKeyNow() !== runChatKey) {
-                console.log('[Bodycord] 取消时已经换了聊天，旧现场不往新聊天里写');
+                console.log('[BioFusion] 取消时已经换了聊天，旧现场不往新聊天里写');
             } else {
-                try { restoreStateData(beforeRun); } catch (e) { console.warn('[Bodycord] 还原推演前状态失败', e); }
+                try { restoreStateData(beforeRun); } catch (e) { console.warn('[BioFusion] 还原推演前状态失败', e); }
             }
             return { ok: false, cancelled: true, error: '已取消', log };
         }
@@ -4151,9 +4151,9 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         //   上面已经回滚到"这一楼之前"了，不还原的话玩家会看到数字**自己往回退** ✗
         //   ⚠️ 换了聊天就不许写：`beforeRun` 与 `lastRun` 都属于**旧那个聊天** ✗
         if (chatKeyNow() !== runChatKey) {
-            console.log('[Bodycord] 失败时已经换了聊天，旧现场与失败记录都不往新聊天里写');
+            console.log('[BioFusion] 失败时已经换了聊天，旧现场与失败记录都不往新聊天里写');
         } else {
-            try { restoreStateData(beforeRun); } catch (e) { console.warn('[Bodycord] 还原推演前状态失败', e); }
+            try { restoreStateData(beforeRun); } catch (e) { console.warn('[BioFusion] 还原推演前状态失败', e); }
             state().lastRun = { ts: Date.now(), ok: false, error: r.error };
             commit();
         }
@@ -4197,9 +4197,9 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         // ★ 模型没按契约返回也算"这次没算成" ⇒ 一样把现场还原回去（不然也是数字往回退 ✗）
         //   ⚠️ 同样要先比聊天（旧聊天的现场 / 失败记录不许写进新聊天 ✗）
         if (chatKeyNow() !== runChatKey) {
-            console.log('[Bodycord] 返回不合契约时已经换了聊天，旧现场与失败记录都不往新聊天里写');
+            console.log('[BioFusion] 返回不合契约时已经换了聊天，旧现场与失败记录都不往新聊天里写');
         } else {
-            try { restoreStateData(beforeRun); } catch (e) { console.warn('[Bodycord] 还原推演前状态失败', e); }
+            try { restoreStateData(beforeRun); } catch (e) { console.warn('[BioFusion] 还原推演前状态失败', e); }
             state().lastRun = { ts: Date.now(), ok: false, error: '模型没有返回预期的 JSON' };
             commit();
         }
@@ -4216,7 +4216,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     //   记孩子、记内射**——全部落进"当时那个聊天"里 ✗ ⇒ 一定要在动手前比一次。
     //   （这是最后一道闸：走到这里结果已经拿到了，但一个字节都不许写进去 ✓）
     if (chatKeyNow() !== runChatKey) {
-        console.log('[Bodycord] 推演拿到结果时已经换了聊天，整份结果丢弃（一个字都不写）');
+        console.log('[BioFusion] 推演拿到结果时已经换了聊天，整份结果丢弃（一个字都不写）');
         return { ok: false, cancelled: true, superseded: true, error: '拿到结果时已经换了聊天，这次作废', log };
     }
 
@@ -4234,7 +4234,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         for (const [k, tt] of Object.entries(state().targets || {})) {
             d6Before[k] = tt?.profile?.d6 || '';
         }
-    } catch (e) { console.warn('[Bodycord] 抄胎儿卡失败', e); }
+    } catch (e) { console.warn('[BioFusion] 抄胎儿卡失败', e); }
 
     // ★★ 「本轮剧情过了几天」是**整个世界**的事实（跟剧情日期一样，不分对象）——
     //   预扫一遍取最大，供两处消费方共用：
@@ -4322,28 +4322,28 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         //   · 玩家手改过 ⇒ 只记档不写值（手改锁 ✓）
         //   · 定过档就不在契约里再问 ⇒ 通常一个对象只写一次 ✓
         try { if (t) applyFertilityTierReport(t.key, item?.vars?.fertility_tier); }
-        catch (e) { console.warn('[Bodycord] 写受孕体质档失败', e); }
+        catch (e) { console.warn('[BioFusion] 写受孕体质档失败', e); }
         // ★ 2026-11-13（第六批）：精子致孕力与存活两档同样记在**这个对象自己**身上。
         //   · 只管 NPC（本人那份在设置里自己选 ✓）
         //   · 已经有个人值 ⇒ 一律不覆盖（玩家优先 ✓）
         try { if (t) applySpermPowerTierReport(t.key, item?.vars?.sperm_power_tier); }
-        catch (e) { console.warn('[Bodycord] 写精子致孕力档失败', e); }
+        catch (e) { console.warn('[BioFusion] 写精子致孕力档失败', e); }
         try {
             if (t) {
                 applyLifeTierReport(t.key, 'sperm', item?.vars?.sperm_life_tier);
                 applyLifeTierReport(t.key, 'egg', item?.vars?.egg_life_tier);
             }
-        } catch (e) { console.warn('[Bodycord] 写存活档失败', e); }
+        } catch (e) { console.warn('[BioFusion] 写存活档失败', e); }
         // ★ A3：察觉档位（A~E）＋「剧情强制提前」也在这儿收 ——
         //   档位只问一次（之后由插件按设置里那张表算怀疑/确认）；
         //   强制提前是**只有剧情知道的事实**，记下来之后只前进不后退 ✓
         // ★ 剧情明确给了怀孕结论的，先采信（怀了直接认；没怀要到着床日之后才认 ✓）
         try { if (t) applyPregnancyVerdict(t, item); }
-        catch (e) { console.warn('[Bodycord] 采信怀孕结论失败', e); }
+        catch (e) { console.warn('[BioFusion] 采信怀孕结论失败', e); }
         try { if (t) applyAwarenessTierReport(t.key, item?.vars?.awareness_tier); }
-        catch (e) { console.warn('[Bodycord] 写察觉档位失败', e); }
+        catch (e) { console.warn('[BioFusion] 写察觉档位失败', e); }
         try { if (t) applyAwarenessEventReport(t.key, item?.vars?.awareness_event); }
-        catch (e) { console.warn('[Bodycord] 记剧情强制提前失败', e); }
+        catch (e) { console.warn('[BioFusion] 记剧情强制提前失败', e); }
         // ★ 这个对象报的「上次月经日」——契约里它在 **vars 里**（不在根层 ✓）。
         //   只有剧情确实交代了才有值；留空 / 括号说明都算"没交代" ✓
         try {
@@ -4403,7 +4403,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     } : null,
                 }, t.key);   // ★ 按对象存（推演记录也要按人分 ✓）
             }
-        } catch (e) { console.warn('[Bodycord] 记录判官报告失败', e); }
+        } catch (e) { console.warn('[BioFusion] 记录判官报告失败', e); }
         // ★ 这一轮它报的候选致孕方名单（一层数组）—— 受精判定的兜底来源之一 ✓
         try {
             if (t) {
@@ -4427,7 +4427,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     sub: t?.profile?.sub || '',
                 });
             }
-        } catch (e) { console.warn('[Bodycord] 记录身体痕迹失败', e); }
+        } catch (e) { console.warn('[BioFusion] 记录身体痕迹失败', e); }
         // ★ 周期边界：规则变体在这里换挡
         //   AI 报一个事件，插件据此 ①把「待生效模式」提升为「生效模式」
         //   ②归档旧的锁定与事件 ③按新模式结算
@@ -4459,7 +4459,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                                     floor: safeLastMessageIndex(),
                                     round: (state().snapshots || []).length + 1,
                                 });
-                                if (born.length) console.log('[Bodycord] 记下了 ' + born.length + ' 个孩子（破壳）');
+                                if (born.length) console.log('[BioFusion] 记下了 ' + born.length + ' 个孩子（破壳）');
                                 handledByClutch = true;
                             }
                         }
@@ -4474,14 +4474,14 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                                 // ★ 一窝几百个时账本要一条不少（胎儿卡只列了前几行 ✓）
                                 force: true,
                             });
-                            if (born.length) console.log('[Bodycord] 记下了 ' + born.length + ' 个孩子（已分娩）');
+                            if (born.length) console.log('[BioFusion] 记下了 ' + born.length + ' 个孩子（已分娩）');
                         }
                         // ★ 2026-11-08 产后恢复：**真分娩**（不是破壳）那一轮进恢复期。
                         //   破壳那一路走的是待孵，不占子宫 ⇒ 不进恢复期 ✓
                         //   （无月经那一档由钩子自己判掉：没有周期可恢复 ✓）
                         birthByClutch = handledByClutch;
                         birthWhen = _when || String(currentDate() || '');
-                    } catch (e) { console.warn('[Bodycord] 记录孩子失败', e); }
+                    } catch (e) { console.warn('[BioFusion] 记录孩子失败', e); }
                 }
                 const st = settings();
                 const pending = String(st.cycleSettlePending || '');
@@ -4489,7 +4489,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     st.cycleSettleMode = pending;
                     st.cycleSettlePending = '';
                     save();
-                    console.log('[Bodycord] 周期结算模式换挡为 ' + pending + '（触发：' + ev + '）');
+                    console.log('[BioFusion] 周期结算模式换挡为 ' + pending + '（触发：' + ev + '）');
                 }
                 // 把"怀没怀"一起传进去 ⇒ 受精成功却没怀 ⇒ settleCycle 会记成「着床失败」✓
                 // ⚠️ Is_Pregnant 在**契约的 vars 里**（见上面 CONTRACT_TEMPLATE），
@@ -4510,7 +4510,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 //     而且会把周期相关的东西归位（恢复期本来就是"从头一段"）✓
                 if (/已分娩/.test(ev) && !birthByClutch) birthRecoveryHook(t?.key, birthWhen);
             }
-        } catch (e) { console.warn('[Bodycord] 周期边界处理失败', e); }
+        } catch (e) { console.warn('[BioFusion] 周期边界处理失败', e); }
 
         // ★ 2026-11-08：交配后排卵的族 —— 这一轮**交配过**就掷一次（跟有没有内射无关）
         //   `sex_events` 只收有受孕风险的那几笔（戴套且精液没进去的不收）⇒ 不能只靠它 ✓
@@ -4616,7 +4616,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     } catch { /* 记不上不影响收报告 */ }
                 }
             }
-        } catch (e) { console.warn('[Bodycord] 记录内射事件失败', e); }
+        } catch (e) { console.warn('[BioFusion] 记录内射事件失败', e); }
 
         // ★ 事后避孕药：AI 只报**事实**，×0.2 由插件算 ✓
         //   ⚠️ 按"同一个对象 + 同一个周期日"去重（AI 很可能连着两轮都报 true，
@@ -4629,7 +4629,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     round: (state().snapshots || []).length + 1,
                 });
             }
-        } catch (e) { console.warn('[Bodycord] 记录事后避孕药失败', e); }
+        } catch (e) { console.warn('[BioFusion] 记录事后避孕药失败', e); }
 
         // ★★ 分层插图：**清理** ⇒ 精液量**降档**（最低到「残留」，不归零 ✓ —— 洗完还有残余 ✓），
         //   降几档由设置页「清理效率」那三档决定（标准 / 快洗 / 一次到底，默认标准）：
@@ -4641,7 +4641,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             const cl = item?.vars?.cleaned;
             const did = cl === true || String(cl ?? '').trim().toLowerCase() === 'true';
             if (t && did) decaySpermLoad(t?.key || '');
-        } catch (e) { console.warn('[Bodycord] 记录清理失败', e); }
+        } catch (e) { console.warn('[BioFusion] 记录清理失败', e); }
 
         // ★ 受精判定**不在这儿做**：它的判据是"这个对象的周期日过没过
         //   受孕窗口最后一天"，而周期日要等当前剧情日期定下来才读得准 ⇒ 搬到下面"日期"那一段
@@ -4660,8 +4660,8 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         //   契约里已经写清"只是被提一句名字的路人不要报"，剩下由 `applyNewFacesReport` 自己校验 ✓
         const faces = Array.isArray(json.newFaces) ? json.newFaces : [];
         const made = applyNewFacesReport(faces);
-        for (const x of made) console.log('[Bodycord] 登记了新面孔（轻档）：' + x.name);
-    } catch (e) { console.warn('[Bodycord] 登记新面孔失败', e); }
+        for (const x of made) console.log('[BioFusion] 登记了新面孔（轻档）：' + x.name);
+    } catch (e) { console.warn('[BioFusion] 登记新面孔失败', e); }
 
     // 这一轮的取用对账在上面的结果循环**之前**就写好了（见那里那段说明 ✓），
     // 插件自己掷的那几颗是后来叠上去的，这里不要再写一遍（会覆盖掉它们 ✗）
@@ -4764,7 +4764,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     note: '剧情里的日期比系统记的早一天（多半是上一轮把"同一天的时间快进"报成了过了一夜），已按剧情把日期退回来一天',
                 });
             } catch { /* 忽略 */ }
-            console.log('[Bodycord] 按剧情把日期修回来一天：' + cur0 + ' → ' + healedTo);
+            console.log('[BioFusion] 按剧情把日期修回来一天：' + cur0 + ' → ' + healedTo);
         }
         if (!currentDate()) setCurrentDate(FICTION_DATE_START, 'fiction');
         // ★ 推跨度这一步**由插件做**（不是 AI 做）—— 上一步刚落下的日期就是"起点" ✓
@@ -4776,7 +4776,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         //   ⇒ 定成"日期优先"：这一轮只要落了日期，跨度就当没报（提示词也改成两样只报一样 ✓）
         if (days > 0 && !dateSettled) advanceDate(days, dateMode() === 'story' ? 'story' : 'fiction');
         if (days > 0 && dateSettled) {
-            try { console.warn('[Bodycord] 这一轮既报了日期又报了跨度，按"日期优先"忽略跨度 ' + days + ' 天'); } catch { /* 忽略 */ }
+            try { console.warn('[BioFusion] 这一轮既报了日期又报了跨度，按"日期优先"忽略跨度 ' + days + ' 天'); } catch { /* 忽略 */ }
         }
         // 都第二天了为什么周期没有推进？——
         //   根因：**对象是先处理的、日期是后推的** ⇒ 那一轮算出来的阶段名 / 进度 / 基础率
@@ -4840,7 +4840,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     }
                 }
             }
-        } catch (e) { console.warn('[Bodycord] 按日期推进痕迹失败', e); }
+        } catch (e) { console.warn('[BioFusion] 按日期推进痕迹失败', e); }
         // ★★ 真倒流（引擎报了「过去·经历」）——
         //   ① **绝不自动退账**：整套回滚是破坏性操作，必须玩家在时光机里亲手点 ✓
         //   ② 只留一条提醒，告诉玩家去哪儿点 ✓（这条提醒是 state 的一部分 ⇒
@@ -4858,7 +4858,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     });
                 }
             }
-        } catch (e) { console.warn('[Bodycord] 写真倒流提醒失败', e); }
+        } catch (e) { console.warn('[BioFusion] 写真倒流提醒失败', e); }
         // ★ 钟点：模型报了 `Story_Time` 就采纳（认不出来 ⇒ 不动 ✓）
         //   ⚠️ 跟日期不同：**同一天里时间可以往回**（剧情倒叙 / 重看都正常）⇒ 这里不拦 ✓
         if (timeUnitNow() !== 'none') {
@@ -4912,7 +4912,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 }
             } catch { /* 忽略 */ }
         }
-    } catch (e) { console.warn('[Bodycord] 处理虚拟日期失败', e); }
+    } catch (e) { console.warn('[BioFusion] 处理虚拟日期失败', e); }
 
     // ★★ 日期定下来之后、**时间型结算之前**，先同步一次孕期状态。
     //   顺序是这个 bug 的唯一防线：到点该"着床完成"的对象，如果先让时间型结算跑，
@@ -4926,10 +4926,10 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     catch { /* 记不上就算了 */ }
     try {
         for (const t of roster) { try { settleImplantFor(t); } catch { /* 单个失败不影响别人 */ } }
-    } catch (e) { console.warn('[Bodycord] 着床判定失败', e); }
+    } catch (e) { console.warn('[BioFusion] 着床判定失败', e); }
     try {
         for (const t of roster) syncPregnancyState(t.key);
-    } catch (e) { console.warn('[Bodycord] 结算前同步孕期状态失败', e); }
+    } catch (e) { console.warn('[BioFusion] 结算前同步孕期状态失败', e); }
     // ★ 2026-11-06（第五批）：卵生到日子了也在这里推进（产卵 / 破壳）——
     //   破壳＝出生，所以要排在时间型结算**之前**（同「先切孕再结算」那条防线 ✓）
     try {
@@ -4939,7 +4939,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             const r = syncEggStates(k, { floor: judgeFloor, round: (state().snapshots || []).length + 1, onBirth: birthRecoveryHook });
             if (r && r.hatched) evAch.birth.add(k);
         }
-    } catch (e) { console.warn('[Bodycord] 同步卵生状态失败', e); }
+    } catch (e) { console.warn('[BioFusion] 同步卵生状态失败', e); }
     // 回包之后才切孕的（日期这一轮才跨过着床日）也算这一轮的事件 ✓
     try {
         for (const t of roster) {
@@ -4963,7 +4963,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             const cur = String(t.profile.calc || '');
             if (!cur.includes('这一轮推演之后')) t.profile.calc = cur ? (cur + note) : note.replace(/^｜/, '');
         }
-    } catch (e) { console.warn('[Bodycord] 补计算说明的时间点失败', e); }
+    } catch (e) { console.warn('[BioFusion] 补计算说明的时间点失败', e); }
 
     // ★★ 时间型周期结算 ——
     //   插在**日期那段之后**（周期日要按最新日期算 ✓）、**受精判定之前**
@@ -4979,7 +4979,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             //   （必须在判「该不该结算」之前，否则下一轮还会按恢复日公式算回大数 ⇒ 反复结算 ✗）
             try { handOverPostpartum(tKey); } catch { /* 交接不了就照原样 */ }
             let due = { due: false, why: '' };
-            try { due = timeSettleDue(t); } catch (e) { console.warn('[Bodycord] 结算判据失败', e); }
+            try { due = timeSettleDue(t); } catch (e) { console.warn('[BioFusion] 结算判据失败', e); }
             if (!due.due) continue;
             try {
                 // ★ 2026-11-01：结算后按**周期长度折回**，不再写死第 1 天
@@ -4993,11 +4993,11 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 //   ⚠️ 但这一轮它已经报了新的上次月经日（剧情明说月经来潮）⇒ 以它为准，别抢锚点 ✗
                 if (!cycleStarts.get(tKey) && currentDate()) setCycleDayOf(tKey, _nx.day, currentDate());
                 settledThisRound.add(tKey);
-                console.log('[Bodycord] 时间型周期结算（' + (displayName(t) || tKey) + '）：'
+                console.log('[BioFusion] 时间型周期结算（' + (displayName(t) || tKey) + '）：'
                     + due.why + ' ⇒ ' + (r?.reason || due.reason));
-            } catch (e) { console.warn('[Bodycord] 时间型结算失败', e); }
+            } catch (e) { console.warn('[BioFusion] 时间型结算失败', e); }
         }
-    } catch (e) { console.warn('[Bodycord] 时间型结算遍历失败', e); }
+    } catch (e) { console.warn('[BioFusion] 时间型结算遍历失败', e); }
 
     // ★★ **事件型结算也要把周期日拨回第 1 天**。
     //   为什么现在必须插件自己干：契约里那格 `Time_Scale` 已经删了，模块正文叫它
@@ -5018,9 +5018,9 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             setCycleDayOf(key, 1, currentDate());
             // ★ 2026-11-13（2.7 第二批）：事件型也算新周期开始 ⇒ 给这一段掷长度
             try { drawCycleLenNowOf(key); } catch { /* 掷不了就回落静态值 */ }
-            console.log('[Bodycord] 事件型结算后把周期日拨回第 1 天（' + key + '）：' + ev);
+            console.log('[BioFusion] 事件型结算后把周期日拨回第 1 天（' + key + '）：' + ev);
         }
-    } catch (e) { console.warn('[Bodycord] 事件型结算后的周期日重置失败', e); }
+    } catch (e) { console.warn('[BioFusion] 事件型结算后的周期日重置失败', e); }
 
     // ★★ 受精判定：由插件自己掌握**时机与判定值**
     //   ⚠️ 必须排在"日期"那一段**之后**：判据是"这个对象的周期日过没过受孕窗口最后一天"，
@@ -5030,7 +5030,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         for (const t of roster) {
             // ★ 这一轮已经结算过周期的对象不再补判（见 settledThisRound 那段说明 ✓）
             if (settledThisRound.has(String(t?.key || ''))) {
-                console.log('[Bodycord] 受精判定跳过（' + (displayName(t) || t?.key || '?')
+                console.log('[BioFusion] 受精判定跳过（' + (displayName(t) || t?.key || '?')
                     + '）：这一轮刚结算过周期');
                 continue;
             }
@@ -5044,10 +5044,10 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 else _jr = judgeCycleFor(t, rejudgeKeys, aiCand.get(t?.key) || []);
                 if (_jr && _jr.judged && _jr.passed) evAch.fertilize.add(String(t?.key || ''));
             } catch (e) {
-                console.warn('[Bodycord] 受精判定失败（' + (displayName(t) || t?.key || '?') + '）', e);
+                console.warn('[BioFusion] 受精判定失败（' + (displayName(t) || t?.key || '?') + '）', e);
             }
         }
-    } catch (e) { console.warn('[Bodycord] 受精判定遍历失败', e); }
+    } catch (e) { console.warn('[BioFusion] 受精判定遍历失败', e); }
 
     // ★★ 判定刚写完 ⇒ **d2 / d4 要立刻按新判定重算** ——
     //   它们原本在 `upsertTargetResult` 里算，而那一步在判定**之前**
@@ -5081,7 +5081,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             } catch { /* 拼不上不影响别的 */ }
             try { patchRow1ForEgg(t.key); } catch { /* 补不上不影响显示 */ }
         }
-    } catch (e) { console.warn('[Bodycord] 判定后重算 d2/d4 失败', e); }
+    } catch (e) { console.warn('[BioFusion] 判定后重算 d2/d4 失败', e); }
 
     // ★★ A5（2026-10-14）：**胎数 / 孩子性别判定** —— 也排在日期与受精判定**之后** ✓
     //   判据：孕上了（Is_Pregnant 刚切 true）且这一胎还没判过 ⇒ 插件按正文那张表 ＋
@@ -5098,7 +5098,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             // ★ 2026-10-24：天赋的「强度」由插件按档位填（模型只写内容）
             try { applyTalentStrength(t?.key); } catch { /* 同上 */ }
         }
-    } catch (e) { console.warn('[Bodycord] 胎数/性别遍历失败', e); }
+    } catch (e) { console.warn('[BioFusion] 胎数/性别遍历失败', e); }
 
     // ★★ 成就落库：放在日期那一段**之后** —— 成就记的是剧情日期，要拿最新那份 ✓
     //   ★ 2026-10-24：收集也挪到这儿 —— 成就不按对象分，回包里在**顶层**一份，
@@ -5117,7 +5117,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 if (!evKind) { kept.push(a); continue; }
                 const tk = String(a.targetKey || '');
                 if (!tk) {
-                    console.log('[Bodycord] 成就丢弃：事件成就没写清「关于谁」，认不出是哪个对象（' + a.name + '）');
+                    console.log('[BioFusion] 成就丢弃：事件成就没写清「关于谁」，认不出是哪个对象（' + a.name + '）');
                     continue;
                 }
                 // ★ 2026-10-23（需求方报：这条吐槽写错了）—— 事件成就写的必须是**结果**；
@@ -5127,7 +5127,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                 //     写「到达着床判定日，受精卵完成着床」是正确的，查它会把好成就误杀 ✗
                 if (/(判定日|等着|等待|结果还没|还没出|还得掷|掷骰子)/.test(
                     String(a.name || '') + String(a.quip || ''))) {
-                    console.log('[Bodycord] 成就丢弃：模型把事件成就写成了"等待结果"（' + a.name + '），不是结果本身');
+                    console.log('[BioFusion] 成就丢弃：模型把事件成就写成了"等待结果"（' + a.name + '），不是结果本身');
                     continue;
                 }
                 // ★ 2026-10-23（需求方报：回包给了成就却被吃掉）——
@@ -5142,7 +5142,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
                     try { eventOk = getOvuJudgment(tk)?.passed === true; } catch { /* 忽略 */ }
                 }
                 if (!eventOk) {
-                    console.log('[Bodycord] 成就丢弃：模型提前写了「' + a.name + '」，但这一轮没有发生「' + a.type + '」');
+                    console.log('[BioFusion] 成就丢弃：模型提前写了「' + a.name + '」，但这一轮没有发生「' + a.type + '」');
                     continue;
                 }
                 let id = currentDate() || '';
@@ -5160,10 +5160,10 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
             //   只保留事件成就的正确性筛选（类型对不上 / 写成“等待结果”的才丢）✓
             if (achNew.length) {
                 const n = addAchievements(achNew, { date: currentDate(), floor: judgeFloor });
-                if (n) console.log('[Bodycord] 解锁成就 ' + n + ' 条');
+                if (n) console.log('[BioFusion] 解锁成就 ' + n + ' 条');
             }
         }
-    } catch (e) { console.warn('[Bodycord] 记录成就失败', e); }
+    } catch (e) { console.warn('[BioFusion] 记录成就失败', e); }
 
     const misses = roster.filter(t => !updated.includes(displayName(t)));
     refreshRaw({ force: true });
@@ -5194,13 +5194,13 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     //   ⇒ 手动点「推演」= force 重算 ⇒ 覆盖它这一份 ✓
     try {
         setFloorCandidate(judgeFloor, judgeHash, { swipe: judgeSwipe });
-    } catch (e) { console.warn('[Bodycord] 存候选记录失败', e); }
+    } catch (e) { console.warn('[BioFusion] 存候选记录失败', e); }
 
     // ★★ 预产期提醒 ——
     //   先从每个对象 d6 的「孕期」区间**掷定**预产期（只掷一次、掷完锁住 ✓），
     //   再按定下来的日期建/更新自动提醒（到那天由提醒气泡告诉玩家 ✓）
-    try { ensureGestationDates(); } catch (e) { console.warn('[Bodycord] 掷定预产期失败', e); }
-    try { syncDueAlerts(); } catch (e) { console.warn('[Bodycord] 同步预产期提醒失败', e); }
+    try { ensureGestationDates(); } catch (e) { console.warn('[BioFusion] 掷定预产期失败', e); }
+    try { syncDueAlerts(); } catch (e) { console.warn('[BioFusion] 同步预产期提醒失败', e); }
     commit();
 
     return { ok: true, updated, missed: misses.map(t => displayName(t)), usage: r.usage || null, log, clockUnsafe: parseTimeJump(json?.time_jump).dir !== 'none' || (timeJumpSkipsBodyManual() && timeJumpSkipsBody()) };

@@ -96,7 +96,7 @@ export async function summarizePendingRecords(settings, chatState, isCurrent = (
       const profile = chatState.characters?.[name]?.profile;
       if (profile) applyRecordNotesResult(profile, payload, result);
     } catch (error) {
-      console.warn(`[BS BioTracker] ${name} 的纪录摘要整理失败，下次追踪再试`, error);
+      console.warn(`[BioFusion] ${name} 的纪录摘要整理失败，下次追踪再试`, error);
     }
   }
 }

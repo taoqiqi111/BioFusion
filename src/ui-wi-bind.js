@@ -448,7 +448,7 @@ export function openCardBuildTargets(onDone) {
                 state().cardBuild = { at: Date.now(), keys: created };
                 commit();
             }
-            console.log(`[Bodycord] 从角色卡建角色：新建 ${created.length} 个${skipped.length ? `，同名跳过 ${skipped.length} 个` : ''}`);
+            console.log(`[BioFusion] 从角色卡建角色：新建 ${created.length} 个${skipped.length ? `，同名跳过 ${skipped.length} 个` : ''}`);
             try { onDone?.(true); } catch { /* 忽略 */ }
             return true;
         },
@@ -731,7 +731,7 @@ export function openWiBuildTargets(onDone) {
                 state().wiBuild = { at: Date.now(), keys: created };
                 commit();
             }
-            console.log(`[Bodycord] 从世界书建角色：新建 ${created.length} 个${skipped.length ? `，同名跳过 ${skipped.length} 个` : ''}`);
+            console.log(`[BioFusion] 从世界书建角色：新建 ${created.length} 个${skipped.length ? `，同名跳过 ${skipped.length} 个` : ''}`);
             try { onDone?.(true); } catch { /* 忽略 */ }
             // 成功不弹右上角（项目规矩：成功类只写 console.log ✓）
             return true;

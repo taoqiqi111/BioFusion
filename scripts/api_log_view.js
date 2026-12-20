@@ -303,8 +303,8 @@ export function toastApiFailure(error, { warning = false } = {}) {
   const logId = Number(error?.bsApiLogId) || 0;
   const toastr = globalThis.toastr;
   if (!logId) {
-    if (warning) toastr?.warning?.(message, '[BS BioTracker]');
-    else toastr?.error?.(message, '[BS BioTracker]');
+    if (warning) toastr?.warning?.(message, '[BioFusion]');
+    else toastr?.error?.(message, '[BioFusion]');
     return;
   }
   const options = {
@@ -314,6 +314,6 @@ export function toastApiFailure(error, { warning = false } = {}) {
   };
   const text = `${message}（点此查看 API 日志）`;
   failureToast = warning
-    ? toastr?.warning?.(text, '[BS BioTracker]', options)
-    : toastr?.error?.(text, '[BS BioTracker]', options);
+    ? toastr?.warning?.(text, '[BioFusion]', options)
+    : toastr?.error?.(text, '[BioFusion]', options);
 }

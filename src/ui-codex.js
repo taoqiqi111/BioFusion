@@ -748,13 +748,13 @@ function borrowCard(entry, repaint) {
         onPick: (e) => {
             entry.borrowFrom = e.id;
             codexSave(entry);
-            console.log('[Bodycord] 繁殖数据借用', entry.id, '→', entry.borrowFrom || '不借用');
+            console.log('[BioFusion] 繁殖数据借用', entry.id, '→', entry.borrowFrom || '不借用');
             repaint();
         },
         onClear: () => {
             entry.borrowFrom = '';
             codexSave(entry);
-            console.log('[Bodycord] 繁殖数据借用', entry.id, '→ 不借用');
+            console.log('[BioFusion] 繁殖数据借用', entry.id, '→ 不借用');
             repaint();
         },
     });
@@ -1354,11 +1354,11 @@ function openBulkStatus(repaint) {
                 n = codexSetStatusBySpecies([...picked], action === 'on');
             } catch (e) {
                 // 写失败就把原因留在弹窗里（别静默关窗，那样看着像"点了没反应" ✗）
-                console.warn('[Bodycord] 按种类批量改状态失败', e);
+                console.warn('[BioFusion] 按种类批量改状态失败', e);
                 info.textContent = '没改成：' + ((e && (e.message || e)) || '未知错误') + '。可以再点一次确定。';
                 return false;
             }
-            console.log(`[Bodycord] 按种类批量${action === 'off' ? '停用' : '启用'}：${namesOfPicked(99)} ${n} 条`);
+            console.log(`[BioFusion] 按种类批量${action === 'off' ? '停用' : '启用'}：${namesOfPicked(99)} ${n} 条`);
             repaint();
             return true;
         },
@@ -1457,11 +1457,11 @@ function openBulkReset(repaint) {
             try {
                 n = codexResetBySpecies([...picked]);
             } catch (e) {
-                console.warn('[Bodycord] 按种类批量恢复默认失败', e);
+                console.warn('[BioFusion] 按种类批量恢复默认失败', e);
                 info.textContent = '没改成：' + ((e && (e.message || e)) || '未知错误') + '。可以再点一次确定。';
                 return false;
             }
-            console.log(`[Bodycord] 按种类批量恢复默认：${namesOfPicked(99)} ${n} 条`);
+            console.log(`[BioFusion] 按种类批量恢复默认：${namesOfPicked(99)} ${n} 条`);
             repaint();
             return true;
         },
@@ -1503,7 +1503,7 @@ function exportCodex() {
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
-    console.log('[Bodycord] 已导出图鉴 ' + payload.entries.length + ' 条');
+    console.log('[BioFusion] 已导出图鉴 ' + payload.entries.length + ' 条');
 }
 
 /** 选一个文件、读完先对一遍（还没写任何东西 ✓） */
@@ -1520,7 +1520,7 @@ function importCodex(repaint) {
             const plan = planCodexImport(parsed.entries);
             showImportPlan(f.name, plan, repaint);
         } catch (err) {
-            console.warn('[Bodycord] 图鉴导入失败', err);
+            console.warn('[BioFusion] 图鉴导入失败', err);
             window.toastr?.error?.('这个文件读不了：' + (err?.message || err));
         }
     });
@@ -1584,7 +1584,7 @@ function showImportPlan(filename, plan, repaint) {
         },
         onSave: () => {
             const r = applyCodexImport(plan, picks);
-            console.log('[Bodycord] 图鉴导入：新增 ' + r.added + ' 条，用文件里的 ' + r.replaced
+            console.log('[BioFusion] 图鉴导入：新增 ' + r.added + ' 条，用文件里的 ' + r.replaced
                 + ' 条，保留我的 ' + r.kept + ' 条，跳过 ' + same.length + ' 条');
             try { repaint?.(); } catch { /* 重画失败不影响已经写进去的条目 ✓ */ }
         },
@@ -1819,7 +1819,7 @@ export function openCodexPicker({
                     button('用这个名字', () => {
                         const nm = String(custom || '').trim();
                         if (!nm) return;
-                        try { onCustom?.(nm); } catch (err) { console.warn('[Bodycord] 手打种族失败', err); }
+                        try { onCustom?.(nm); } catch (err) { console.warn('[BioFusion] 手打种族失败', err); }
                         try { close(); } catch { /* 忽略 */ }
                     }),
                 ));
@@ -1827,7 +1827,7 @@ export function openCodexPicker({
             if (allowClear) {
                 top.appendChild(h('div', { class: 'bc-row' },
                     button(clearLabel, () => {
-                        try { onClear?.(); } catch (err) { console.warn('[Bodycord] 清空种族失败', err); }
+                        try { onClear?.(); } catch (err) { console.warn('[BioFusion] 清空种族失败', err); }
                         try { close(); } catch { /* 忽略 */ }
                     }, { title: '把这一格清空，改回按图鉴绑定或推演报的种族' })));
             }
@@ -1880,7 +1880,7 @@ export function openCodexPicker({
                     listHost.appendChild(h('div', {
                         class: 'bc-codex-item' + (e.id === curId ? ' on' : '') + (e.status === 'off' ? ' off' : ''),
                         onclick: () => {
-                            try { onPick?.(e); } catch (err) { console.warn('[Bodycord] 选种族失败', err); }
+                            try { onPick?.(e); } catch (err) { console.warn('[BioFusion] 选种族失败', err); }
                             try { close(); } catch { /* 忽略 */ }
                         },
                     },
@@ -1973,7 +1973,7 @@ function bindActions(r, repaint) {
             curId: r.boundId,
             onPick: (e) => {
                 setCodexIdOf(r.key, e.id);
-                console.log('[Bodycord] 绑定种族', r.key, '→', e.id);
+                console.log('[BioFusion] 绑定种族', r.key, '→', e.id);
                 repaint();
             },
         });
@@ -1982,13 +1982,13 @@ function bindActions(r, repaint) {
     //   借不借、借哪一条由需求方点；点了才写 `confirmed` ✓
     const borrow = (label, entry) => button(label, () => {
         setTempRace(r.race, entry.id, true);
-        console.log('[Bodycord] 确认临时种族', r.race, '→', entry.id);
+        console.log('[BioFusion] 确认临时种族', r.race, '→', entry.id);
         repaint();
     });
     if (r.status === 'matched') {
         out.push(button('绑定到「' + r.matched.name + '」', () => {
             setCodexIdOf(r.key, r.matched.id);
-            console.log('[Bodycord] 绑定种族', r.key, '→', r.matched.id);
+            console.log('[BioFusion] 绑定种族', r.key, '→', r.matched.id);
             repaint();
         }));
     }
@@ -1996,7 +1996,7 @@ function bindActions(r, repaint) {
         if (r.pendingSource) out.push(borrow('用「' + r.pendingSource.name + '」的数据', r.pendingSource));
         out.push(button('不要，就不发这一族', () => {
             removeTempRace(r.race);
-            console.log('[Bodycord] 不借了', r.race);
+            console.log('[BioFusion] 不借了', r.race);
             repaint();
         }));
     }

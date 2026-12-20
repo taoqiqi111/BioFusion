@@ -140,13 +140,13 @@ async function getCharacterWorldBook(ctx) {
     try {
       return await loadHostWorldInfo(ctx, boundWorldBookName);
     } catch (error) {
-      console.warn('[BS BioTracker] loadWorldInfo failed', error);
+      console.warn('[BioFusion] loadWorldInfo failed', error);
     }
   }
   try {
     return await getHostWorldBook(boundWorldBookName || 'Current Chat', 'character');
   } catch (error) {
-    console.warn('[BS BioTracker] getCharacterWorldBook failed', error);
+    console.warn('[BioFusion] getCharacterWorldBook failed', error);
   }
   return null;
 }
@@ -226,13 +226,13 @@ async function getFilteredGlobalWorldbooks(ctx, settings, recentMessages = []) {
         const worldBook = await loadGlobalWorldBook(ctx, name);
         return filterRegistryWorldbookEntries(worldBook || null, excludedNames, settings, recentMessages, { globalBookName: name });
       } catch (error) {
-        console.warn(`[BS BioTracker] load global worldbook "${name}" for registry failed`, error);
+        console.warn(`[BioFusion] load global worldbook "${name}" for registry failed`, error);
         return null;
       }
     }));
     return books.filter((book) => book && ((Array.isArray(book.entries) && book.entries.length > 0) || (book.entries && typeof book.entries === 'object' && Object.keys(book.entries).length > 0)));
   } catch (error) {
-    console.warn('[BS BioTracker] load active global worldbooks for registry failed', error);
+    console.warn('[BioFusion] load active global worldbooks for registry failed', error);
     return [];
   }
 }
@@ -631,7 +631,7 @@ async function buildRegistryPayload(ctx, settings, chatState, options = {}) {
   };
   const capped = capRegistryPayload(payload, resolveMainflowCopyCharLimit(settings));
   if (capped.droppedMessages > 0 || capped.droppedEntries > 0 || capped.over) {
-    const notice = `[BS BioTracker] 注册请求超过字数上限（${capped.limit} 字），已略去 ${capped.droppedMessages} 则较旧的讯息、${capped.droppedEntries} 条世界书条目${capped.over ? '，角色卡本身仍超过上限' : ''}；可在系统页调整上限`;
+    const notice = `[BioFusion] 注册请求超过字数上限（${capped.limit} 字），已略去 ${capped.droppedMessages} 则较旧的讯息、${capped.droppedEntries} 条世界书条目${capped.over ? '，角色卡本身仍超过上限' : ''}；可在系统页调整上限`;
     console.warn(notice);
     globalThis.toastr?.warning?.(notice);
   }
@@ -899,7 +899,7 @@ export async function inferPendingPsychology(ctx, settings, chatState, isCurrent
     } catch (error) {
       const current = chatState.characters[name]?.profile?.psychology;
       if (error.code !== 'BS_REPRODUCTIVE_STALE' && isCurrent() && current?.generation === generation) current.inferenceError = '单侧推演失败，保持未知；下次追踪可重试。';
-      console.warn('[BS BioTracker] 单侧心理推演失败', error);
+      console.warn('[BioFusion] 单侧心理推演失败', error);
     } finally {
       pendingPsychologyRequests.delete(key);
     }
@@ -2477,7 +2477,7 @@ export async function runRegistry(ctx, options = {}) {
     const worldbookEntries = Array.isArray(payload.character_worldbook?.entries)
       ? payload.character_worldbook.entries.length
       : (Array.isArray(payload.character_worldbook?.worldBook?.entries) ? payload.character_worldbook.worldBook.entries.length : 0);
-    console.log('[BS BioTracker][registry] payload size', {
+    console.log('[BioFusion][registry] payload size', {
       target_character: targetName,
       current_character_chars: currentCharacterText.length,
       character_worldbook_chars: characterWorldBookText.length,
@@ -2487,7 +2487,7 @@ export async function runRegistry(ctx, options = {}) {
       payload_chars: payloadText.length,
     });
   } catch (error) {
-    console.warn('[BS BioTracker][registry] payload size debug failed', error);
+    console.warn('[BioFusion][registry] payload size debug failed', error);
   }
   const basePrompt = (options.systemPrompt || buildRegistrySystemPrompt(settings, { ...options, customNotes, declaredRace, payload, includeBreedingPsychology }))
     // 对话历法（1.5.3）：岁数照这个世界的岁写，卡上写明生日就照填

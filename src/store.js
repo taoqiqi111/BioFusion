@@ -362,7 +362,7 @@ export function resetAllKeepUser() {
     if (!track) return;
     try {
         if (!state().targets?.[USER_KEY]) createTarget('{{user}}', { key: USER_KEY });
-    } catch (e) { console.warn('[Bodycord] 清空后重建本人档案失败', e); }
+    } catch (e) { console.warn('[BioFusion] 清空后重建本人档案失败', e); }
 }
 
 // ---------------------------------------------------------------------------
@@ -1574,7 +1574,7 @@ export function createTarget(name, opts = {}) {
         // ★ 新对象：顺手种上"新存档的周期起始"（默认卵泡中期，设置里可自定义 ✓）
         //   ⚠️ 只对**新建**的对象种 —— 已有对象一个字都不动（红线 ✓）
         //   这时剧情日期可能还没有 ⇒ 锚点留空，等第一次推演拿到日期再补上 ✓
-        try { ensureCycleState(key); } catch (e) { console.warn('[Bodycord] 种周期起始失败', e); }
+        try { ensureCycleState(key); } catch (e) { console.warn('[BioFusion] 种周期起始失败', e); }
     }
     if (!s.active) s.active = key;
     commit();
@@ -2292,7 +2292,7 @@ export function upsertTargetResult(res, opts = {}) {
         //   —— 这是 2026-10-14 做手改修正时才暴露出来的老 bug ✓）
         //   ⇒ 真正的写入挪到整份替换**之后**（跟 d2/d4/d5 同一个位置 ✓）
         freshFix.d8 = birthCountOf(key) + ' 次';
-    } catch (e) { console.warn('[Bodycord] 同步生产次数失败', e); }
+    } catch (e) { console.warn('[BioFusion] 同步生产次数失败', e); }
     // ★★ **排卵日 / 周期长度以身体补丁正文为准** ——
     //   参数面板改的就是补丁里那两行（`params.js` 的锚点），而日号 / 阶段 / 阶段插图 /
     //   受精窗口一直读的是**它每轮报的**那两个数 ⇒ 玩家把排卵日 14 改成 16 之后，
@@ -2357,11 +2357,11 @@ export function upsertTargetResult(res, opts = {}) {
             else if (cleared) {
                 if (canClear) { /* 分娩 / 终止 / 本来就没内容：照它清 ✓ */ }
                 else if (hasRealHeritage(prevD6)) {
-                    console.log('[Bodycord] 回包里把 d6 写成「无」但这一轮没分娩/终止：不采信（旧的原样留着）');
+                    console.log('[BioFusion] 回包里把 d6 写成「无」但这一轮没分娩/终止：不采信（旧的原样留着）');
                     t.profile.d6 = prevD6;
                 }
             } else if (hasRealHeritage(prevD6) && !hasRealHeritage(nowD6)) {
-                console.log('[Bodycord] 回包里的 d6 没有遗传三格、存档里有：这一段不采信（旧的原样留着）');
+                console.log('[BioFusion] 回包里的 d6 没有遗传三格、存档里有：这一段不采信（旧的原样留着）');
                 t.profile.d6 = prevD6;
             }
         }
@@ -2376,7 +2376,7 @@ export function upsertTargetResult(res, opts = {}) {
             if (!t.profile || typeof t.profile !== 'object') t.profile = {};
             if (String(t.profile.d6 || '').trim() !== '无') {
                 t.profile.d6 = '无';
-                console.log('[Bodycord] 刚着床、胎数还没掷：' + (displayName(t) || key) + ' 的 d6 按回「无」（不采信模型自己写的孩子数据）');
+                console.log('[BioFusion] 刚着床、胎数还没掷：' + (displayName(t) || key) + ' 的 d6 按回「无」（不采信模型自己写的孩子数据）');
             }
         }
     } catch { /* 忽略 */ }
@@ -2415,7 +2415,7 @@ export function upsertTargetResult(res, opts = {}) {
             date: String(res?.vars?.Story_Date || '').trim(),
             clk: String(res?.vars?.Story_Time || '').trim(),
         });
-    } catch (e) { console.warn('[Bodycord] 近期性行为落账失败', e); }
+    } catch (e) { console.warn('[BioFusion] 近期性行为落账失败', e); }
 
     // ★★ 植入（2026-10-14）：引擎报「本轮发生了外部植入（触手 / 寄生体塞卵）」⇒
     //   ① **直接切孕** —— 植入没有受精判定，而 `syncPregnancyState` 只认"受精通过 ＋ 着床日到点"
@@ -2434,7 +2434,7 @@ export function upsertTargetResult(res, opts = {}) {
             //   等分娩、孕期结束那一刻又冒出来 ✗
             t.wombLoad = 'empty';
         }
-    } catch (e) { console.warn('[Bodycord] 记植入失败', e); }
+    } catch (e) { console.warn('[BioFusion] 记植入失败', e); }
 
     // ★ phase（阶段名）/ sub（进度）/ d1（阶段基础率）由插件推导，不信 AI 写的。
     //   这三样是"完全可以交给插件托管、却还在让 AI 管"的典型：
@@ -2478,7 +2478,7 @@ export function upsertTargetResult(res, opts = {}) {
                 applyIncubatingPhase(t);
             }
         }
-    } catch (e) { console.warn('[Bodycord] 推导阶段字段失败', e); }
+    } catch (e) { console.warn('[BioFusion] 推导阶段字段失败', e); }
     // ★ 敏感带（d9）归插件 ——
     //   ① 先把上一轮那份救回来（契约不问它了，不救就被整份替换抹掉 ✗）
     //   ② 再把这一轮报的「刺激部位 + 程度」累加进去、按阈值表换算等级、拼回文本 ✓
@@ -2488,7 +2488,7 @@ export function upsertTargetResult(res, opts = {}) {
         const d9Before = prevD9 || (typeof t.profile.d9 === 'string' ? t.profile.d9 : '');
         const stim = Array.isArray(res?.zones?.stim) ? res.zones.stim : [];
         t.profile.d9 = applyZoneStim(d9Before, stim);
-    } catch (e) { console.warn('[Bodycord] 累加敏感带失败', e); }
+    } catch (e) { console.warn('[BioFusion] 累加敏感带失败', e); }
     // ★★ 2026-11-12 修：模型不报 period（或填 null）时，**只要这个人正处在经期**，
     //   面板照样要有数据 —— 流量 / 颜色 / 质地 / 痛经现在全是插件算的，
     //   不该因为模型这轮没报表现就整块消失（需求方报过"不出现会被当成吞数据" ✓）
@@ -2572,7 +2572,7 @@ export function upsertTargetResult(res, opts = {}) {
                 const fixed = fixCalcLeadPhase(key);
                 if (fixed) t.profile.calc = fixed;
             }
-        } catch (e) { console.warn('[Bodycord] 校正计算说明失败', e); }
+        } catch (e) { console.warn('[BioFusion] 校正计算说明失败', e); }
     }
     // ★★ 来源 / 分批（2026-10-14）：引擎报的那句自由文本 ⇒ 宽松解析后存一份 ✓
     //   ⚠️ **必须在 d4 那一步之前**：d4 要拿它显示（放后面就会晚一轮 ✗）
@@ -2585,7 +2585,7 @@ export function upsertTargetResult(res, opts = {}) {
             const parsed = parseImpregnatorSource(rawSrc);
             if (parsed) setImpregnatorSourceOf({ ...parsed, manual: false, at: Date.now() }, key);
         }
-    } catch (e) { console.warn('[Bodycord] 记来源 / 分批失败', e); }
+    } catch (e) { console.warn('[BioFusion] 记来源 / 分批失败', e); }
     // ★ `d4`（致孕方）也归插件 —— 值就是插件自己掷定的那份逐胎锁定，
     //   以前让 AI 照抄一遍（抄错就错，而它没有别的用途）⇒ 契约里不再问这一格 ✓
     //   读不出结论（比如还没判过）⇒ 一个字不动，绝不清空 ✓
@@ -2604,7 +2604,7 @@ export function upsertTargetResult(res, opts = {}) {
     //   （详见上面那句的注释：写在替换之前等于白写 ✗）
     try {
         if (freshFix.d8 && t.profile && typeof t.profile === 'object') t.profile.d8 = freshFix.d8;
-    } catch (e) { console.warn('[Bodycord] 写生产次数失败', e); }
+    } catch (e) { console.warn('[BioFusion] 写生产次数失败', e); }
     // ★★ 手改修正收尾：玩家手改过的那几格，按：**账变了没**决定留谁的 ✓
     //   · 插件这一轮的账 ＝ 基线⇒ 账没变 ⇒ 保留玩家填的值 ✓
     //   · 账变了 ⇒ 玩家那次数过期了 ⇒ **插件接管** ＋ 留一条提醒（这是
@@ -2632,7 +2632,7 @@ export function upsertTargetResult(res, opts = {}) {
                 note: `${who} 的「${label}」因为账变了（${tookBack[0].fresh}），已经换回插件算的值；想再手改就再去改数值里改`,
             });
         }
-    } catch (e) { console.warn('[Bodycord] 手改修正收尾失败', e); }
+    } catch (e) { console.warn('[BioFusion] 手改修正收尾失败', e); }
     // ★★ 2026-10-23（需求方报：血脉遗传特质没有 ROLL）——
     //   它不是掷的，是模型按遗传规则写进 d6 的；但**模型这一轮没写**时，
     //   原来插件照样把它标成"发过了"（heritage_once）⇒ 以后再也不发 ✗
@@ -2699,7 +2699,7 @@ export function upsertTargetResult(res, opts = {}) {
                 });
             }
         }
-    } catch (e) { console.warn('[Bodycord] 遗传提醒失败', e); }
+    } catch (e) { console.warn('[BioFusion] 遗传提醒失败', e); }
     // ★ 「强制判对」提醒（气泡）—— 推演完发现种族还是存疑 ⇒ 提一次 ✓
     //   2026-11-06：大类那格退休（判定只看种族）⇒ 只管「存疑」
     try {
@@ -2956,11 +2956,11 @@ export function syncCalendarForChat() {
         //   只记一个"有未落盘数据"的标记 ✓）⇒ 不用在这里特判 ✓
         commit();
         if (n) {
-            console.log('[Bodycord] 历法变了，已按同一时间轴搬走 ' + n + ' 个日期（周期第几天、年龄都不会变）');
+            console.log('[BioFusion] 历法变了，已按同一时间轴搬走 ' + n + ' 个日期（周期第几天、年龄都不会变）');
         }
         return true;
     } catch (e) {
-        console.warn('[Bodycord] 历法搬家失败（数据保持原样）', e);
+        console.warn('[BioFusion] 历法搬家失败（数据保持原样）', e);
         return false;
     } finally {
         _calSyncing = false;
@@ -3343,7 +3343,7 @@ export function syncDueAlerts() {
                 n += 1;
             });
         }
-    } catch (e) { console.warn('[Bodycord] 同步预产期提醒失败', e); }
+    } catch (e) { console.warn('[BioFusion] 同步预产期提醒失败', e); }
     return n;
 }
 
@@ -4039,7 +4039,7 @@ export function decayTracesForElapsedDays(nights) {
         try {
             decayTracesForTarget(k, n);
             hit++;
-        } catch (e) { console.warn('[Bodycord] 补时间后衰减痕迹失败', e); }
+        } catch (e) { console.warn('[BioFusion] 补时间后衰减痕迹失败', e); }
     }
     return hit;
 }
@@ -4523,7 +4523,7 @@ export function beginCycleAfterSettle(key, dayBefore) {
     //   剩下的按这一段的长度折回去，不静默丢天数 ✓
     for (let guard = 1; ; guard++) {
         if (guard > 20000) {
-            console.warn('[Bodycord] ' + key + ' 这次时间跳跃跨过太多段（>20000），后面按平均长度折回');
+            console.warn('[BioFusion] ' + key + ' 这次时间跳跃跨过太多段（>20000），后面按平均长度折回');
             const step = Math.max(1, len);
             const extra = Math.max(0, Math.floor((d - 1) / step));
             cycles += extra;
@@ -4626,7 +4626,7 @@ export function startPostpartumFor(key, date, days) {
     t.postpartum = { date: d, days: n };
     t.fertilityMarkAt = Date.now();
     commit();
-    console.log('[Bodycord] ' + (displayName(t) || key) + ' 进入产后恢复：出生日 ' + d
+    console.log('[BioFusion] ' + (displayName(t) || key) + ' 进入产后恢复：出生日 ' + d
         + '，恢复 ' + n + ' 天 ⇒ 恢复日 ' + (addDays(d, n) || '?'));
     return postpartumOf(key);
 }
@@ -4659,7 +4659,7 @@ export function handOverPostpartum(key) {
     // ★ 2026-11-13（2.7 第二批）：恢复日就是新周期的第 1 天 ⇒ 给这一段掷长度
     try { drawCycleLenNowOf(key); } catch { /* 掷不了就回落静态值 */ }
     clearPostpartumFor(key);
-    console.log('[Bodycord] ' + key + ' 的产后恢复走完（' + pp.endDate + ' 起算周期第 1 天）');
+    console.log('[BioFusion] ' + key + ' 的产后恢复走完（' + pp.endDate + ' 起算周期第 1 天）');
     return true;
 }
 
@@ -4679,7 +4679,7 @@ export function conceiveDuringPostpartum(key, date) {
         const d = String(date || currentDate() || '').trim();
         if (d) setCycleDayOf(key, ovu, d);
         clearPostpartumFor(key);
-        console.log('[Bodycord] 产后恢复期内受孕 ⇒ 结束恢复期（周期按第 ' + ovu + ' 天起算孕周）');
+        console.log('[BioFusion] 产后恢复期内受孕 ⇒ 结束恢复期（周期按第 ' + ovu + ' 天起算孕周）');
         return true;
     } catch { return false; }
 }
@@ -4854,7 +4854,7 @@ export function maybeInduceOvu(key, opts = {}) {
             at: Date.now(),
         };
         commit();
-        console.log('[Bodycord] 交配后排卵：' + (displayName(t) || k)
+        console.log('[BioFusion] 交配后排卵：' + (displayName(t) || k)
             + ' 掷 ' + roll + ' ≤ ' + rate + '% ⇒ 排卵，延迟 ' + delay + ' 小时');
         return inducedOvuOf(k);
     } catch { return null; }
@@ -5379,10 +5379,10 @@ export function repairStaleSnapshotD5() {
             }
         }
         if (n) commit();
-        if (n) console.log('[Bodycord] 修好了 ' + n + ' 份晚一轮的意识状态快照');
+        if (n) console.log('[BioFusion] 修好了 ' + n + ' 份晚一轮的意识状态快照');
         return n;
     } catch (e) {
-        console.warn('[Bodycord] 修晚一轮的快照失败', e);
+        console.warn('[BioFusion] 修晚一轮的快照失败', e);
         return 0;
     }
 }
@@ -5551,7 +5551,7 @@ export function restoreManualOverlay(ov) {
                 n++;
             }
         }
-    } catch (e) { console.warn('[Bodycord] 套回手改层失败', e); }
+    } catch (e) { console.warn('[BioFusion] 套回手改层失败', e); }
     if (n) commit();
     return n;
 }
@@ -5704,7 +5704,7 @@ function applyStateData(data) {
             }
             const voided = _voidImplantOutcomes(keep);
             try {
-                console.log('[Bodycord] 冻结期恢复记录：' + keep.map((k) => displayName(s.targets[k]) || k).join('、')
+                console.log('[BioFusion] 冻结期恢复记录：' + keep.map((k) => displayName(s.targets[k]) || k).join('、')
                     + ' 那一胎按回未孕（提醒 / 胎数 / 着床结果都不跟着回来）'
                     + (voided ? '，着床结果撤了 ' + voided + ' 条（到日子重新掷）' : ''));
             } catch { /* 记不上不影响恢复 */ }
@@ -5771,7 +5771,7 @@ export function setCheckpoint(floor, swipeId = null) {
     //     时光机里绝大多数记录都是灰的 ⇒ 需求方要求放大到够用 ✓
     try {
         pushRollbackPoint(floor, s.checkpoint.swipeId, s.checkpoint.data);
-    } catch (e) { console.warn('[Bodycord] 存回滚点失败', e); }
+    } catch (e) { console.warn('[BioFusion] 存回滚点失败', e); }
     // ★ 候选记录只给**最后一楼**留着（能重新生成 / 换候选的只有它）；
     //   换到新的一楼时，把旧楼的候选记录清掉 —— 旧楼的"记录"仍然留在快照里 ✓
     const keep = String(Number(floor));
@@ -5817,7 +5817,7 @@ export function rememberRollbackPoint(floor, swipeId = null) {
     try {
         pushRollbackPoint(floor, swipeId, cloneStateForRecord());
         commit();
-    } catch (e) { console.warn('[Bodycord] 存回滚点失败', e); }
+    } catch (e) { console.warn('[BioFusion] 存回滚点失败', e); }
 }
 
 /** 回滚点留几份（界面文案用 —— 别在两边各写一个数字，改了一边就静默对不上 ✗） */
@@ -6138,7 +6138,7 @@ export function healConceiveHold() {
     if (n) {
         commit();
         try {
-            console.log('[Bodycord] 冻结期自愈：' + bad.map((k) => displayName(s.targets[k]) || k).join('、')
+            console.log('[BioFusion] 冻结期自愈：' + bad.map((k) => displayName(s.targets[k]) || k).join('、')
                 + ' 残留的怀孕痕迹（提醒 / 胎儿行 / 着床结果）已清掉，共 ' + n + ' 处');
         } catch { /* 忽略 */ }
     }
@@ -6175,8 +6175,8 @@ export function syncPlanSexesFromD6() {
                 if (made || synced) n++;
             } catch { /* 单个失败不影响别人 */ }
         }
-        if (n) console.log('[Bodycord] 手填的胎儿已收进判定（不重掷）：' + n + ' 个对象');
-    } catch (e) { console.warn('[Bodycord] 从 d6 同步胎数 / 性别失败', e); }
+        if (n) console.log('[BioFusion] 手填的胎儿已收进判定（不重掷）：' + n + ' 个对象');
+    } catch (e) { console.warn('[BioFusion] 从 d6 同步胎数 / 性别失败', e); }
     return n;
 }
 
@@ -6319,7 +6319,7 @@ export function applyHeritageNow(key, list) {
         commit();
         return f.kids.length;
     } catch (e) {
-        console.warn('[Bodycord] 写回遗传特质失败', e);
+        console.warn('[BioFusion] 写回遗传特质失败', e);
         return 0;
     }
 }
@@ -6349,9 +6349,9 @@ export function repairHeritageRetry() {
         }
         if (n) {
             commit();
-            console.log('[Bodycord] d6 里已经有遗传三格：补标为已发过 ' + n + ' 个对象');
+            console.log('[BioFusion] d6 里已经有遗传三格：补标为已发过 ' + n + ' 个对象');
         }
-    } catch (e) { console.warn('[Bodycord] 对齐血脉遗传标记失败', e); }
+    } catch (e) { console.warn('[BioFusion] 对齐血脉遗传标记失败', e); }
     return n;
 }
 
@@ -6376,7 +6376,7 @@ export function repairFetusPending() {
     }
     if (n) {
         commit();
-        try { console.log('[Bodycord] 清掉「刚着床那一轮」的残留：' + n + ' 处（d6 按回「无」、待判标记清掉）'); } catch { /* 忽略 */ }
+        try { console.log('[BioFusion] 清掉「刚着床那一轮」的残留：' + n + ' 处（d6 按回「无」、待判标记清掉）'); } catch { /* 忽略 */ }
     }
     return n;
 }
@@ -9851,7 +9851,7 @@ export function resnapProfileField(key, field) {
             v = awarenessTextOf(key, at >= 0 ? cur.slice(at + 3) : '');
         }
         else if (f === 'd8') v = birthCountOf(key) + ' 次';
-    } catch (e) { console.warn('[Bodycord] 交回插件时重算失败', e); v = ''; }
+    } catch (e) { console.warn('[BioFusion] 交回插件时重算失败', e); v = ''; }
     if (!v) return false;
     t.profile[f] = v;
     clearProfileFix(key, f, { silent: true });
@@ -11226,7 +11226,7 @@ export function syncPregnancyState(key) {
         //   （需求方那边就出现了：已孕=true、着床判定却是"还没掷"、剧情里也从没提过怀孕）
         //   ⇒ 掷骰归 settleImplantFor，这里只认结果；没结果就不动孕。
         if (!_storyOk && j.implantPassed !== true && j.implantPassed !== false) {
-            try { console.log('[Bodycord] 着床还没掷，先不切孕（' + (displayName(t) || k) + '）'); } catch { /* 忽略 */ }
+            try { console.log('[BioFusion] 着床还没掷，先不切孕（' + (displayName(t) || k) + '）'); } catch { /* 忽略 */ }
             return false;
         }
         // ⚠️ 这个 now 后面还要用（孕周 / 日志），别缩进到 else 里 ✗
@@ -11328,11 +11328,11 @@ export function syncPregnancyState(key) {
             }
         } catch { /* 记不上不影响正事 ✓ */ }
         commit();
-        console.log('[Bodycord] 着床完成（' + (displayName(t) || k) + '）：周期 Day' + now
+        console.log('[BioFusion] 着床完成（' + (displayName(t) || k) + '）：周期 Day' + now
             + ' 已到完成日 Day' + done + '，孕期状态由系统切为已孕');
         return true;
     } catch (e) {
-        console.warn('[Bodycord] 同步孕期状态失败', e);
+        console.warn('[BioFusion] 同步孕期状态失败', e);
         return false;
     }
 }
@@ -11418,7 +11418,7 @@ export function settleCycle(mode, reason, opts = {}) {
                 if (!t0.profile || typeof t0.profile !== 'object') t0.profile = {};
                 if (String(t0.profile.d6 ?? '').trim() !== '无') {
                     t0.profile.d6 = '无';
-                    console.log('[Bodycord] ' + (displayName(t0) || who) + ' 的胎儿那一格按回「无」（' + finalReason + '）');
+                    console.log('[BioFusion] ' + (displayName(t0) || who) + ' 的胎儿那一格按回「无」（' + finalReason + '）');
                 }
             }
         } catch { /* 清不掉不影响结算本身 */ }
@@ -11727,7 +11727,7 @@ function layClutch(key, tl, opts = {}) {
         } catch { /* 忽略 */ }
     }
     commit();
-    console.log('[Bodycord] 产卵（' + (displayName(t) || k) + '）：一窝 ' + clut.count + ' ' + clut.unit
+    console.log('[BioFusion] 产卵（' + (displayName(t) || k) + '）：一窝 ' + clut.count + ' ' + clut.unit
         + '，破壳日 ' + clut.hatchDate);
     // 阶段那行立刻换成「待孵」（不用等下一轮推演 ✓）
     try { applyPhaseAfterEggChange(k); } catch { /* 忽略 */ }
@@ -11785,7 +11785,7 @@ function hatchClutch(key, clut, opts = {}) {
         }
     } catch { /* 记不上不影响建档 */ }
     commit();
-    console.log('[Bodycord] 破壳（' + (displayName(t) || k) + '）：落库 ' + born.length + ' 条（' + date + '）');
+    console.log('[BioFusion] 破壳（' + (displayName(t) || k) + '）：落库 ' + born.length + ' 条（' + date + '）');
     // 阶段那行从「待孵」换回周期（还有别的窝在孵就仍是待孵 ✓）
     try { applyPhaseAfterEggChange(k); } catch { /* 忽略 */ }
     return born;
@@ -11887,7 +11887,7 @@ export function syncEggStates(key, opts = {}) {
                 if (!t.profile || typeof t.profile !== 'object') t.profile = {};
                 t.profile.d6 = '无';
                 commit();
-                console.log('[Bodycord] 待孵期间胎儿那一格按回「无」（' + (displayName(t) || k) + '）');
+                console.log('[BioFusion] 待孵期间胎儿那一格按回「无」（' + (displayName(t) || k) + '）');
             }
         } catch { /* 忽略 */ }
     }
@@ -13268,10 +13268,10 @@ export function recoverEventAchievementsFromLastRaw() {
         // 不管补没补到，都记下"这条回包已经处理过"（不然需求方删掉后每次加载又长回来 ✗）
         s.lastRawAchRecoveredAt = at;
         commit();
-        if (n) console.log('[Bodycord] 从上次回包里补回事件成就 ' + n + ' 条');
+        if (n) console.log('[BioFusion] 从上次回包里补回事件成就 ' + n + ' 条');
         return n;
     } catch (e) {
-        console.warn('[Bodycord] 补回事件成就失败', e);
+        console.warn('[BioFusion] 补回事件成就失败', e);
         return 0;
     }
 }

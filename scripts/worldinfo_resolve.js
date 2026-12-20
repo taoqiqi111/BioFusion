@@ -98,7 +98,7 @@ export async function resolveHostWorldInfo(ctx, settings, { collectEntries = fal
       removedEntries,
     };
   } catch (error) {
-    console.warn('[BS BioTracker] failed to resolve world info prompt', error);
+    console.warn('[BioFusion] failed to resolve world info prompt', error);
     return null;
   } finally {
     unsubscribe?.();

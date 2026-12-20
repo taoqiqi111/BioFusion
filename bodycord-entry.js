@@ -109,7 +109,7 @@ async function doJudgeNative(reason = '') {
     // 不是"记了但不显示" —— 玩家标记它就是为了让它彻底不影响数值。
     try {
         if (lastFloorExcluded()) {
-            console.log('[Bodycord] 这一楼被标记为「不参与推演」，跳过', reason ? `（触发：${reason}）` : '');
+            console.log('[BioFusion] 这一楼被标记为「不参与推演」，跳过', reason ? `（触发：${reason}）` : '');
             return;
         }
     } catch { /* 忽略 */ }
@@ -124,7 +124,7 @@ async function doJudgeNative(reason = '') {
     const connection=bfConnection();const apiCfg=bfBodyConfig(currentApi()||{},connection);
     if (connection.source!=='host' && (connection.source==='independent'||s.api.mode !== 'st')
         && (!apiCfg || !String(apiCfg.baseUrl || '').trim() || !String(apiCfg.model || '').trim())) {
-        console.warn('[Bodycord] 还没配置插件自己的 API，跳过推演');
+        console.warn('[BioFusion] 还没配置插件自己的 API，跳过推演');
         return;
     }
 
@@ -137,28 +137,28 @@ async function doJudgeNative(reason = '') {
     try {
         const r = await runJudge({ signal });
         if (r.ok) {
-            console.log('[Bodycord] 推演完成：', r.updated, reason ? `（触发：${reason}）` : '');
+            console.log('[BioFusion] 推演完成：', r.updated, reason ? `（触发：${reason}）` : '');
         } else if (r.cancelled) {
             superseded = r.superseded === true;
             // 玩家自己取消的 ⇒ 不是失败，别弹红色提示 ✓
             console.log(superseded
-                ? '[Bodycord] 这次推演被后来的那次接管了（按手动的来）'
-                : '[Bodycord] 这次推演被玩家取消了', reason ? `（触发：${reason}）` : '');
+                ? '[BioFusion] 这次推演被后来的那次接管了（按手动的来）'
+                : '[BioFusion] 这次推演被玩家取消了', reason ? `（触发：${reason}）` : '');
         } else if (r.blocked) {
             // ★ 没有系统层的时候应该禁止推演：
             //   最新那一楼不是正文（是玩家的发言 / 这次没产出正文）⇒ 不推演是**对的**，
             //   不是失败 ⇒ 不弹红提示，只记一行、并记进「自动推演跳过」✓
-            console.log('[Bodycord] 最新一楼没有正文，跳过推演', reason ? `（触发：${reason}）` : '');
+            console.log('[BioFusion] 最新一楼没有正文，跳过推演', reason ? `（触发：${reason}）` : '');
             try { noteSkip('没有正文'); } catch { /* 忽略 */ }
         } else {
-            console.warn('[Bodycord] 推演失败：', r.error);
+            console.warn('[BioFusion] 推演失败：', r.error);
             // ★ 2026-11-14：报错后面补一句「可能的原因」（需求方定的：光有接口原话玩家看不懂 ✓）
             //   多显示几秒，不然一句长报错还没读完就消失了
             toast('状态推演失败：' + r.error + (r.hint ? '｜' + r.hint : ''), 'error', { timeOut: 12000 });
         }
         return r;
     } catch (e) {
-        console.error('[Bodycord] 推演异常', e);
+        console.error('[BioFusion] 推演异常', e);
         return {ok:false,error:String(e?.message||e)};
     } finally {
         // ⚠️ 要带上自己那份 signal：这次要是被别人（手动推演）抢了，
@@ -170,7 +170,7 @@ async function doJudgeNative(reason = '') {
                 rebuildInjection();
                 refreshAll();
             }
-        } catch (e) { console.warn('[Bodycord] 刷新失败', e); }
+        } catch (e) { console.warn('[BioFusion] 刷新失败', e); }
     }
 }
 
@@ -203,15 +203,15 @@ function onChatChanged() {
         ensurePlaceholder();
         // ★ 2026-10-23：撤销 / 回滚之后那份存档可能被旧版写坏（未孕却挂着提醒 / 胎儿行）
         //   ⇒ 打开聊天时先自愈一次，再拼面板文字（不然刷新也还是那副样子 ✗）
-        try { healConceiveHold(); } catch (e) { console.warn('[Bodycord] 冻结期自愈失败', e); }
+        try { healConceiveHold(); } catch (e) { console.warn('[BioFusion] 冻结期自愈失败', e); }
         // ★ 2026-10-23：「刚着床那一轮」的尾巴（模型自己写的 d6 / 没被消费的待判标记）
-        try { repairFetusPending(); } catch (e) { console.warn('[Bodycord] 刚着床残留清理失败', e); }
+        try { repairFetusPending(); } catch (e) { console.warn('[BioFusion] 刚着床残留清理失败', e); }
         // ★ 2026-10-23：手改 d6 时把性别同步回 fetusPlan（需求方：两男一女）
-        try { syncPlanSexesFromD6(); } catch (e) { console.warn('[Bodycord] 同步胎性别失败', e); }
+        try { syncPlanSexesFromD6(); } catch (e) { console.warn('[BioFusion] 同步胎性别失败', e); }
         // ★ 2026-10-23：血脉遗传特质没写进 d6 ⇒ 清掉"已发"标记，下一轮重发
-        try { repairHeritageRetry(); } catch (e) { console.warn('[Bodycord] 安排重发血脉遗传失败', e); }
+        try { repairHeritageRetry(); } catch (e) { console.warn('[BioFusion] 安排重发血脉遗传失败', e); }
         // ★ 2026-10-23：从上次回包里补回被误杀的事件成就（每条回包只补一次）
-        try { recoverEventAchievementsFromLastRaw(); } catch (e) { console.warn('[Bodycord] 补回事件成就失败', e); }
+        try { recoverEventAchievementsFromLastRaw(); } catch (e) { console.warn('[BioFusion] 补回事件成就失败', e); }
         refreshRaw({ force: true });
         rebuildInjection();
         // 换了聊天：切换条要重建，呈现方式也要重新判断（可能从内嵌切回悬浮窗）
@@ -219,7 +219,7 @@ function onChatChanged() {
         syncPresentation();
         refreshAll();
     } catch (e) {
-        console.warn('[Bodycord] 切换聊天时出错', e);
+        console.warn('[BioFusion] 切换聊天时出错', e);
     }
 }
 
@@ -228,7 +228,7 @@ function bindEvents() {
     const et = getEventTypes();
 
     if (!es || !et) {
-        console.warn('[Bodycord] 拿不到酒馆事件系统，自动更新会失效（手动推演仍然可用）');
+        console.warn('[BioFusion] 拿不到酒馆事件系统，自动更新会失效（手动推演仍然可用）');
         return;
     }
 
@@ -248,7 +248,7 @@ function bindEvents() {
                 return;
             }
             _whoFp = now;
-            console.log('[Bodycord] 换了用户角色名，跟着刷新界面');
+            console.log('[BioFusion] 换了用户角色名，跟着刷新界面');
             try { forceReResolveAvatar(); } catch { /* 忽略 */ }   // 头像跟着新人设
             try { rebuildStatusViews(); } catch { /* 忽略 */ }     // 面板上的名字
             try { refreshAll(); } catch { /* 忽略 */ }
@@ -313,7 +313,7 @@ function bindEvents() {
                 const last = [...chat].reverse().find(m => m && typeof m.mes === 'string' && !m.is_user);
                 const txt = String(last?.mes ?? '').trim();
                 if (!txt) {
-                    console.log('[Bodycord] 最后一楼是空的，跳过自动推演');
+                    console.log('[BioFusion] 最后一楼是空的，跳过自动推演');
                     try { noteSkip('最后一楼是空的'); } catch { /* 忽略 */ }
                     return;
                 }
@@ -337,11 +337,11 @@ function bindEvents() {
             if (isRunning()) {
                 if (_busyRetry < 1) {
                     _busyRetry++;
-                    console.log('[Bodycord] 已经有一次推演在跑了，这次自动推演再等一轮');
+                    console.log('[BioFusion] 已经有一次推演在跑了，这次自动推演再等一轮');
                     scheduleJudge(reason);
                     return;
                 }
-                console.log('[Bodycord] 已经有一次推演在跑，这次自动推演跳过');
+                console.log('[BioFusion] 已经有一次推演在跑，这次自动推演跳过');
                 try { noteSkip('另一次推演还在跑'); } catch { /* 忽略 */ }
                 return;
             }
@@ -376,7 +376,7 @@ function bindEvents() {
             if (my !== genGate.serial()) return;
             if (genGate.got()) return;
             const why = genGate.aborted() ? '被中止' : '没有产出内容';
-            console.log(`[Bodycord] 这次生成${why}，跳过自动推演`);
+            console.log(`[BioFusion] 这次生成${why}，跳过自动推演`);
             try { noteSkip(why); } catch { /* 忽略 */ }
         }, 0);
     });
@@ -408,7 +408,7 @@ function bindEvents() {
         try {
             const chat = getCtx()?.chat || [];
             if (Number(mesId) !== chat.length - 1) {
-                console.log('[Bodycord] 切的是旧楼层的候选回复，按约定不重算（面板会写明它显示的是当初那个候选）');
+                console.log('[BioFusion] 切的是旧楼层的候选回复，按约定不重算（面板会写明它显示的是当初那个候选）');
                 return;
             }
         } catch { /* 读不到就照旧 */ }
@@ -421,7 +421,7 @@ function bindEvents() {
         try {
             const r = restoreCachedCandidate();
             if (r.ok) {
-                console.log('[Bodycord] 切到一条算过的候选，直接读记录（楼层 ' + r.floor + '）');
+                console.log('[BioFusion] 切到一条算过的候选，直接读记录（楼层 ' + r.floor + '）');
                 try { refreshAll(); } catch { /* 忽略 */ }
                 return;
             }
@@ -444,7 +444,7 @@ function bindEvents() {
     on('MESSAGE_DELETED', (reported) => {
         try {
             const idx = resolveDeletedFloor(reported);
-            if (idx < 0) { console.warn('[Bodycord] 认不出被删的是哪一楼，这次不动按楼层存的东西'); return; }
+            if (idx < 0) { console.warn('[BioFusion] 认不出被删的是哪一楼，这次不动按楼层存的东西'); return; }
             // ★ 被删的是最新一层推演 ⇒ 先把账本退回这一楼之前（注入 / 面板 / 下一次推演都用这一份）
             const rb = rollbackLedgerForDeletedFloor(idx);
             const n = clearCandidateRecords(idx);
@@ -459,11 +459,11 @@ function bindEvents() {
             if (moved.excluded) bits.push('挪「不参与推演」标记 ' + moved.excluded + ' 处');
             if (moved.floors) bits.push('挪候选楼层 ' + moved.floors + ' 个');
             if (moved.snapshots) bits.push('挪快照楼层号 ' + moved.snapshots + ' 条');
-            console.log(`[Bodycord] 第 ${idx} 楼被删了（酒馆给的数是 ${reported}）` + (bits.length ? '：' + bits.join('、') : ''));
+            console.log(`[BioFusion] 第 ${idx} 楼被删了（酒馆给的数是 ${reported}）` + (bits.length ? '：' + bits.join('、') : ''));
             // ★ 账本 / 记录变了 ⇒ 注入与面板都要当场换到这一份（只重算提示、下一次重新生成时 GENERATION_STARTED 已经先跑过一轮旧的）
-            try { rebuildInjection(); } catch (e) { console.warn('[Bodycord] 删楼后重建注入失败', e); }
-            try { refreshAll(); } catch (e) { console.warn('[Bodycord] 删楼后刷新面板失败', e); }
-        } catch (e) { console.warn('[Bodycord] 处理「消息被删除」出错', e); }
+            try { rebuildInjection(); } catch (e) { console.warn('[BioFusion] 删楼后重建注入失败', e); }
+            try { refreshAll(); } catch (e) { console.warn('[BioFusion] 删楼后刷新面板失败', e); }
+        } catch (e) { console.warn('[BioFusion] 处理「消息被删除」出错', e); }
         // ★ 少了一楼 ⇒ 「这一楼待推演」可能不用亮了（或刚亮的该灭）⇒ 当场重算一次 ✓
         try { refreshStatusHints(); } catch { /* 忽略 */ }
     });
@@ -479,9 +479,9 @@ function bindEvents() {
             const idx = Number(reported);
             if (Number.isFinite(idx) && idx >= 0) {
                 const n = rekeyEditedFloor(idx);
-                if (n) console.log(`[Bodycord] 第 ${idx} 楼正文改过：把 ${n} 条记录换到新指纹上`);
+                if (n) console.log(`[BioFusion] 第 ${idx} 楼正文改过：把 ${n} 条记录换到新指纹上`);
             }
-        } catch (e) { console.warn('[Bodycord] 处理「消息被编辑」出错', e); }
+        } catch (e) { console.warn('[BioFusion] 处理「消息被编辑」出错', e); }
         syncFloors();
     };
     on('MESSAGE_EDITED', onEdited);
@@ -518,7 +518,7 @@ function onWandEntryClick() {
         // 跟点悬浮球一个效果：开着就关、关着就开（这样手机上没有球时也能关掉面板 ✓）
         if (document.querySelector('.bc-root.show')) { closePanel(); return; }
         openTab(settings().ui.openTab || 'status');
-    } catch (e) { console.warn('[Bodycord] 从扩展菜单打开面板失败', e); }
+    } catch (e) { console.warn('[BioFusion] 从扩展菜单打开面板失败', e); }
 }
 
 /**
@@ -563,7 +563,7 @@ function installWandMenuEntry() {
         } catch { /* 忽略 */ }
         return true;
     } catch (e) {
-        console.warn('[Bodycord] 挂扩展菜单入口失败', e);
+        console.warn('[BioFusion] 挂扩展菜单入口失败', e);
         return false;
     }
 }
@@ -609,13 +609,13 @@ async function mountDrawer() {
     try {
         html = await renderTemplate('bodycord-settings.html');
     } catch (e) {
-        console.warn('[Bodycord] settings.html 加载失败', e);
+        console.warn('[BioFusion] settings.html 加载失败', e);
     }
     if (!html || !html.trim()) {
         // ★ 2026-11-08：模板没读到时**照样给一个能用的抽屉**。
         //   以前读不到就拿着空字符串挂上去 ⇒ 扩展设置里是一个点不开的空壳，
         //   玩家只会看到「设置打不开」，控制台里的那条警告没人会看 ✓
-        console.warn('[Bodycord] settings.html 没读到，改用内置的最小抽屉');
+        console.warn('[BioFusion] settings.html 没读到，改用内置的最小抽屉');
         html = '<div class="bodycord-drawer-inner"><div class="inline-drawer">'
             + '<div class="inline-drawer-toggle inline-drawer-header"><b>生理孕育状态面板</b>'
             + '<div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div></div>'
@@ -637,7 +637,7 @@ async function mountDrawer() {
         await new Promise((res) => setTimeout(res, 500));
     }
     if (!host) {
-        console.warn('[Bodycord] 找不到扩展设置区（#extensions_settings2 / #extensions_settings），设置抽屉没挂上');
+        console.warn('[BioFusion] 找不到扩展设置区（#extensions_settings2 / #extensions_settings），设置抽屉没挂上');
         return;
     }
 
@@ -682,7 +682,7 @@ async function mountDrawer() {
     if (openBtn) {
         openBtn.addEventListener('click', () => {
             try { openTab(settings().ui.openTab || 'status'); }
-            catch (e) { console.warn('[Bodycord] 从抽屉打开面板失败', e); }
+            catch (e) { console.warn('[BioFusion] 从抽屉打开面板失败', e); }
         });
     }
 }
@@ -700,24 +700,24 @@ async function boot() {
 // 发送前瘦身：只让主 API 看到最近几条状态栏（老的状态栏信息完全重复，白吃 token）
 try {
     const r = installPromptInterceptor();
-    if (!r.ok) console.warn('[Bodycord] 状态栏瘦身没挂上：' + (r.error || '未知原因'));
-} catch (e) { console.warn('[Bodycord] 挂拦截器失败', e); }
+    if (!r.ok) console.warn('[BioFusion] 状态栏瘦身没挂上：' + (r.error || '未知原因'));
+} catch (e) { console.warn('[BioFusion] 挂拦截器失败', e); }
 
 // 给推演读世界书：挂上世界书的两个事件（扫之前给条目、扫之后给"这一轮真注入的那批" ✓）
 try {
     const r = installWorldInfoHooks();
-    if (!r.ok) console.warn('[Bodycord] 世界书监听没挂上：' + (r.error || '未知原因'));
-} catch (e) { console.warn('[Bodycord] 挂世界书监听失败', e); }
+    if (!r.ok) console.warn('[BioFusion] 世界书监听没挂上：' + (r.error || '未知原因'));
+} catch (e) { console.warn('[BioFusion] 挂世界书监听失败', e); }
 
 // ★ 收尾落盘：
 //   酒馆的落盘有 1 秒防抖 ⇒ 改完 1 秒内刷新 / 关页面，最后那一下可能没写进文件 ✗
 //   ⇒ 页面被藏起来（切标签 / 最小化 / 关）时用非防抖入口立刻补一次 ✓（只对聊天数据有效）
 try {
-    if (!installSaveFlushHooks()) console.warn('[Bodycord] 收尾落盘钩子没挂上（拿不到 window？）');
-} catch (e) { console.warn('[Bodycord] 挂收尾落盘失败', e); }
+    if (!installSaveFlushHooks()) console.warn('[BioFusion] 收尾落盘钩子没挂上（拿不到 window？）');
+} catch (e) { console.warn('[BioFusion] 挂收尾落盘失败', e); }
 
     // 把设置缓存清掉，确保读的是酒馆里的最新值
-    try { settings(); } catch (e) { console.warn('[Bodycord] 读取设置失败', e); }
+    try { settings(); } catch (e) { console.warn('[BioFusion] 读取设置失败', e); }
 
     // 清理模块互斥冲突（老存档可能留着「现实向 + 二次元向」两个都开的状态）
     try {
@@ -730,11 +730,11 @@ try {
 
     // 兜底：酒馆的 disable 钩子万一没被调到（本地扩展命名 / 版本差异），
     // 自己盯着"我是不是被禁用了" —— 只要 JS 还活着就一定能清掉注入。
-    try { startDisabledWatch(); } catch (e) { console.warn('[Bodycord] 禁用监视器没起来', e); }
+    try { startDisabledWatch(); } catch (e) { console.warn('[BioFusion] 禁用监视器没起来', e); }
 
     // 清掉历史版本走「/inject 退路」时落进聊天文件的那两条注入 ——
     // 不清的话，酒馆每次加载聊天都会把它们重新应用上去（禁用插件也去不掉）。
-    try { cleanStaleScriptInjects(); } catch (e) { console.warn('[Bodycord] 清历史注入失败', e); }
+    try { cleanStaleScriptInjects(); } catch (e) { console.warn('[BioFusion] 清历史注入失败', e); }
 
     onChatChanged();
     bindEvents();
@@ -746,7 +746,7 @@ try {
     //   读完之后补一次注入和界面：读之前那一轮如果正好在发提示词，
     //   `prompt.js` 会**整段跳过种族设定**（不拿空图鉴骗模型），这里负责把它补上 ✓
     onBuiltinReady(() => {
-        console.log('[Bodycord] 图鉴数据读进来了');
+        console.log('[BioFusion] 图鉴数据读进来了');
         try { rebuildInjection(); } catch { /* 忽略 */ }
         try { refreshAll(); } catch { /* 忽略 */ }
         try { refreshSettingsPaneForce(); } catch { /* 忽略 */ }
@@ -762,7 +762,7 @@ try {
         } catch { setTimeout(kick, 1200); }
     }
 
-    console.log('[Bodycord] 已加载。聊天：', chatKeySafe());
+    console.log('[BioFusion] 已加载。聊天：', chatKeySafe());
 }
 
 /** 等酒馆上下文可用再启动
@@ -774,7 +774,7 @@ function waitForST(tries = 480) {
         return;
     }
     if (tries <= 0) {
-        console.warn('[Bodycord] 等不到 SillyTavern.getContext()，插件不会启动');
+        console.warn('[BioFusion] 等不到 SillyTavern.getContext()，插件不会启动');
         return;
     }
     setTimeout(() => waitForST(tries - 1), 250);

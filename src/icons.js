@@ -24,7 +24,7 @@ export function safeIconUrl(u) {
     if (!v) return '';
     for (const bad of BAD_URL_CHARS) {
         if (v.indexOf(bad) >= 0) {
-            console.warn('[Bodycord] 图标地址含不安全字符，已忽略：' + v.slice(0, 60));
+            console.warn('[BioFusion] 图标地址含不安全字符，已忽略：' + v.slice(0, 60));
             return '';
         }
     }

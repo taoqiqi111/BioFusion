@@ -139,7 +139,7 @@ export function installWorldInfoHooks() {
                 _snap.at = Date.now();
                 _snap.activated = [];       // 新一轮 ⇒ 上一轮的激活记录作废
                 _snap.scanned = true;       // 扫过就算有快照（哪怕一条都没激活 ✓）
-            } catch (e) { console.warn('[Bodycord] 读世界书条目失败', e); }
+            } catch (e) { console.warn('[BioFusion] 读世界书条目失败', e); }
         });
 
         // ② 扫描之后：这一轮真的进了提示词的那批（⭐ 酒馆只在"有条目被激活"时才发它 ⇒
@@ -151,7 +151,7 @@ export function installWorldInfoHooks() {
                 _snap.chatKey = key();
                 _snap.at = Date.now();
                 _snap.scanned = true;
-            } catch (e) { console.warn('[Bodycord] 读世界书激活记录失败', e); }
+            } catch (e) { console.warn('[BioFusion] 读世界书激活记录失败', e); }
         });
 
         _installed = true;
@@ -170,7 +170,7 @@ async function scanNow() {
     const c = getCtx() || {};
     const fn = c.getWorldInfoPrompt;
     if (typeof fn !== 'function') {
-        console.warn('[Bodycord] 这版酒馆没给 getWorldInfoPrompt，世界书兜底扫描跑不了');
+        console.warn('[BioFusion] 这版酒馆没给 getWorldInfoPrompt，世界书兜底扫描跑不了');
         return false;
     }
     try {
@@ -193,7 +193,7 @@ async function scanNow() {
         await fn(chat, Number(c.maxContext) || 8192, true, scanData);
         return _snap.entries.length > 0;
     } catch (e) {
-        console.warn('[Bodycord] 世界书兜底扫描失败', e);
+        console.warn('[BioFusion] 世界书兜底扫描失败', e);
         return false;
     }
 }
@@ -507,7 +507,7 @@ export async function prepareWorldInfoForJudge(opts = {}) {
                 await scanNow();
             }
         } catch (e) {
-            console.warn('[Bodycord] 准备世界书失败', e);
+            console.warn('[BioFusion] 准备世界书失败', e);
         }
     }
 
@@ -520,7 +520,7 @@ export async function prepareWorldInfoForJudge(opts = {}) {
             boundEntries = r.entries || [];
             boundMissing = (r.missing || []).length;
         } catch (e) {
-            console.warn('[Bodycord] 读角色绑定的世界书条目失败', e);
+            console.warn('[BioFusion] 读角色绑定的世界书条目失败', e);
         }
     }
 
@@ -567,7 +567,7 @@ export async function prepareWorldInfoForJudge(opts = {}) {
                 }
             }
         } catch (e) {
-            console.warn('[Bodycord] 世界书里的模板代码渲染失败', e);
+            console.warn('[BioFusion] 世界书里的模板代码渲染失败', e);
         }
     }
 
@@ -646,7 +646,7 @@ export async function bookEntries(name) {
             };
         });
     } catch (e) {
-        console.warn('[Bodycord] 读世界书条目失败：' + name, e);
+        console.warn('[BioFusion] 读世界书条目失败：' + name, e);
         return [];
     }
 }

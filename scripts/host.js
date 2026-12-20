@@ -44,7 +44,7 @@ export function getHostContext() {
   try {
     return globalThis.Luker?.getContext?.() || globalThis.SillyTavern?.getContext?.() || null;
   } catch (error) {
-    console.warn('[BS BioTracker] unable to read host context', error);
+    console.warn('[BioFusion] unable to read host context', error);
     return null;
   }
 }
@@ -65,7 +65,7 @@ export async function getHostAgentRunBarrier(ctx, message) {
     if (types.has('run_cancelled') || types.has('run_failed')) return { state: 'aborted', runId };
     return { state: 'pending', runId };
   } catch (error) {
-    console.warn('[BS BioTracker] unable to read TauriTavern agent run events', error);
+    console.warn('[BioFusion] unable to read TauriTavern agent run events', error);
     return { state: 'pending', runId };
   }
 }
@@ -79,10 +79,10 @@ export function subscribeHostEvent(ctx, eventName, handler) {
     try {
       const result = handler(...args);
       if (result && typeof result.catch === 'function') {
-        result.catch((error) => console.error(`[BS BioTracker] host event ${eventName} failed`, error));
+        result.catch((error) => console.error(`[BioFusion] host event ${eventName} failed`, error));
       }
     } catch (error) {
-      console.error(`[BS BioTracker] host event ${eventName} failed`, error);
+      console.error(`[BioFusion] host event ${eventName} failed`, error);
     }
   };
   eventSource.on(eventType, safeHandler);
@@ -216,7 +216,7 @@ function getFallbackHostChatId(ctx) {
       return String(currentChatId);
     }
   } catch (error) {
-    console.warn('[BS BioTracker] unable to read current chat id', error);
+    console.warn('[BioFusion] unable to read current chat id', error);
   }
   if (ctx?.chatId !== undefined && ctx?.chatId !== null && String(ctx.chatId)) return String(ctx.chatId);
   return `${ctx?.characterId ?? 'char'}:${ctx?.groupId ?? 'solo'}`;
@@ -245,7 +245,7 @@ export async function resolveHostChatId(ctx) {
     HOST_STABLE_CHAT_ID_CACHE.set(fallbackId, stableId);
     return stableId;
   } catch (error) {
-    console.warn('[BS BioTracker] unable to resolve TauriTavern stable chat id', error);
+    console.warn('[BioFusion] unable to resolve TauriTavern stable chat id', error);
     return fallbackId;
   }
 }
@@ -260,7 +260,7 @@ export function saveHostSettings(ctx) {
   try {
     ctx?.saveSettingsDebounced?.();
   } catch (error) {
-    console.warn('[BS BioTracker] unable to save host settings', error);
+    console.warn('[BioFusion] unable to save host settings', error);
   }
 }
 
@@ -310,7 +310,7 @@ export async function saveHostSettingsImmediately(ctx) {
       throw new Error('SillyTavern settings save did not complete successfully');
     }
   } catch (error) {
-    console.warn('[BS BioTracker] unable to save SillyTavern settings immediately', error);
+    console.warn('[BioFusion] unable to save SillyTavern settings immediately', error);
     throw error;
   }
 }
@@ -561,7 +561,7 @@ export async function loadHostChatState(ctx = null) {
       TAURI_STATE_KNOWN_MISSING_IDS.add(lukerChatId);
     } catch (error) {
       // 读取失败＝内容未知，保持未确认状态，避免拿空的覆盖掉
-      console.warn('[BS BioTracker] unable to load Luker chat state', error);
+      console.warn('[BioFusion] unable to load Luker chat state', error);
     }
     return null;
   }
@@ -610,7 +610,7 @@ export async function loadHostChatState(ctx = null) {
         return fallbackToMetadata();
       } else {
         // 其它错误＝内容未知（store 未就绪、宿主报错等），保持未确认，避免拿空的覆盖掉
-        console.warn('[BS BioTracker] unable to load TauriTavern chat state', error);
+        console.warn('[BioFusion] unable to load TauriTavern chat state', error);
       }
     }
     return null;
@@ -685,7 +685,7 @@ function prepareHostChatStateSave(ctx, chatState) {
 
 function warnHostChatStateSaveFailure(entry, error) {
   const hostName = entry?.hostKind === 'luker' ? 'Luker' : entry?.hostKind === 'sillytavern' ? 'SillyTavern chat metadata' : 'TauriTavern';
-  console.warn(`[BS BioTracker] unable to save ${hostName} chat state`, error);
+  console.warn(`[BioFusion] unable to save ${hostName} chat state`, error);
 }
 
 /** onWritten：确实写进聊天旁档案后呼叫，用来通知其他分页同步 */

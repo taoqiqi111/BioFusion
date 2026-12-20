@@ -11653,7 +11653,7 @@ function applyTimeToCharacter(character, tick) {
     days += deltaDays;
     if (!reportedUnknownStages.has(stage)) {
       reportedUnknownStages.add(stage);
-      console.warn(`[BS BioTracker] 阶段「${stage}」没有对应的推进分支；若它同时在 state.js 的保留清单内，将永远停在原地。`);
+      console.warn(`[BioFusion] 阶段「${stage}」没有对应的推进分支；若它同时在 state.js 的保留清单内，将永远停在原地。`);
     }
   }
 
@@ -14511,7 +14511,7 @@ export function applyToolCallsResult(ctx, result, sourceId = '') {
     const appliedResult = disabledMessage
       ? { applied: false, message: disabledMessage }
       : applyToolCall(chatState, normalizedCall, { diaryEnabled });
-    if (appliedResult?.notify?.text) globalThis.toastr?.info?.(appliedResult.notify.text, '[BS BioTracker]');
+    if (appliedResult?.notify?.text) globalThis.toastr?.info?.(appliedResult.notify.text, '[BioFusion]');
     if (normalizedCall.name === 'bsPassedTime' && appliedResult?.applied) timePassed = true;
     const notifyCurrent = readNotifyParts(chatState);
     trackNotifyLoss(notifyBaseline, notifyPrevious, notifyCurrent, notifyLost, normalizedCall.name === 'bsPassedTime');

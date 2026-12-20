@@ -613,7 +613,7 @@ const registryBusyToasts = new Map();
 function showRegistryBusyToast(key, message) {
   if (registryBusyToasts.has(key)) return;
   try {
-    const toast = globalThis.toastr?.info?.(`${String(message || '请求进行中…')}（点此终止）`, '[BS BioTracker]', {
+    const toast = globalThis.toastr?.info?.(`${String(message || '请求进行中…')}（点此终止）`, '[BioFusion]', {
       timeOut: 0,
       extendedTimeOut: 0,
       tapToDismiss: false,
@@ -1030,7 +1030,7 @@ function applyManualCharacterSkillChange(ctx, characterName, mutation, reason) {
       fromLevel === 0
         ? `${selectedName}取得了技能「${definition.name}」${skill.level > 1 ? ` Lv${skill.level}` : ''}`
         : `${selectedName}的「${definition.name}」由 Lv${fromLevel}调整至 Lv${skill.level}`,
-      '[BS BioTracker]',
+      '[BioFusion]',
     );
   }
   recordChatStateSnapshot(ctx, chatState, { reason });
@@ -1043,7 +1043,7 @@ function applyManualCharacterSkillChange(ctx, characterName, mutation, reason) {
 
 async function generateRegistrySkillSetup(ctx) {
   if (isRegistryOperationPending('skill')) {
-    globalThis.toastr?.info?.('[BS BioTracker] 技能／天赋生成正在进行中，请等待完成');
+    globalThis.toastr?.info?.('[BioFusion] 技能／天赋生成正在进行中，请等待完成');
     return;
   }
   const values = getRegisterFormValues();
@@ -1106,10 +1106,10 @@ function writeRegistrySkillSetup(ctx) {
     // 图鉴里找不到的条目会被跳过而不是整份作废，但要让使用者知道少了什么
     if (skipped.length > 0) {
       setRegisterSkillStatus(`${summary}\n已跳过 ${skipped.length} 项图鉴中找不到的引用：${skipped.join('、')}。请在 skillDefinitions 补上定义后重新写入。`, true);
-      globalThis.toastr?.warning?.(`[BS BioTracker] 有 ${skipped.length} 项技能引用不存在，已跳过`);
+      globalThis.toastr?.warning?.(`[BioFusion] 有 ${skipped.length} 项技能引用不存在，已跳过`);
     } else {
       setRegisterSkillStatus(summary);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已写入 ${character.name} 的技能／天赋`);
+      globalThis.toastr?.success?.(`[BioFusion] 已写入 ${character.name} 的技能／天赋`);
     }
   } catch (error) {
     const message = String(error?.message || error);
@@ -1128,7 +1128,7 @@ function setWardrobePrepStatus(message, isError = false) {
 
 async function runWardrobePrepInference(ctx) {
   if (isRegistryOperationPending('wardrobe')) {
-    globalThis.toastr?.info?.('[BS BioTracker] 备装正在进行中，请等待完成');
+    globalThis.toastr?.info?.('[BioFusion] 备装正在进行中，请等待完成');
     return;
   }
   readSettingsFromForm(ctx);
@@ -1137,7 +1137,7 @@ async function runWardrobePrepInference(ctx) {
   const targetName = resolveRegisteredCharacterName(chatState, getWardrobePrepTargetName());
   if (!targetName) {
     setWardrobePrepStatus('请先选择一个已注册角色。', true);
-    globalThis.toastr?.warning?.('[BS BioTracker] 备装需要已注册角色');
+    globalThis.toastr?.warning?.('[BioFusion] 备装需要已注册角色');
     return;
   }
   const wardrobePrepPrompt = String(document.getElementById('bs-bt-wardrobe-prep-prompt')?.value || settings.wardrobePrepPrompt || '').trim();
@@ -1148,9 +1148,9 @@ async function runWardrobePrepInference(ctx) {
     if (editor) editor.value = JSON.stringify(result, null, 2);
     const removeNote = result.remove.length > 0 ? `，建议丢掉 ${result.remove.length} 件（不想丢的请从 remove 删掉）` : '';
     setWardrobePrepStatus(`备装生成完成：新增 ${result.items.length} 件${removeNote}。可以手动微调 JSON，再套用。`);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已生成 ${targetName} 的备装`);
+    globalThis.toastr?.success?.(`[BioFusion] 已生成 ${targetName} 的备装`);
   } catch (error) {
-    console.error('[BS BioTracker] runRegistryWardrobeInference failed', error);
+    console.error('[BioFusion] runRegistryWardrobeInference failed', error);
     const message = String(error?.message || error);
     setWardrobePrepStatus(message, true);
     toastOperationFailure(error);
@@ -1169,7 +1169,7 @@ function applyWardrobePrep(ctx) {
   const targetName = resolveRegisteredCharacterName(chatState, getWardrobePrepTargetName());
   if (!targetName) {
     setWardrobePrepStatus('请先选择一个已注册角色。', true);
-    globalThis.toastr?.warning?.('[BS BioTracker] 备装需要已注册角色');
+    globalThis.toastr?.warning?.('[BioFusion] 备装需要已注册角色');
     return;
   }
   const raw = String(document.getElementById('bs-bt-wardrobe-prep-json')?.value || '').trim();
@@ -1197,7 +1197,7 @@ function applyWardrobePrep(ctx) {
     '当前穿着未改变。',
   ].filter(Boolean);
   setWardrobePrepStatus(lines.join('\n'));
-  globalThis.toastr?.success?.(`[BS BioTracker] 已套用 ${targetName} 的备装`);
+  globalThis.toastr?.success?.(`[BioFusion] 已套用 ${targetName} 的备装`);
 }
 
 function setRegisterOutfitStatus(message, isError = false) {
@@ -1209,7 +1209,7 @@ function setRegisterOutfitStatus(message, isError = false) {
 
 async function generateRegistryOutfit(ctx) {
   if (isRegistryOperationPending('outfit')) {
-    globalThis.toastr?.info?.('[BS BioTracker] 着衣生成正在进行中，请等待完成');
+    globalThis.toastr?.info?.('[BioFusion] 着衣生成正在进行中，请等待完成');
     return;
   }
   const values = getRegisterFormValues();
@@ -1263,7 +1263,7 @@ function writeRegistryOutfit(ctx) {
     renderWardrobePage(ctx);
     updateMainFlowPrompt(ctx);
     setRegisterOutfitStatus(`已为 ${targetName} 换上：${describeStartingOutfit(outfit)}。`);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已写入 ${targetName} 的起始着衣`);
+    globalThis.toastr?.success?.(`[BioFusion] 已写入 ${targetName} 的起始着衣`);
   } catch (error) {
     const message = String(error?.message || error);
     setRegisterOutfitStatus(message, true);
@@ -1287,7 +1287,7 @@ function setDiaryStatus(message, isError = false) {
 
 async function generateRegistryDiary(ctx) {
   if (isRegistryOperationPending('diary')) {
-    globalThis.toastr?.info?.('[BS BioTracker] 日记生成正在进行中，请等待完成');
+    globalThis.toastr?.info?.('[BioFusion] 日记生成正在进行中，请等待完成');
     return;
   }
   const values = getRegisterFormValues();
@@ -1371,7 +1371,7 @@ function applyRegistryDiary(ctx) {
   resetPoller(ctx, trackerDeps);
   renderStatusPanel(ctx);
   setDiaryStatus(`已写入 ${targetName} 的日记：${String(parsed.time || '')}`);
-  globalThis.toastr?.success?.(`[BS BioTracker] 已写入 ${targetName} 的日记`);
+  globalThis.toastr?.success?.(`[BioFusion] 已写入 ${targetName} 的日记`);
 }
 
 function encodeRegisterChildSource(motherName, childIndex) {
@@ -1486,7 +1486,7 @@ function importFromLibrary(ctx) {
     renderStatusPanel(ctx);
     renderRegisterChildSourceOptions(ctx);
     updateMainFlowPrompt(ctx);
-    globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+    globalThis.toastr?.success?.(result.message, '[BioFusion]');
   }
   setLibraryStatus(result.message, !(result.egg || result.sire));
 }
@@ -1509,9 +1509,9 @@ function saveToLibraryFromTrack(ctx, kind, name) {
   if (result.saved) {
     saveSettings(ctx);
     renderLibraryOptions(ctx);
-    globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+    globalThis.toastr?.success?.(result.message, '[BioFusion]');
   } else {
-    globalThis.toastr?.warning?.(result.message, '[BS BioTracker]');
+    globalThis.toastr?.warning?.(result.message, '[BioFusion]');
   }
 }
 
@@ -1852,7 +1852,7 @@ function finishSireRegistration(ctx, chatState, name, result) {
   renderSireOptions(ctx);
   loadSireIntoForm(ctx, name);
   setSireStatus(`${result.message}之后要改，到完整变量页。`);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${result.message}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${result.message}`);
 }
 
 /**
@@ -1862,7 +1862,7 @@ function finishSireRegistration(ctx, chatState, name, result) {
  */
 async function registerSireFromForm(ctx) {
   if (isRegistryOperationPending('sire')) {
-    globalThis.toastr?.info?.('[BS BioTracker] 精方注册正在进行中，请等待完成');
+    globalThis.toastr?.info?.('[BioFusion] 精方注册正在进行中，请等待完成');
     return;
   }
   const name = getSireFormName();
@@ -2325,7 +2325,7 @@ function installMainflowRequestCapture(ctx) {
         const body = parseFetchBodyFromInit(args[1]) || await parseFetchBodyFromRequest(args[0]);
         if (mainflowCaptureGate.accepts(body) && captureMainflowRequestBody(body, 'fetch')) mainflowCaptureGate.close();
       } catch (error) {
-        console.warn('[BS BioTracker] mainflow request capture failed', error);
+        console.warn('[BioFusion] mainflow request capture failed', error);
       }
     }
     return originalFetch(...args);
@@ -2612,7 +2612,7 @@ function queueHostTokenCount(input, settings) {
     .catch((error) => {
       const current = globalThis[MAINFLOW_PROMPT_TOKEN_COUNT_CACHE_KEY] || {};
       if (current.pendingKey !== input.key) return;
-      console.warn('[BS BioTracker] host token count failed; using local estimate', error);
+      console.warn('[BioFusion] host token count failed; using local estimate', error);
       globalThis[MAINFLOW_PROMPT_TOKEN_COUNT_CACHE_KEY] = {
         ...current,
         key: input.key,
@@ -3405,7 +3405,7 @@ function bindDrugEditor(ctx) {
     if (!catalog) return;
     drugEditorDirty = false;
     await saveEncyclopediaPatch(ctx, { drugCatalog: catalog });
-    globalThis.toastr?.success?.(`[BS BioTracker] 已${mode === 'append' ? '追加' : '套用'}「${preset.label}」药单（共 ${catalog.length} 种）。`);
+    globalThis.toastr?.success?.(`[BioFusion] 已${mode === 'append' ? '追加' : '套用'}「${preset.label}」药单（共 ${catalog.length} 种）。`);
   });
   document.getElementById('bs-bt-drug-preset-select')?.addEventListener('change', updateWorldPresetHints);
   document.getElementById('bs-bt-drug-preset-apply')?.addEventListener('click', () => applyDrugPreset('replace'));
@@ -4732,7 +4732,7 @@ async function getCurrentCharacterWorldbook(ctx) {
         try {
           return await loadHostWorldInfo(ctx, String(candidate.value));
         } catch (error) {
-          console.warn('[BS BioTracker] getCurrentCharacterWorldbook loadWorldInfo failed', error);
+          console.warn('[BioFusion] getCurrentCharacterWorldbook loadWorldInfo failed', error);
         }
       }
       continue;
@@ -4745,13 +4745,13 @@ async function getCurrentCharacterWorldbook(ctx) {
     try {
       return await loadHostWorldInfo(ctx, String(scriptWorldBookName));
     } catch (error) {
-      console.warn('[BS BioTracker] getCurrentCharacterWorldbook STscript/loadWorldInfo failed', error);
+      console.warn('[BioFusion] getCurrentCharacterWorldbook STscript/loadWorldInfo failed', error);
     }
   }
   try {
     return await getHostWorldBook(getCharacterWorldBookName(ctx) || scriptWorldBookName || 'Current Chat', 'character');
   } catch (error) {
-    console.warn('[BS BioTracker] inspectCurrentCharacterWorldbook fallback failed', error);
+    console.warn('[BioFusion] inspectCurrentCharacterWorldbook fallback failed', error);
   }
   return null;
 }
@@ -4766,13 +4766,13 @@ async function getGlobalWorldbookEntries(ctx) {
         return collectWorldbookEntryNames(worldBook, { includeDisabled: normalizeWorldbookMode(getSettings(ctx).trackerWorldbookMode) === 'allowlist_all' })
           .map((entry) => ({ ...entry, bookName, source: 'global' }));
       } catch (error) {
-        console.warn(`[BS BioTracker] get global worldbook "${bookName}" failed`, error);
+        console.warn(`[BioFusion] get global worldbook "${bookName}" failed`, error);
         return [];
       }
     }));
     return books.flat();
   } catch (error) {
-    console.warn('[BS BioTracker] load active global worldbooks failed', error);
+    console.warn('[BioFusion] load active global worldbooks failed', error);
     return [];
   }
 }
@@ -4802,7 +4802,7 @@ async function getAdditionalWorldbookEntries(ctx) {
     }
     return entries;
   } catch (error) {
-    console.warn('[BS BioTracker] load additional worldbooks for filter UI failed', error);
+    console.warn('[BioFusion] load additional worldbooks for filter UI failed', error);
     return [];
   }
 }
@@ -5249,7 +5249,7 @@ function applyIntimacySeedFromPanel(ctx, root) {
   const partner = String(root.querySelector('[data-intimacy-partner]')?.value || '').trim();
   const level = String(root.querySelector('[data-intimacy-level]')?.value || '');
   if (!partner) {
-    globalThis.toastr?.warning?.('[BS BioTracker] 请填对象名字');
+    globalThis.toastr?.warning?.('[BioFusion] 请填对象名字');
     return;
   }
   const settings = getSettings(ctx);
@@ -5262,7 +5262,7 @@ function applyIntimacySeedFromPanel(ctx, root) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   updateMainFlowPrompt(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${name} 对 ${partner} 的契合度设为${level}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${name} 对 ${partner} 的契合度设为${level}`);
 }
 
 /** 追踪页的「忍着」：勾了没忍的开始忍、没勾但正在忍的放开（来源记为玩家手动） */
@@ -5284,7 +5284,7 @@ function applyHoldingFromPanel(ctx, root) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   updateMainFlowPrompt(ctx);
-  globalThis.toastr?.success?.(start.length ? `[BS BioTracker] ${name} 忍着：${start.map((key) => HOLDING_NEED_LABELS[key]).join('、')}` : `[BS BioTracker] ${name} 不再忍着`);
+  globalThis.toastr?.success?.(start.length ? `[BioFusion] ${name} 忍着：${start.map((key) => HOLDING_NEED_LABELS[key]).join('、')}` : `[BioFusion] ${name} 不再忍着`);
 }
 
 function renderMetabolismSummary(summary) {
@@ -7350,7 +7350,7 @@ function mountBellyView(ctx, content, viewModel) {
       }
     }
   }).catch((error) => {
-    console.warn('[BS BioTracker] 孕体特写载入失败', error);
+    console.warn('[BioFusion] 孕体特写载入失败', error);
     host.classList.add('is-failed');
   });
 }
@@ -9050,7 +9050,7 @@ function bindDrugDebugControls(ctx, root) {
     saveSettings(ctx);
     renderStatusPanel(ctx);
     renderFullStatePage(ctx);
-    globalThis.toastr?.success?.(`[BS BioTracker] ${message}`);
+    globalThis.toastr?.success?.(`[BioFusion] ${message}`);
   };
   const target = () => {
     if (!selectedTrackName) return null;
@@ -9077,7 +9077,7 @@ function bindDrugDebugControls(ctx, root) {
     if (!found || !drug) return;
     const result = applyToolCall(found.chatState, { name: 'bsReproductiveIntervention', arguments: { female: selectedTrackName, drug } });
     if (!result?.applied) {
-      globalThis.toastr?.warning?.(String(result?.message || '服用失败').replace(/^bsReproductiveIntervention skipped[^:]*: /, ''), '[BS BioTracker]');
+      globalThis.toastr?.warning?.(String(result?.message || '服用失败').replace(/^bsReproductiveIntervention skipped[^:]*: /, ''), '[BioFusion]');
       return;
     }
     finish(found.chatState, 'debug_drug_take', `${selectedTrackName} 服用了${drug}`);
@@ -9112,7 +9112,7 @@ function applySelectedTrackBirthday(ctx, node) {
   saveSettings(ctx);
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${selectedTrackName} 的生日改成 ${formatBirthday(base.age, calendar, Number(chatState.minutesPassed) || 0)}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${selectedTrackName} 的生日改成 ${formatBirthday(base.age, calendar, Number(chatState.minutesPassed) || 0)}`);
 }
 
 /** 身材拉杆：拖动时更新读数，按「套用身材」才写入 */
@@ -9153,7 +9153,7 @@ function applySelectedTrackBody(ctx, root) {
   saveSettings(ctx);
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${selectedTrackName} 的身材已更新`);
+  globalThis.toastr?.success?.(`[BioFusion] ${selectedTrackName} 的身材已更新`);
 }
 
 function toggleSelectedTrackImmune(ctx, immuneKey) {
@@ -9174,7 +9174,7 @@ function toggleSelectedTrackImmune(ctx, immuneKey) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   globalThis.toastr?.success?.(
-    `[BS BioTracker] ${selectedTrackName} 的 ${{ metabolism: '代谢免疫', miscarriage: '流产免疫', realisticLabor: '真实产程', crossSpecies: '万族相容', painPleasure: '痛即为爽', lactating: '产乳体质', prolapse: '宫脱免疫' }[immuneKey]}已${nextValue ? '开启' : '关闭'}`,
+    `[BioFusion] ${selectedTrackName} 的 ${{ metabolism: '代谢免疫', miscarriage: '流产免疫', realisticLabor: '真实产程', crossSpecies: '万族相容', painPleasure: '痛即为爽', lactating: '产乳体质', prolapse: '宫脱免疫' }[immuneKey]}已${nextValue ? '开启' : '关闭'}`,
   );
 }
 
@@ -9194,7 +9194,7 @@ function toggleSelectedTrackPresence(ctx) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 在场状态切换失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 在场状态切换失败');
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: 'debug_toggle_presence' });
@@ -9203,7 +9203,7 @@ function toggleSelectedTrackPresence(ctx) {
   renderFullStatePage(ctx);
   updateMainFlowPrompt(ctx);
   resetPoller(ctx, trackerDeps);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${selectedTrackName} 已${nextValue ? '标记为在场' : '标记为离场'}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${selectedTrackName} 已${nextValue ? '标记为在场' : '标记为离场'}`);
 }
 
 function injectSelectedTrackPregnancy(ctx) {
@@ -9256,14 +9256,14 @@ function injectSelectedTrackPregnancy(ctx) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 注入失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 注入失败');
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: 'debug_inject_pregnancy' });
   saveSettings(ctx);
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] 已为 ${selectedTrackName} 注入调试妊娠状态`);
+  globalThis.toastr?.success?.(`[BioFusion] 已为 ${selectedTrackName} 注入调试妊娠状态`);
 }
 
 function bindDebugPregnancyDraftControls(root, refresh) {
@@ -9482,7 +9482,7 @@ function applySelectedTrackGestationModifier(ctx, clear = false) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 妊娠变速效果设置失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 妊娠变速效果设置失败');
     return;
   }
   if (clear) {
@@ -9499,8 +9499,8 @@ function applySelectedTrackGestationModifier(ctx, clear = false) {
   renderFullStatePage(ctx);
   globalThis.toastr?.success?.(
     clear
-      ? `[BS BioTracker] 已清除 ${selectedTrackName} 的妊娠变速效果`
-      : `[BS BioTracker] 已为 ${selectedTrackName} 设置妊娠变速效果`,
+      ? `[BioFusion] 已清除 ${selectedTrackName} 的妊娠变速效果`
+      : `[BioFusion] 已为 ${selectedTrackName} 设置妊娠变速效果`,
   );
 }
 
@@ -9516,14 +9516,14 @@ function setSelectedTrackProdromal(ctx, progressPercent) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 产兆前驱调试设置失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 产兆前驱调试设置失败');
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: 'debug_set_prodromal' });
   saveSettings(ctx);
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] 已将 ${selectedTrackName} 的产兆前驱进度设为 ${Math.round(Number(progressPercent) || 0)}%`);
+  globalThis.toastr?.success?.(`[BioFusion] 已将 ${selectedTrackName} 的产兆前驱进度设为 ${Math.round(Number(progressPercent) || 0)}%`);
 }
 
 function applySelectedTrackExtension(ctx, action) {
@@ -9535,7 +9535,7 @@ function applySelectedTrackExtension(ctx, action) {
     arguments: { female: selectedTrackName, action, reason: '调试面板' },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 延产调试失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 延产调试失败');
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: action === 'induce' ? 'debug_induce_pregnancy' : 'debug_extend_pregnancy' });
@@ -9543,8 +9543,8 @@ function applySelectedTrackExtension(ctx, action) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   globalThis.toastr?.success?.(action === 'induce'
-    ? `[BS BioTracker] 已为 ${selectedTrackName} 引产，进入产兆前驱`
-    : `[BS BioTracker] 已为 ${selectedTrackName} 延产`);
+    ? `[BioFusion] 已为 ${selectedTrackName} 引产，进入产兆前驱`
+    : `[BioFusion] 已为 ${selectedTrackName} 延产`);
 }
 
 function setSelectedTrackFetalPosition(ctx, scope) {
@@ -9565,14 +9565,14 @@ function setSelectedTrackFetalPosition(ctx, scope) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 胎位调试失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 胎位调试失败');
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: 'debug_set_fetal_position' });
   saveSettings(ctx);
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${result.message}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${result.message}`);
 }
 
 function triggerSelectedTrackFetalActivity(ctx, activityText) {
@@ -9589,7 +9589,7 @@ function triggerSelectedTrackFetalActivity(ctx, activityText) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 胎儿自主活动触发失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 胎儿自主活动触发失败');
     return;
   }
   debugFetalActivityDraft = { owner: selectedTrackName, text: '' };
@@ -9597,7 +9597,7 @@ function triggerSelectedTrackFetalActivity(ctx, activityText) {
   saveSettings(ctx);
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] 已为 ${selectedTrackName} 触发胎儿自主活动`);
+  globalThis.toastr?.success?.(`[BioFusion] 已为 ${selectedTrackName} 触发胎儿自主活动`);
 }
 
 function clearSelectedTrackContainer(ctx, container) {
@@ -9613,7 +9613,7 @@ function clearSelectedTrackContainer(ctx, container) {
     },
   });
   if (!result?.applied) {
-    globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 容器淨空失败');
+    globalThis.toastr?.warning?.(result?.message || '[BioFusion] 容器淨空失败');
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: `debug_clear_${container}` });
@@ -9621,7 +9621,7 @@ function clearSelectedTrackContainer(ctx, container) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   const label = container === 'sperms' ? '精液' : container === 'fetuses' ? '胎儿' : '孩子';
-  globalThis.toastr?.success?.(`[BS BioTracker] 已为 ${selectedTrackName} 淨空${label}`);
+  globalThis.toastr?.success?.(`[BioFusion] 已为 ${selectedTrackName} 淨空${label}`);
 }
 
 function clampSelectedTrackExpansionCapacity(profile) {
@@ -9664,7 +9664,7 @@ function setSelectedTrackBlockage(ctx, key) {
   if (!nextKey) {
     profile.pregnant.blockage = null;
   } else if (!allowed.has(nextKey)) {
-    globalThis.toastr?.warning?.('[BS BioTracker] 该角色不能使用这个妊娠阻塞项');
+    globalThis.toastr?.warning?.('[BioFusion] 该角色不能使用这个妊娠阻塞项');
     return;
   } else {
     profile.pregnant.blockage = {
@@ -9682,8 +9682,8 @@ function setSelectedTrackBlockage(ctx, key) {
   renderFullStatePage(ctx);
   globalThis.toastr?.success?.(
     nextKey
-      ? `[BS BioTracker] 已设置 ${selectedTrackName} 的妊娠阻塞：${DEBUG_BLOCKAGE_LABELS[nextKey] || nextKey}`
-      : `[BS BioTracker] 已清除 ${selectedTrackName} 的妊娠阻塞`,
+      ? `[BioFusion] 已设置 ${selectedTrackName} 的妊娠阻塞：${DEBUG_BLOCKAGE_LABELS[nextKey] || nextKey}`
+      : `[BioFusion] 已清除 ${selectedTrackName} 的妊娠阻塞`,
   );
 }
 
@@ -9709,7 +9709,7 @@ function setSelectedTrackAcceleration(ctx, key) {
   if (!nextKey) {
     profile.pregnant.acceleration = null;
   } else if (!allowed.has(nextKey)) {
-    globalThis.toastr?.warning?.('[BS BioTracker] 该角色不能使用这个妊娠快积项');
+    globalThis.toastr?.warning?.('[BioFusion] 该角色不能使用这个妊娠快积项');
     return;
   } else {
     profile.pregnant.acceleration = {
@@ -9726,8 +9726,8 @@ function setSelectedTrackAcceleration(ctx, key) {
   renderFullStatePage(ctx);
   globalThis.toastr?.success?.(
     nextKey
-      ? `[BS BioTracker] 已设置 ${selectedTrackName} 的妊娠快积：${DEBUG_BLOCKAGE_LABELS[nextKey] || nextKey}`
-      : `[BS BioTracker] 已清除 ${selectedTrackName} 的妊娠快积`,
+      ? `[BioFusion] 已设置 ${selectedTrackName} 的妊娠快积：${DEBUG_BLOCKAGE_LABELS[nextKey] || nextKey}`
+      : `[BioFusion] 已清除 ${selectedTrackName} 的妊娠快积`,
   );
 }
 
@@ -9753,7 +9753,7 @@ function setSelectedTrackExpansion(ctx, key) {
   if (!nextKey) {
     profile.pregnant.expansion = null;
   } else if (!allowed.has(nextKey)) {
-    globalThis.toastr?.warning?.('[BS BioTracker] 该角色不能使用这个妊娠扩容项');
+    globalThis.toastr?.warning?.('[BioFusion] 该角色不能使用这个妊娠扩容项');
     return;
   } else {
     profile.pregnant.expansion = { key: nextKey, severity: 1 };
@@ -9767,8 +9767,8 @@ function setSelectedTrackExpansion(ctx, key) {
   renderFullStatePage(ctx);
   globalThis.toastr?.success?.(
     nextKey
-      ? `[BS BioTracker] 已设置 ${selectedTrackName} 的妊娠扩容：${DEBUG_BLOCKAGE_LABELS[nextKey] || nextKey}`
-      : `[BS BioTracker] 已清除 ${selectedTrackName} 的妊娠扩容`,
+      ? `[BioFusion] 已设置 ${selectedTrackName} 的妊娠扩容：${DEBUG_BLOCKAGE_LABELS[nextKey] || nextKey}`
+      : `[BioFusion] 已清除 ${selectedTrackName} 的妊娠扩容`,
   );
 }
 
@@ -9864,14 +9864,14 @@ function bindDebugPanelControls(ctx, root, refresh = () => renderFullStatePage(c
         arguments: { female: selectedTrackName, stage },
       });
       if (!result?.applied) {
-        globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 切换失败');
+        globalThis.toastr?.warning?.(result?.message || '[BioFusion] 切换失败');
         return;
       }
       recordChatStateSnapshot(ctx, chatState, { reason: 'debug_set_phase' });
       saveSettings(ctx);
       renderStatusPanel(ctx);
       renderFullStatePage(ctx);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已强制将 ${selectedTrackName} 切換至 ${stage}`);
+      globalThis.toastr?.success?.(`[BioFusion] 已强制将 ${selectedTrackName} 切換至 ${stage}`);
     }),
   );
   root.querySelectorAll('[data-debug-action="set-blockage"]').forEach((node) =>
@@ -9958,7 +9958,7 @@ function bindDebugPanelControls(ctx, root, refresh = () => renderFullStatePage(c
     const subtype = String(racePaletteState.subtype || '').trim();
     const raceTag = raceName ? `${raceName}${subtype ? `-${subtype}` : ''}` : '';
     if (!raceTag) {
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先选择种族');
+      globalThis.toastr?.warning?.('[BioFusion] 请先选择种族');
       return;
     }
     appendRacePaletteTag(racePaletteState, raceTag);
@@ -9974,7 +9974,7 @@ function bindDebugPanelControls(ctx, root, refresh = () => renderFullStatePage(c
   root.querySelector('[data-race-action="confirm"]')?.addEventListener('click', () => {
     const descriptor = buildRacePaletteDescriptor(racePaletteState);
     if (!descriptor) {
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先加入至少一个种族 tag');
+      globalThis.toastr?.warning?.('[BioFusion] 请先加入至少一个种族 tag');
       return;
     }
     const target = document.getElementById(racePaletteState.targetInputId);
@@ -10077,7 +10077,7 @@ function bindRacePaletteModal(ctx) {
       const subtype = String(racePaletteState.subtype || '').trim();
       const raceTag = raceName ? `${raceName}${subtype ? `-${subtype}` : ''}` : '';
       if (!raceTag) {
-        globalThis.toastr?.warning?.('[BS BioTracker] 请先选择种族');
+        globalThis.toastr?.warning?.('[BioFusion] 请先选择种族');
         return;
       }
       appendRacePaletteTag(racePaletteState, raceTag);
@@ -10094,7 +10094,7 @@ function bindRacePaletteModal(ctx) {
     if (action === 'confirm') {
       const descriptor = buildRacePaletteDescriptor(racePaletteState);
       if (!descriptor) {
-        globalThis.toastr?.warning?.('[BS BioTracker] 请先加入至少一个种族 tag');
+        globalThis.toastr?.warning?.('[BioFusion] 请先加入至少一个种族 tag');
         return;
       }
       const input = document.getElementById(racePaletteState.targetInputId);
@@ -10197,11 +10197,11 @@ async function connectAndLoadModels(ctx) {
     const modelInput = document.getElementById('bs-bt-model');
     if (modelInput) modelInput.value = settings.model;
     setConnectStatus(`已连接，拉取到 ${models.length} 个模型`);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已拉取 ${models.length} 个模型`);
+    globalThis.toastr?.success?.(`[BioFusion] 已拉取 ${models.length} 个模型`);
   } catch (error) {
-    console.error('[BS BioTracker] connectAndLoadModels failed', error);
+    console.error('[BioFusion] connectAndLoadModels failed', error);
     setConnectStatus(String(error?.message || error), true);
-    globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+    globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
   } finally {
     setButtonBusy(button, false, '连接并拉取模型');
   }
@@ -10673,13 +10673,13 @@ function renderStatusPanel(ctx) {
         arguments: { female: selectedTrackName, stage },
       });
       if (!result?.applied) {
-        globalThis.toastr?.warning?.(result?.message || '[BS BioTracker] 切换失败');
+        globalThis.toastr?.warning?.(result?.message || '[BioFusion] 切换失败');
         return;
       }
       recordChatStateSnapshot(ctx, chatState, { reason: 'debug_set_phase' });
       saveSettings(ctx);
       renderStatusPanel(ctx);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已强制将 ${selectedTrackName} 切換至 ${stage}`);
+      globalThis.toastr?.success?.(`[BioFusion] 已强制将 ${selectedTrackName} 切換至 ${stage}`);
     }),
   );
   content.querySelectorAll('[data-debug-clear]').forEach((node) =>
@@ -10743,7 +10743,7 @@ function renderStatusPanel(ctx) {
     const subtype = String(racePaletteState.subtype || '').trim();
     const raceTag = raceName ? `${raceName}${subtype ? `-${subtype}` : ''}` : '';
     if (!raceTag) {
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先选择种族');
+      globalThis.toastr?.warning?.('[BioFusion] 请先选择种族');
       return;
     }
     appendRacePaletteTag(racePaletteState, raceTag);
@@ -10759,7 +10759,7 @@ function renderStatusPanel(ctx) {
   content.querySelector('[data-race-action="confirm"]')?.addEventListener('click', () => {
     const descriptor = buildRacePaletteDescriptor(racePaletteState);
     if (!descriptor) {
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先加入至少一个种族 tag');
+      globalThis.toastr?.warning?.('[BioFusion] 请先加入至少一个种族 tag');
       return;
     }
     const target = document.getElementById(racePaletteState.targetInputId);
@@ -11235,7 +11235,7 @@ const LOCKED_FIELDS_NOTE = '外口布局、育儿袋与剑的大小、外形是�
 
 function applyFullStateManualEdit(ctx) {
   if (!selectedFullStateName) {
-    globalThis.toastr?.warning?.('[BS BioTracker] 请先选择角色');
+    globalThis.toastr?.warning?.('[BioFusion] 请先选择角色');
     return;
   }
   const output = document.getElementById('bs-bt-full-state-output');
@@ -11246,7 +11246,7 @@ function applyFullStateManualEdit(ctx) {
   } catch (error) {
     const message = `JSON 格式错误：${String(error?.message || error)}`;
     setFullStateEditStatus(message, 'error');
-    globalThis.toastr?.error?.(`[BS BioTracker] ${message}`);
+    globalThis.toastr?.error?.(`[BioFusion] ${message}`);
     return;
   }
 
@@ -11258,14 +11258,14 @@ function applyFullStateManualEdit(ctx) {
   if (!result.ok) {
     const message = `无法应用修改：\n${result.errors.map((item) => `- ${item}`).join('\n')}`;
     setFullStateEditStatus(message, 'error');
-    globalThis.toastr?.error?.('[BS BioTracker] 变量检查未通过');
+    globalThis.toastr?.error?.('[BioFusion] 变量检查未通过');
     return;
   }
 
   const settings = getSettings(ctx);
   const chatState = getChatState(ctx, settings);
   if (!chatState.characters?.[selectedFullStateName]) {
-    globalThis.toastr?.warning?.(`[BS BioTracker] 找不到角色 ${selectedFullStateName}`);
+    globalThis.toastr?.warning?.(`[BioFusion] 找不到角色 ${selectedFullStateName}`);
     renderFullStatePage(ctx);
     return;
   }
@@ -11279,7 +11279,7 @@ function applyFullStateManualEdit(ctx) {
   updateMainFlowPrompt(ctx);
   resetPoller(ctx, trackerDeps);
   setFullStateEditStatus(`已应用 ${selectedFullStateName} 的变量修改。${lockedChanged ? LOCKED_FIELDS_NOTE : ''}`, 'success');
-  globalThis.toastr?.success?.(`[BS BioTracker] 已应用 ${selectedFullStateName} 的变量修改`);
+  globalThis.toastr?.success?.(`[BioFusion] 已应用 ${selectedFullStateName} 的变量修改`);
 }
 
 /** 精方的变量只有档案本身：正规化后整份取代，栏位格式不对的会被改回预设 */
@@ -11292,7 +11292,7 @@ function applySireManualEdit(ctx, parsed) {
   const chatState = getChatState(ctx, settings);
   const name = selectedFullStateName;
   if (!getSireRecord(chatState, name)) {
-    globalThis.toastr?.warning?.(`[BS BioTracker] 找不到精方 ${name}`);
+    globalThis.toastr?.warning?.(`[BioFusion] 找不到精方 ${name}`);
     renderFullStatePage(ctx);
     return;
   }
@@ -11306,12 +11306,12 @@ function applySireManualEdit(ctx, parsed) {
   updateMainFlowPrompt(ctx);
   resetPoller(ctx, trackerDeps);
   setFullStateEditStatus(`已应用精方 ${name} 的变量修改。${lockedChanged ? LOCKED_FIELDS_NOTE : ''}`, 'success');
-  globalThis.toastr?.success?.(`[BS BioTracker] 已应用精方 ${name} 的变量修改`);
+  globalThis.toastr?.success?.(`[BioFusion] 已应用精方 ${name} 的变量修改`);
 }
 
 function showFullStateSire(ctx, name) {
   if (!getSireRecord(getChatState(ctx, getSettings(ctx)), name)) {
-    globalThis.toastr?.warning?.(`[BS BioTracker] 找不到精方 ${name}`);
+    globalThis.toastr?.warning?.(`[BioFusion] 找不到精方 ${name}`);
     return;
   }
   selectedFullStateName = name;
@@ -11388,14 +11388,14 @@ function toggleSireCheat(ctx, name, key) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   updateMainFlowPrompt(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${name} 的${SIRE_CHEATS.find((cheat) => cheat.key === key).label}已${nextValue ? '开启' : '关闭'}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${name} 的${SIRE_CHEATS.find((cheat) => cheat.key === key).label}已${nextValue ? '开启' : '关闭'}`);
 }
 
 function deleteFullStateSire(ctx, name) {
   const chatState = getChatState(ctx, getSettings(ctx));
   const result = deleteSireRecord(chatState, name);
   if (!result.applied) {
-    globalThis.toastr?.warning?.(`[BS BioTracker] ${result.message}`);
+    globalThis.toastr?.warning?.(`[BioFusion] ${result.message}`);
     return;
   }
   recordChatStateSnapshot(ctx, chatState, { reason: 'registry_sire_delete' });
@@ -11407,7 +11407,7 @@ function deleteFullStateSire(ctx, name) {
   renderSireOptions(ctx);
   updateMainFlowPrompt(ctx);
   resetPoller(ctx, trackerDeps);
-  globalThis.toastr?.success?.(`[BS BioTracker] ${result.message}`);
+  globalThis.toastr?.success?.(`[BioFusion] ${result.message}`);
 }
 
 function showFullState(ctx, name) {
@@ -11415,7 +11415,7 @@ function showFullState(ctx, name) {
   const chatState = getChatState(ctx, settings);
   const target = chatState.characters[name];
   if (!target) {
-    globalThis.toastr?.warning?.(`[BS BioTracker] 找不到角色 ${name}`);
+    globalThis.toastr?.warning?.(`[BioFusion] 找不到角色 ${name}`);
     return;
   }
   selectedFullStateName = name;
@@ -11424,7 +11424,7 @@ function showFullState(ctx, name) {
   selectedFullStateSubpage = ['variables', 'debug', 'appearance'].includes(selectedFullStateSubpage) ? selectedFullStateSubpage : 'variables';
   renderFullStatePage(ctx);
   setView('full-state');
-  globalThis.toastr?.success?.(`[BS BioTracker] 已显示 ${name} 的完整变量`);
+  globalThis.toastr?.success?.(`[BioFusion] 已显示 ${name} 的完整变量`);
 }
 
 function openFullStateMenu(ctx) {
@@ -11439,7 +11439,7 @@ function openFullStateMenu(ctx) {
 
 function openFullStateConfirm() {
   if (!selectedFullStateName) {
-    globalThis.toastr?.warning?.('[BS BioTracker] 请先选择角色');
+    globalThis.toastr?.warning?.('[BioFusion] 请先选择角色');
     return;
   }
   const box = document.getElementById('bs-bt-full-state-confirm');
@@ -11459,7 +11459,7 @@ async function unregisterCharacter(ctx, name) {
   const settings = getSettings(ctx);
   const chatState = getChatState(ctx, settings);
   if (!chatState.characters[name]) {
-    globalThis.toastr?.warning?.(`[BS BioTracker] 找不到角色 ${name}`);
+    globalThis.toastr?.warning?.(`[BioFusion] 找不到角色 ${name}`);
     return;
   }
   const chatKey = getChatKey(ctx);
@@ -11474,11 +11474,11 @@ async function unregisterCharacter(ctx, name) {
   try {
     await saveSettingsNow(ctx);
   } catch (error) {
-    console.error('[BS BioTracker] 注销角色保存失败', error);
+    console.error('[BioFusion] 注销角色保存失败', error);
     // 落盘失败就恢复内存状态，避免画面说已删除、重开后却又出现。
     settings.chatStates[chatKey] = previousChatState;
     saveSettings(ctx);
-    globalThis.toastr?.error?.(`[BS BioTracker] ${name} 注销失败，原资料已恢复，请稍后重试。`);
+    globalThis.toastr?.error?.(`[BioFusion] ${name} 注销失败，原资料已恢复，请稍后重试。`);
     renderStatusPanel(ctx);
     renderFullStatePage(ctx);
     updateMainFlowPrompt(ctx);
@@ -11487,7 +11487,7 @@ async function unregisterCharacter(ctx, name) {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   updateMainFlowPrompt(ctx);
-  globalThis.toastr?.success?.(`[BS BioTracker] 已注销 ${name}`);
+  globalThis.toastr?.success?.(`[BioFusion] 已注销 ${name}`);
 }
 
 function getFetalTalentDebugSelection(chatState, character) {
@@ -11588,7 +11588,7 @@ function applyFetalTalentDebugChange(ctx, action) {
     : `已写入胎儿 ${fetusIndex + 1} 的「${definition.name}」天赋。`;
   const status = document.getElementById('bs-bt-debug-fetal-talent-status');
   if (status) status.textContent = message;
-  globalThis.toastr?.success?.(message, '[BS BioTracker]');
+  globalThis.toastr?.success?.(message, '[BioFusion]');
 }
 
 function bindFetalTalentDebugControls(ctx, panel) {
@@ -11609,7 +11609,7 @@ function bindFetalTalentDebugControls(ctx, panel) {
       const message = String(error?.message || error);
       const status = document.getElementById('bs-bt-debug-fetal-talent-status');
       if (status) status.textContent = message;
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
     }
   });
   panel.querySelector('[data-fetal-talent-delete]')?.addEventListener('click', () => {
@@ -11619,7 +11619,7 @@ function bindFetalTalentDebugControls(ctx, panel) {
       const message = String(error?.message || error);
       const status = document.getElementById('bs-bt-debug-fetal-talent-status');
       if (status) status.textContent = message;
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
     }
   });
 }
@@ -12866,7 +12866,7 @@ function scheduleWorldbookFilterReload(ctx, reason = 'chat_changed') {
     try {
       await refreshWorldbookFilterPage(ctx);
     } catch (error) {
-      console.error(`[BS BioTracker] refreshWorldbookFilterPage after ${reason} failed`, error);
+      console.error(`[BioFusion] refreshWorldbookFilterPage after ${reason} failed`, error);
     }
   }, 250);
 }
@@ -12907,7 +12907,7 @@ function updateMainFlowPrompt(ctx) {
     ctx.setExtensionPrompt?.(MAINFLOW_PROMPT_KEY, prompt, 1, Math.max(2, Number(settings.contextSize) || 12), false);
     ctx.setExtensionPrompt?.(MAINFLOW_CUE_KEY, settings.enabled && bfPermit('biotracker','inject') ? buildMainFlowCuePrompt(ctx, settings) : '', 1, 1, false);
   } catch (error) {
-    console.warn('[BS BioTracker] setExtensionPrompt failed', error);
+    console.warn('[BioFusion] setExtensionPrompt failed', error);
   }
   updateBatteryIndicator(settings);
   updateSignalIndicator(settings);
@@ -13323,7 +13323,7 @@ function openModal(ctx) {
     renderStatusPanel(ctx);
     renderFullStatePage(ctx);
     fitSkillNumerals(modal);
-  }).catch((error) => console.warn('[BS BioTracker] 开启面板时载入状态失败', error));
+  }).catch((error) => console.warn('[BioFusion] 开启面板时载入状态失败', error));
 
   const sphere = document.getElementById('bs-bt-floating-sphere');
   if (sphere && sphere.style.display !== 'none') {
@@ -13384,7 +13384,7 @@ async function ensureModal(ctx) {
       if (nextView === 'worldbook-filter') {
         readSettingsFromForm(ctx);
         await refreshWorldbookFilterPage(ctx).catch((error) => {
-          console.error('[BS BioTracker] refreshWorldbookFilterPage failed', error);
+          console.error('[BioFusion] refreshWorldbookFilterPage failed', error);
         });
       }
       if (nextView === 'full-state') {
@@ -13401,7 +13401,7 @@ async function ensureModal(ctx) {
       if (nextView === 'register') renderRegisterChildSourceOptions(ctx);
       if (nextView === 'tracker-preset') {
         await refreshTrackerPresetPage(ctx).catch((error) => {
-          console.error('[BS BioTracker] refreshTrackerPresetPage failed', error);
+          console.error('[BioFusion] refreshTrackerPresetPage failed', error);
         });
       }
       setView(nextView);
@@ -13463,9 +13463,9 @@ async function ensureModal(ctx) {
         const result = applyManualWardrobeTool(ctx, {
           name: 'bsAddWardrobeItem', arguments: { female: selectedWardrobeName, item },
         }, 'manual_wardrobe_transient_keep');
-        globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+        globalThis.toastr?.success?.(result.message, '[BioFusion]');
       } catch (error) {
-        globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+        globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
       }
       return;
     }
@@ -13515,9 +13515,9 @@ async function ensureModal(ctx) {
         }, 'manual_wardrobe_item_update');
         const status = document.getElementById('bs-bt-wardrobe-manual-status');
         if (status) status.textContent = `已保存「${name}」的衣物定义。`;
-        globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+        globalThis.toastr?.success?.(result.message, '[BioFusion]');
       } catch (error) {
-        globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+        globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
       }
       return;
     }
@@ -13532,9 +13532,9 @@ async function ensureModal(ctx) {
         const result = applyManualWardrobeTool(ctx, {
           name: 'bsRemoveWardrobeItem', arguments: { female: selectedWardrobeName, itemId },
         }, 'manual_wardrobe_item_delete');
-        globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+        globalThis.toastr?.success?.(result.message, '[BioFusion]');
       } catch (error) {
-        globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+        globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
       }
       return;
     }
@@ -13553,9 +13553,9 @@ async function ensureModal(ctx) {
             wearState: String(document.getElementById('bs-bt-wardrobe-outfit-state')?.value || '整齐'),
           },
         }, 'manual_wardrobe_outfit');
-        globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+        globalThis.toastr?.success?.(result.message, '[BioFusion]');
       } catch (error) {
-        globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+        globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
       }
       return;
     }
@@ -13594,12 +13594,12 @@ async function ensureModal(ctx) {
         name: 'bsAddWardrobeItem', arguments: { female: characterName, item },
       }, 'manual_wardrobe_item_add');
       closeWardrobeAddModal();
-      globalThis.toastr?.success?.(result.message, '[BS BioTracker]');
+      globalThis.toastr?.success?.(result.message, '[BioFusion]');
     } catch (error) {
       const message = String(error?.message || error);
       const status = document.getElementById('bs-bt-wardrobe-add-status');
       if (status) status.textContent = message;
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
     }
   });
   wardrobeList?.addEventListener('pointerdown', (event) => {
@@ -13646,14 +13646,14 @@ async function ensureModal(ctx) {
       try {
         settings = getSettings(ctx);
       } catch (error) {
-        console.error('[BS BioTracker] getSettings failed on theme switch, applying without persistence', error);
+        console.error('[BioFusion] getSettings failed on theme switch, applying without persistence', error);
       }
       if (settings) {
         settings.theme = nextTheme;
         try {
           saveSettings(ctx);
         } catch (error) {
-          console.error('[BS BioTracker] saveSettings failed on theme switch', error);
+          console.error('[BioFusion] saveSettings failed on theme switch', error);
         }
         applyTheme(settings);
       } else {
@@ -13668,14 +13668,14 @@ async function ensureModal(ctx) {
     try {
       settings = getSettings(ctx);
     } catch (error) {
-      console.error('[BS BioTracker] getSettings failed on iphone customization', error);
+      console.error('[BioFusion] getSettings failed on iphone customization', error);
       return;
     }
     mutate(settings);
     try {
       saveSettings(ctx);
     } catch (error) {
-      console.error('[BS BioTracker] saveSettings failed on iphone customization', error);
+      console.error('[BioFusion] saveSettings failed on iphone customization', error);
     }
     applyTheme(settings);
   };
@@ -13825,9 +13825,9 @@ async function ensureModal(ctx) {
       const nameInput = document.getElementById('bs-bt-api-profile-name');
       if (nameInput) nameInput.value = name;
       setConnectStatus('已切换配置组，需要时重新连接拉取模型');
-      globalThis.toastr?.success?.(`[BS BioTracker] 已套用配置组「${name}」`);
+      globalThis.toastr?.success?.(`[BioFusion] 已套用配置组「${name}」`);
     } catch (error) {
-      globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+      globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
     }
   });
   document.getElementById('bs-bt-api-profile-save')?.addEventListener('click', () => {
@@ -13840,15 +13840,15 @@ async function ensureModal(ctx) {
       saveApiProfile(settings, name);
       saveSettings(ctx);
       renderApiProfileSelect(settings, name);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已${exists ? '覆盖' : '保存'}配置组「${name}」`);
+      globalThis.toastr?.success?.(`[BioFusion] 已${exists ? '覆盖' : '保存'}配置组「${name}」`);
     } catch (error) {
-      globalThis.toastr?.warning?.(String(error?.message || error), '[BS BioTracker]');
+      globalThis.toastr?.warning?.(String(error?.message || error), '[BioFusion]');
     }
   });
   document.getElementById('bs-bt-api-profile-delete')?.addEventListener('click', () => {
     const name = String(document.getElementById('bs-bt-api-profile-select')?.value || document.getElementById('bs-bt-api-profile-name')?.value || '').trim();
     if (!name) {
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先选择要删除的配置组');
+      globalThis.toastr?.warning?.('[BioFusion] 请先选择要删除的配置组');
       return;
     }
     if (globalThis.confirm && !globalThis.confirm(`确定删除配置组「${name}」？当前连接设置不受影响。`)) return;
@@ -13857,9 +13857,9 @@ async function ensureModal(ctx) {
       deleteApiProfile(settings, name);
       saveSettings(ctx);
       renderApiProfileSelect(settings);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已删除配置组「${name}」`);
+      globalThis.toastr?.success?.(`[BioFusion] 已删除配置组「${name}」`);
     } catch (error) {
-      globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+      globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
     }
   });
   document.getElementById('bs-bt-model-list')?.addEventListener('change', (event) => {
@@ -13902,7 +13902,7 @@ async function ensureModal(ctx) {
     if (event.target?.id === 'bs-bt-api-format') {
       updateApiEndpointPreview();
       try { readSettingsFromForm(ctx); saveSettings(ctx); } catch {}
-      console.log('[BS BioTracker] apiFormat changed ->', normalizeApiFormat(event.target?.value));
+      console.log('[BioFusion] apiFormat changed ->', normalizeApiFormat(event.target?.value));
     }
     if (event.target?.id === 'bs-bt-host-fallback') {
       try { readSettingsFromForm(ctx); saveSettings(ctx); } catch {}
@@ -13917,7 +13917,7 @@ async function ensureModal(ctx) {
       ? resolveTrackerPresetName(selectedValue, true)
       : resolveTrackerPresetName(selectedValue, false);
     await renderPromptToggles(ctx, targetPresetName).catch((error) => {
-      console.error('[BS BioTracker] renderPromptToggles failed', error);
+      console.error('[BioFusion] renderPromptToggles failed', error);
     });
   });
   document.getElementById('bs-bt-refresh-presets')?.addEventListener('click', async (event) => {
@@ -13926,7 +13926,7 @@ async function ensureModal(ctx) {
     setButtonBusy(button, true, '刷新中...');
     try {
       await refreshTrackerPresetPage(ctx).catch((error) => {
-        console.error('[BS BioTracker] refreshTrackerPresetPage failed', error);
+        console.error('[BioFusion] refreshTrackerPresetPage failed', error);
       });
     } finally {
       setButtonBusy(button, false, '刷新预设列表');
@@ -13990,11 +13990,11 @@ async function ensureModal(ctx) {
       races: [...getRaceEncyclopediaList()],
       derivedTypes: [...DERIVED_ENCYCLOPEDIA_LIST],
     });
-    globalThis.toastr?.success?.('[BS BioTracker] 已将全部种族与衍生类型加入提示词名录');
+    globalThis.toastr?.success?.('[BioFusion] 已将全部种族与衍生类型加入提示词名录');
   }));
   document.getElementById('bs-bt-race-catalog-clear-all')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     await saveRaceCatalogSelection(ctx, { races: [], derivedTypes: [] });
-    globalThis.toastr?.success?.('[BS BioTracker] 已清空提示词名录勾选');
+    globalThis.toastr?.success?.('[BioFusion] 已清空提示词名录勾选');
   }));
   const applyWorldPreset = (mode) => runWorldSettingAction(ctx, async () => {
     const select = document.getElementById('bs-bt-world-preset-select');
@@ -14019,7 +14019,7 @@ async function ensureModal(ctx) {
     }
     await saveEncyclopediaPatch(ctx, patch);
     globalThis.toastr?.success?.(
-      `[BS BioTracker] 已${mode === 'append' ? '追加' : '套用'}「${preset.label}」：${nextSelection.races.length} 族、${nextSelection.derivedTypes.length} 衍生${syncDrugs ? `、${drugCount} 种药` : ''}。`,
+      `[BioFusion] 已${mode === 'append' ? '追加' : '套用'}「${preset.label}」：${nextSelection.races.length} 族、${nextSelection.derivedTypes.length} 衍生${syncDrugs ? `、${drugCount} 种药` : ''}。`,
     );
   });
   document.getElementById('bs-bt-world-preset-select')?.addEventListener('change', updateWorldPresetHints);
@@ -14034,7 +14034,7 @@ async function ensureModal(ctx) {
   document.getElementById('bs-bt-world-baseline-save')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     const value = document.getElementById('bs-bt-world-baseline-prompt')?.value || '';
     await saveWorldBaselinePrompt(ctx, value);
-    globalThis.toastr?.success?.('[BS BioTracker] 世界基准提示词已保存');
+    globalThis.toastr?.success?.('[BioFusion] 世界基准提示词已保存');
   }));
   document.getElementById('bs-bt-tracker-worldbook-mode')?.addEventListener('change', async () => {
     readSettingsFromForm(ctx);
@@ -14042,7 +14042,7 @@ async function ensureModal(ctx) {
     try {
       await refreshWorldbookFilterPage(ctx);
     } catch (error) {
-      console.error('[BS BioTracker] refreshWorldbookFilterPage after mode change failed', error);
+      console.error('[BioFusion] refreshWorldbookFilterPage after mode change failed', error);
     }
   });
   document.getElementById('bs-bt-worldbook-filter-input')?.addEventListener('change', async (event) => {
@@ -14052,7 +14052,7 @@ async function ensureModal(ctx) {
     try {
       await refreshWorldbookFilterPage(ctx);
     } catch (error) {
-      console.error('[BS BioTracker] refreshWorldbookFilterPage after filter change failed', error);
+      console.error('[BioFusion] refreshWorldbookFilterPage after filter change failed', error);
     }
   });
   document.querySelectorAll('#bs-bt-worldbook-scope-tabs [data-worldbook-scope-tab]').forEach((node) => {
@@ -14065,7 +14065,7 @@ async function ensureModal(ctx) {
     try {
       await refreshWorldbookFilterPage(ctx);
     } catch (error) {
-      console.error('[BS BioTracker] refreshWorldbookFilterPage after global filter change failed', error);
+      console.error('[BioFusion] refreshWorldbookFilterPage after global filter change failed', error);
     }
   });
   document.getElementById('bs-bt-worldbook-entry-search')?.addEventListener('input', (event) => {
@@ -14095,12 +14095,12 @@ async function ensureModal(ctx) {
   document.getElementById('bs-bt-derived-save-override')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     const name = selectedDerivedEncyclopedia;
     await saveDerivedTypeOverrideFromEditor(ctx);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已保存 ${name} 的衍生参数覆盖`);
+    globalThis.toastr?.success?.(`[BioFusion] 已保存 ${name} 的衍生参数覆盖`);
   }));
   document.getElementById('bs-bt-derived-reset-override')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     const name = selectedDerivedEncyclopedia;
     await resetDerivedTypeOverride(ctx);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已清除 ${name} 的当前范围覆盖`);
+    globalThis.toastr?.success?.(`[BioFusion] 已清除 ${name} 的当前范围覆盖`);
   }));
   document.getElementById('bs-bt-race-open-editor')?.addEventListener('click', () => {
     setEncyclopediaSubpage('race');
@@ -14120,11 +14120,11 @@ async function ensureModal(ctx) {
   });
   document.getElementById('bs-bt-race-save-override')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     await saveRacePhysiologyOverrideFromEditor(ctx, 'diff');
-    globalThis.toastr?.success?.(`[BS BioTracker] 已保存 ${selectedRaceEncyclopedia} 的种族参数覆盖`);
+    globalThis.toastr?.success?.(`[BioFusion] 已保存 ${selectedRaceEncyclopedia} 的种族参数覆盖`);
   }));
   document.getElementById('bs-bt-race-reset-override')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     await resetRacePhysiologyOverride(ctx);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已清除 ${selectedRaceEncyclopedia} 的当前范围覆盖`);
+    globalThis.toastr?.success?.(`[BioFusion] 已清除 ${selectedRaceEncyclopedia} 的当前范围覆盖`);
   }));
   document.getElementById('bs-bt-override-list')?.addEventListener('click', (event) => {
     const button = event.target?.closest?.('[data-override-name]');
@@ -14132,12 +14132,12 @@ async function ensureModal(ctx) {
     const name = String(button.dataset.overrideName || '');
     runWorldSettingAction(ctx, async () => {
       await clearOverrideEntry(ctx, String(button.dataset.overrideKind || 'race'), name);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已清除 ${name} 的当前范围覆写`);
+      globalThis.toastr?.success?.(`[BioFusion] 已清除 ${name} 的当前范围覆写`);
     });
   });
   document.getElementById('bs-bt-override-clear-all')?.addEventListener('click', () => runWorldSettingAction(ctx, async () => {
     await clearAllOverrideEntries(ctx);
-    globalThis.toastr?.success?.('[BS BioTracker] 已清除全部种族与衍生参数覆写');
+    globalThis.toastr?.success?.('[BioFusion] 已清除全部种族与衍生参数覆写');
   }));
   document.getElementById('bs-bt-connect')?.addEventListener('click', async () => {
     readSettingsFromForm(ctx);
@@ -14150,24 +14150,24 @@ async function ensureModal(ctx) {
     saveSettings(ctx);
     updateMainFlowPrompt(ctx);
     globalThis.toastr?.info?.(settings.enabled
-      ? '[BS BioTracker] 已启用：注入状态并追踪'
-      : '[BS BioTracker] 已停用：不注入状态、不追踪，资料保留');
+      ? '[BioFusion] 已启用：注入状态并追踪'
+      : '[BioFusion] 已停用：不注入状态、不追踪，资料保留');
   });
   document.getElementById('bs-bt-time-flow')?.addEventListener('change', (event) => {
     const settings = getSettings(ctx);
     settings.timeFlowEnabled = Boolean(event.currentTarget?.checked);
     saveSettings(ctx);
     globalThis.toastr?.info?.(settings.timeFlowEnabled
-      ? '[BS BioTracker] 时间恢复推进'
-      : '[BS BioTracker] 时间已冻结：追踪不再推进时间，其余照常结算');
+      ? '[BioFusion] 时间恢复推进'
+      : '[BioFusion] 时间已冻结：追踪不再推进时间，其余照常结算');
   });
   document.getElementById('bs-bt-auto-track')?.addEventListener('change', (event) => {
     const settings = getSettings(ctx);
     settings.autoTrackEnabled = Boolean(event.currentTarget?.checked);
     saveSettings(ctx);
     globalThis.toastr?.info?.(settings.autoTrackEnabled
-      ? '[BS BioTracker] 已开启自动追踪：AI 回复后自动分析'
-      : '[BS BioTracker] 已关闭自动追踪：只在手动分析时追踪，状态注入照常');
+      ? '[BioFusion] 已开启自动追踪：AI 回复后自动分析'
+      : '[BioFusion] 已关闭自动追踪：只在手动分析时追踪，状态注入照常');
   });
   // 修改后重追判断：追踪页勾选后显示入口，接口设置在单开的一页，各栏改完即存
   document.getElementById('bs-bt-edit-gate-back')?.addEventListener('click', () => setView('track-list'));
@@ -14249,7 +14249,7 @@ async function ensureModal(ctx) {
   document.getElementById('bs-bt-open-api-log')?.addEventListener('click', () => openApiLogViewer());
   document.getElementById('bs-bt-save')?.addEventListener('click', () => {
     readSettingsFromForm(ctx);
-    globalThis.toastr?.success?.('[BS BioTracker] 设置已保存');
+    globalThis.toastr?.success?.('[BioFusion] 设置已保存');
   });
   document.getElementById('bs-bt-womb-animation')?.addEventListener('change', (event) => {
     syncStaticMotionClass(Boolean(event.currentTarget?.checked));
@@ -14263,11 +14263,11 @@ async function ensureModal(ctx) {
       syncWorldbookFilterInput(ctx);
       const mode = normalizeWorldbookMode(getSettings(ctx).trackerWorldbookMode);
       globalThis.toastr?.success?.(mode === 'allowlist_all'
-        ? '[BS BioTracker] 已清空角色可参考条目文本框'
-        : '[BS BioTracker] 已清空角色可排除条目文本框');
+        ? '[BioFusion] 已清空角色可参考条目文本框'
+        : '[BioFusion] 已清空角色可排除条目文本框');
     } catch (error) {
-      console.error('[BS BioTracker] clearCurrentWorldbookExcludeSelections failed', error);
-      globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+      console.error('[BioFusion] clearCurrentWorldbookExcludeSelections failed', error);
+      globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
     }
   });
   document.getElementById('bs-bt-global-worldbook-clear-all')?.addEventListener('click', async () => {
@@ -14276,11 +14276,11 @@ async function ensureModal(ctx) {
       syncWorldbookFilterInput(ctx);
       const mode = normalizeWorldbookMode(getSettings(ctx).trackerWorldbookMode);
       globalThis.toastr?.success?.(mode === 'allowlist_all'
-        ? '[BS BioTracker] 已清空全域可参考条目文本框'
-        : '[BS BioTracker] 已清空全域可排除条目文本框');
+        ? '[BioFusion] 已清空全域可参考条目文本框'
+        : '[BioFusion] 已清空全域可排除条目文本框');
     } catch (error) {
-      console.error('[BS BioTracker] clearCurrentGlobalWorldbookSelections failed', error);
-      globalThis.toastr?.error?.(String(error?.message || error), '[BS BioTracker]');
+      console.error('[BioFusion] clearCurrentGlobalWorldbookSelections failed', error);
+      globalThis.toastr?.error?.(String(error?.message || error), '[BioFusion]');
     }
   });
   document.querySelectorAll('#bs-bt-register-tabs [data-register-tab]').forEach((node) => {
@@ -14444,13 +14444,13 @@ async function ensureModal(ctx) {
   document.getElementById('bs-bt-diary-apply')?.addEventListener('click', () => applyRegistryDiary(ctx));
   document.getElementById('bs-bt-breeding-inference-run')?.addEventListener('click', async () => {
     if (isRegistryOperationPending('inference')) {
-      globalThis.toastr?.info?.('[BS BioTracker] 繁育推演正在进行中，请等待完成');
+      globalThis.toastr?.info?.('[BioFusion] 繁育推演正在进行中，请等待完成');
       return;
     }
     const values = { ...getRegisterFormValues(), customNotes: '', skillPrompt: '' };
     if (!values.targetName) {
       setBreedingInferenceStatus('请先输入要推演的角色名。', true);
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先输入角色名');
+      globalThis.toastr?.warning?.('[BioFusion] 请先输入角色名');
       return;
     }
     readSettingsFromForm(ctx);
@@ -14471,10 +14471,10 @@ async function ensureModal(ctx) {
       registryInferenceResultName = values.targetName;
       setBreedingInferenceEditor(formatBreedingInferencePreview(result));
       setBreedingInferenceStatus('推演完成。可以直接在上方 JSON 文本框微调，再注册或套用。');
-      globalThis.toastr?.success?.(`[BS BioTracker] 已完成 ${values.targetName} 的繁育推演`);
+      globalThis.toastr?.success?.(`[BioFusion] 已完成 ${values.targetName} 的繁育推演`);
     } catch (error) {
       registryBreedingInferenceDraft = null;
-      console.error('[BS BioTracker] runRegistryBreedingInference failed', error);
+      console.error('[BioFusion] runRegistryBreedingInference failed', error);
       const message = String(error?.message || error);
       // 失败后编辑器要回到空态，不能留下任何看似「本次结果」的内容
       setBreedingInferenceEditor('尚未执行繁育推演。直接注册不会生成繁育心理人设。');
@@ -14493,17 +14493,17 @@ async function ensureModal(ctx) {
     } catch (error) {
       const message = String(error?.message || error);
       setBreedingInferenceStatus(message, true);
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
       return;
     }
     if (!values.targetName) {
       setBreedingInferenceStatus('请先输入要套用推演的角色名。', true);
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先输入角色名');
+      globalThis.toastr?.warning?.('[BioFusion] 请先输入角色名');
       return;
     }
     if (!breedingInference) {
       setBreedingInferenceStatus('没有可套用的繁育推演，或当前角色名／种族／额外推演提示已和推演时不同。', true);
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先为当前输入执行繁育推演');
+      globalThis.toastr?.warning?.('[BioFusion] 请先为当前输入执行繁育推演');
       return;
     }
     const settings = getSettings(ctx);
@@ -14511,7 +14511,7 @@ async function ensureModal(ctx) {
     if (!chatState.characters?.[values.targetName]) {
       setBreedingInferenceStatus(`尚未找到已注册角色：${values.targetName}。若这是新角色，请切到“注册”分頁按“注册当前角色”；注册会自动套用这份推演。`, true);
       setRegisterTab('registry');
-      globalThis.toastr?.info?.('[BS BioTracker] 新角色请用注册分頁套用推演');
+      globalThis.toastr?.info?.('[BioFusion] 新角色请用注册分頁套用推演');
       return;
     }
     try {
@@ -14523,12 +14523,12 @@ async function ensureModal(ctx) {
       renderFullStatePage(ctx);
       updateMainFlowPrompt(ctx);
       setBreedingInferenceStatus(`已套用到：${character.name}`);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已套用 ${character.name} 的繁育推演`);
+      globalThis.toastr?.success?.(`[BioFusion] 已套用 ${character.name} 的繁育推演`);
     } catch (error) {
-      console.error('[BS BioTracker] applyRegistryBreedingInference failed', error);
+      console.error('[BioFusion] applyRegistryBreedingInference failed', error);
       const message = String(error?.message || error);
       setBreedingInferenceStatus(message, true);
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
     }
   });
   // 勾了才展开该项的设定，收起来时六项就只是一份可读的清单
@@ -14544,19 +14544,19 @@ async function ensureModal(ctx) {
   const registerFromForm = async ({ bundle = false, bodyOnly = false } = {}) => {
     // 注册没有节流会重复发送：小手机关掉再打开时按钮看似可点，实际上上一轮还在跑
     if (isRegistryOperationPending('register') || isRegistryOperationPending('registerBundle')) {
-      globalThis.toastr?.info?.('[BS BioTracker] 注册请求正在进行中，请等待完成');
+      globalThis.toastr?.info?.('[BioFusion] 注册请求正在进行中，请等待完成');
       return;
     }
     const { targetName, declaredRace, customNotes, initialCognitionRecords, sourceChild, specialFetus, useGestationModifier, gestationModifierMultiplier, sheathOffset, outletLayout, pouch, spermStorage, eggQuality, birthday, bodyOverrides } = getRegisterFormValues();
     if (specialFetus?.error) {
       setRegisterStatus(specialFetus.error, true);
-      globalThis.toastr?.warning?.(specialFetus.error, '[BS BioTracker]');
+      globalThis.toastr?.warning?.(specialFetus.error, '[BioFusion]');
       return;
     }
     const specialFetusRequest = specialFetus?.request || null;
     if (!targetName) {
       setRegisterStatus('请先输入要注册的角色名。', true);
-      globalThis.toastr?.warning?.('[BS BioTracker] 请先输入角色名');
+      globalThis.toastr?.warning?.('[BioFusion] 请先输入角色名');
       return;
     }
     readSettingsFromForm(ctx);
@@ -14567,7 +14567,7 @@ async function ensureModal(ctx) {
     } catch (error) {
       const message = String(error?.message || error);
       setRegisterStatus(message, true);
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
       return;
     }
     if (bodyOnly && !getChatState(ctx, getSettings(ctx))?.characters?.[targetName]?.initialized) {
@@ -14610,9 +14610,9 @@ async function ensureModal(ctx) {
         bundleNote || (followupPages.length ? `可到${followupPages.join('、')}继续设定。` : ''),
         missingSpecial,
       ].filter(Boolean).join(' '));
-      globalThis.toastr?.success?.(`[BS BioTracker] 已注册 ${character.name}`);
+      globalThis.toastr?.success?.(`[BioFusion] 已注册 ${character.name}`);
     } catch (error) {
-      console.error('[BS BioTracker] runRegistry failed', error);
+      console.error('[BioFusion] runRegistry failed', error);
       const message = String(error?.message || error);
       setRegisterStatus(message, true);
       toastOperationFailure(error);
@@ -14668,7 +14668,7 @@ async function ensureModal(ctx) {
       const subtype = String(racePaletteState.subtype || '').trim();
       const raceTag = raceName ? `${raceName}${subtype ? `-${subtype}` : ''}` : '';
       if (!raceTag) {
-        globalThis.toastr?.warning?.('[BS BioTracker] 请先选择种族');
+        globalThis.toastr?.warning?.('[BioFusion] 请先选择种族');
         return;
       }
       appendRacePaletteTag(racePaletteState, raceTag);
@@ -14685,7 +14685,7 @@ async function ensureModal(ctx) {
     if (action === 'confirm') {
       const descriptor = buildRacePaletteDescriptor(racePaletteState);
       if (!descriptor) {
-        globalThis.toastr?.warning?.('[BS BioTracker] 请先加入至少一个种族 tag');
+        globalThis.toastr?.warning?.('[BioFusion] 请先加入至少一个种族 tag');
         return;
       }
       const input = document.getElementById('bs-bt-register-race');
@@ -14711,20 +14711,20 @@ async function ensureModal(ctx) {
     const button = event.currentTarget;
     if (button.disabled) return;
     if (!getSettings(ctx).enabled) {
-      globalThis.toastr?.warning?.('[BS BioTracker] 已停用（系统页总开关），不会分析');
+      globalThis.toastr?.warning?.('[BioFusion] 已停用（系统页总开关），不会分析');
       return;
     }
     try {
       setButtonBusy(button, true, '分析请求发送中...');
-      globalThis.toastr?.info?.('[BS BioTracker] 开始手动发送分析请求...');
+      globalThis.toastr?.info?.('[BioFusion] 开始手动发送分析请求...');
       readSettingsFromForm(ctx);
       const result = await runTracker(ctx, trackerDeps, 'manual');
       if (result?.skipped && result.reason === 'already_running') {
-        globalThis.toastr?.info?.('[BS BioTracker] 已有一轮追踪正在执行，本次未重复发送');
+        globalThis.toastr?.info?.('[BioFusion] 已有一轮追踪正在执行，本次未重复发送');
       } else if (result?.skipped && result.reason === 'empty_chat') {
-        globalThis.toastr?.warning?.('[BS BioTracker] 当前对话没有可分析的消息');
+        globalThis.toastr?.warning?.('[BioFusion] 当前对话没有可分析的消息');
       } else if (result?.skipped && result.reason === 'no_registered_targets') {
-        globalThis.toastr?.warning?.('[BS BioTracker] 尚无已注册角色，无法发送追踪请求');
+        globalThis.toastr?.warning?.('[BioFusion] 尚无已注册角色，无法发送追踪请求');
       }
     } finally {
       setButtonBusy(button, false, '立即分析当前对话');
@@ -14755,11 +14755,11 @@ async function ensureModal(ctx) {
       updateMainFlowPrompt(ctx);
       const name = String(child?.name || '').trim() || '该孩子';
       setChildMoveStatus(`已把 ${name} 搬到 ${target} 名下。`);
-      globalThis.toastr?.success?.(`[BS BioTracker] 已把孩子搬给 ${target}`);
+      globalThis.toastr?.success?.(`[BioFusion] 已把孩子搬给 ${target}`);
     } catch (error) {
       const message = String(error?.message || error);
       setChildMoveStatus(message, true);
-      globalThis.toastr?.error?.(message, '[BS BioTracker]');
+      globalThis.toastr?.error?.(message, '[BioFusion]');
     }
   });
   document.getElementById('bs-bt-full-state-confirm-yes')?.addEventListener('click', async () => {
@@ -14781,21 +14781,21 @@ async function ensureModal(ctx) {
     try {
       await saveSettingsNow(ctx);
     } catch (error) {
-      console.error('[BS BioTracker] 清除当前聊天状态保存失败', error);
+      console.error('[BioFusion] 清除当前聊天状态保存失败', error);
       settings.chatStates[chatKey] = previousChatState;
       saveSettings(ctx);
       renderStatusPanel(ctx);
       renderFullStatePage(ctx);
       updateMainFlowPrompt(ctx);
       setRegisterStatus('清除失败，原状态已恢复。', true);
-      globalThis.toastr?.error?.('[BS BioTracker] 清除失败，原状态已恢复，请稍后重试');
+      globalThis.toastr?.error?.('[BioFusion] 清除失败，原状态已恢复，请稍后重试');
       return;
     }
     renderStatusPanel(ctx);
     renderFullStatePage(ctx);
     updateMainFlowPrompt(ctx);
     setRegisterStatus('当前聊天状态已清除。');
-    globalThis.toastr?.success?.('[BS BioTracker] 当前聊天状态已清除');
+    globalThis.toastr?.success?.('[BioFusion] 当前聊天状态已清除');
   });
   const clearAllChatsButton = document.getElementById('bs-bt-clear-all-chats');
   const clearAllChatsRow = clearAllChatsButton?.closest('.bs-bt-action-row');
@@ -14809,11 +14809,11 @@ async function ensureModal(ctx) {
         settings.chatStates = {};
         saveSettings(ctx);
       }
-      globalThis.toastr?.info?.('[BS BioTracker] 没有可清除的聊天追踪状态');
+      globalThis.toastr?.info?.('[BioFusion] 没有可清除的聊天追踪状态');
       return;
     }
     const confirmed = globalThis.confirm?.(
-      `[BS BioTracker] 确定清空全部 ${chatCount} 个聊天的追踪状态吗？\n\n角色状态、快照、日记与累计时间都会删除，且无法复原。设置与种族参数不会被清除。`,
+      `[BioFusion] 确定清空全部 ${chatCount} 个聊天的追踪状态吗？\n\n角色状态、快照、日记与累计时间都会删除，且无法复原。设置与种族参数不会被清除。`,
     );
     if (!confirmed) return;
     settings.chatStates = {};
@@ -14825,7 +14825,7 @@ async function ensureModal(ctx) {
     renderFullStatePage(ctx);
     updateMainFlowPrompt(ctx);
     setRegisterStatus(`已清空全部 ${chatCount} 个聊天的 BioTracker 追踪状态。`);
-    globalThis.toastr?.success?.(`[BS BioTracker] 已清空全部 ${chatCount} 个聊天的追踪状态`);
+    globalThis.toastr?.success?.(`[BioFusion] 已清空全部 ${chatCount} 个聊天的追踪状态`);
   });
   document.getElementById('bs-bt-close')?.addEventListener('click', () => {
     if (racePaletteState.isOpen) closeRacePalettePopover();
@@ -14895,7 +14895,7 @@ function cleanupOrphanedChatStateByKey(ctx, chatKey, reason = 'chat_deleted') {
     updateMainFlowPrompt(ctx);
     setRegisterStatus('当前聊天对应的 BioTracker 状态已随聊天删除清理。');
   }
-  console.info(`[BS BioTracker] cleaned orphaned chat state: ${normalizedKey} (${reason})`);
+  console.info(`[BioFusion] cleaned orphaned chat state: ${normalizedKey} (${reason})`);
   return true;
 }
 
@@ -14910,7 +14910,7 @@ function tryInheritForkedChatState(ctx, reason = 'chat_changed') {
   renderStatusPanel(ctx);
   renderFullStatePage(ctx);
   updateMainFlowPrompt(ctx);
-  console.info(`[BS BioTracker] inherited chat state from ${result.fromChatKey} to ${getChatKey(ctx)} (${reason})`);
+  console.info(`[BioFusion] inherited chat state from ${result.fromChatKey} to ${getChatKey(ctx)} (${reason})`);
   return result;
 }
 
@@ -14930,7 +14930,7 @@ function executeTimeLapse(ctx, args) {
   }, { diaryEnabled: isDiarySystemEnabled(settings) });
 
   if (!result?.applied) {
-    const msg = result?.message || '[BS BioTracker] 时间流逝执行失败';
+    const msg = result?.message || '[BioFusion] 时间流逝执行失败';
     globalThis.toastr?.warning?.(msg);
     if (elStatus) elStatus.innerText = msg;
     return;
@@ -14942,7 +14942,7 @@ function executeTimeLapse(ctx, args) {
   if (typeof renderFullStatePage === 'function') renderFullStatePage(ctx);
   if (typeof updateMainFlowPrompt === 'function') updateMainFlowPrompt(ctx);
 
-  globalThis.toastr?.success?.('[BS BioTracker] 已推进所有角色的生理时间');
+  globalThis.toastr?.success?.('[BioFusion] 已推进所有角色的生理时间');
 
   const timeStr = [];
   if (args.year) timeStr.push(`${args.year}年`);
@@ -14988,7 +14988,7 @@ function createManualMenuItem(ctx) {
 function ensureManualMenuItem(ctx, retries = 20) {
   if (createManualMenuItem(ctx)) return;
   if (retries <= 0) {
-    console.warn('[BS BioTracker] 未找到 #extensionsMenu，无法插入菜单项。');
+    console.warn('[BioFusion] 未找到 #extensionsMenu，无法插入菜单项。');
     return;
   }
   setTimeout(() => ensureManualMenuItem(ctx, retries - 1), 500);
@@ -15035,7 +15035,7 @@ async function registerMenuItem(ctx) {
     try {
       await tauriReady;
     } catch (error) {
-      console.warn('[BS BioTracker] 等待 TauriTavern 宿主就绪失败。', error);
+      console.warn('[BioFusion] 等待 TauriTavern 宿主就绪失败。', error);
     }
   }
   let registered = false;
@@ -15047,7 +15047,7 @@ async function registerMenuItem(ctx) {
         onClick: () => toggleModal(ctx),
     });
   } catch (error) {
-    console.warn('[BS BioTracker] host 菜单注册失败，改用手动注入。', error);
+    console.warn('[BioFusion] host 菜单注册失败，改用手动注入。', error);
   }
   if (!registered) ensureManualMenuItem(ctx);
 }
@@ -15063,10 +15063,10 @@ async function hydrateChatStateSafely(ctx) {
   } catch (error) {
     const message = String(error?.message || error);
     if (getHostKind() === 'tauritavern' && /failed to resolve active character id/i.test(message)) {
-      console.warn('[BS BioTracker] 当前没有活动角色；将在进入聊天后加载追踪状态。');
+      console.warn('[BioFusion] 当前没有活动角色；将在进入聊天后加载追踪状态。');
       return;
     }
-    console.warn('[BS BioTracker] 载入聊天追踪状态失败，稍后重试。', error);
+    console.warn('[BioFusion] 载入聊天追踪状态失败，稍后重试。', error);
   }
 }
 
@@ -15088,7 +15088,7 @@ async function syncCurrentChatBaseline(ctx) {
     getChatState(ctx, getSettings(ctx));
     markChatStatesSynced(ctx, [chatKey]);
   } catch (error) {
-    console.warn('[BS BioTracker] unable to record chat state baseline', error);
+    console.warn('[BioFusion] unable to record chat state baseline', error);
   }
 }
 
@@ -15137,7 +15137,7 @@ function installVariableIsolation(ctx) {
   const strip = (messages) => {
     if (!isMvuExtraAnalysisInFlight()) return;
     const removed = stripBioTrackerInjection(messages);
-    if (removed > 0) console.debug('[BS BioTracker] removed the tracker state from an MVU extra-analysis request');
+    if (removed > 0) console.debug('[BioFusion] removed the tracker state from an MVU extra-analysis request');
   };
   if (types.CHAT_COMPLETION_PROMPT_READY) {
     source.on(types.CHAT_COMPLETION_PROMPT_READY, (data) => { if (!data?.dryRun) strip(data?.chat); });
@@ -15379,7 +15379,7 @@ globalThis[APP_READY_HANDLER_KEY] = replaceHostEventSubscription(
 function scheduleBootstrapFallback(retries = 60) {
   const attempt = () => {
     bootstrap()
-      .catch((error) => console.error('[BS BioTracker] bootstrap failed', error))
+      .catch((error) => console.error('[BioFusion] bootstrap failed', error))
       .finally(() => {
         if (!globalThis[BOOTSTRAP_RUNTIME_KEY] && retries > 0) {
           retries -= 1;

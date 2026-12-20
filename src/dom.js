@@ -300,7 +300,7 @@ export function dropdown(value, options, onChange, opts = {}) {
                     current = [v, l];
                     valueEl.textContent = l;
                     closeMenu();
-                    try { onChange?.(v); } catch (err) { console.error('[Bodycord] dropdown onChange 出错', err); }
+                    try { onChange?.(v); } catch (err) { console.error('[BioFusion] dropdown onChange 出错', err); }
                 },
             }));
         }
@@ -577,7 +577,7 @@ function escGuard(e) {
     if (dd) { e.preventDefault(); e.stopPropagation(); dd.click(); return; }
     e.preventDefault();
     e.stopPropagation();
-    try { modalStack[modalStack.length - 1].close(); } catch (err) { console.warn('[Bodycord] ESC 关弹窗出错', err); }
+    try { modalStack[modalStack.length - 1].close(); } catch (err) { console.warn('[BioFusion] ESC 关弹窗出错', err); }
 }
 
 /**
@@ -619,7 +619,7 @@ export function modal({ title, build, onSave, onDelete, onClose, width = 720, he
         try {
             if (prevActive && prevActive.isConnected && typeof prevActive.focus === 'function') prevActive.focus();
         } catch { /* 忽略 */ }
-        try { onClose?.(); } catch (e) { console.warn('[Bodycord] 弹窗关闭回调出错', e); }
+        try { onClose?.(); } catch (e) { console.warn('[BioFusion] 弹窗关闭回调出错', e); }
     };
     entry.close = close;
     modalStack.push(entry);

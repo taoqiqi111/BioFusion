@@ -232,7 +232,7 @@ export async function readBoundEntries(binds) {
         try {
             const fn = getCtx()?.loadWorldInfo;
             if (typeof fn === 'function') data = await fn(book);
-        } catch (e) { console.warn('[Bodycord] 读世界书失败：' + book, e); }
+        } catch (e) { console.warn('[BioFusion] 读世界书失败：' + book, e); }
         const bag = data && data.entries && typeof data.entries === 'object' ? data.entries : null;
         for (const b of items) {
             if (!bag) { missing.push({ ...b, why: '找不到这本书' }); continue; }

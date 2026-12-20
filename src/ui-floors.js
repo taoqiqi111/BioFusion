@@ -821,7 +821,7 @@ export function mountFloors(ctx) {
     //   以前先 `bound = true` 再判断 ⇒ 第一次调用没拿到 eventSource 的话，
     //   以后就算拿到了也**永远不会绑**那 7 个事件（只剩 resize / visibilitychange 补画）✗
     if (!es || !et) {
-        console.warn('[Bodycord] 拿不到酒馆事件系统，楼层面板改成按需重画');
+        console.warn('[BioFusion] 拿不到酒馆事件系统，楼层面板改成按需重画');
         schedulePaint();
         return;
     }

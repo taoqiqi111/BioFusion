@@ -142,13 +142,13 @@ export function startDisabledWatch(everyMs = 2000) {
             try { cleanStaleScriptInjects(); } catch { /* 忽略 */ }
             if (!_wasDisabled) {
                 _wasDisabled = true;
-                console.log('[Bodycord] 检测到插件已被关掉（扩展开关）—— 注入已清除、界面已收起');
+                console.log('[BioFusion] 检测到插件已被关掉（扩展开关）—— 注入已清除、界面已收起');
             }
         } else if (_wasDisabled) {
             _wasDisabled = false;
             // ★ 把 hideUI 收掉的界面**放回来**（不刷新页面也能继续用 ✓）
             try { restoreUI(); } catch { /* 忽略 */ }
-            console.log('[Bodycord] 插件已重新启用');
+            console.log('[BioFusion] 插件已重新启用');
         }
     }, everyMs);
 }
@@ -159,9 +159,9 @@ export function onDisable() {
         // setPrompt(key, '') —— 酒馆侧 getAllExtensionPrompts() 里
         // `if (!value) continue`，空值等于完全不注入、不占 token。
         clearInjection();
-        console.log('[Bodycord] 已被禁用，注入已清除 —— 不会再有内容插进提示词');
+        console.log('[BioFusion] 已被禁用，注入已清除 —— 不会再有内容插进提示词');
     } catch (e) {
-        console.warn('[Bodycord] 禁用时清理注入失败', e);
+        console.warn('[BioFusion] 禁用时清理注入失败', e);
     }
     hideUI();
 }

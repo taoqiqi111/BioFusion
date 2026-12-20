@@ -446,7 +446,7 @@ function disableHostProxyForSession(status, responseText) {
   globalThis[HOST_PROXY_DISABLED_KEY] = true;
   const isCsrf = /csrf/i.test(String(responseText || ''));
   console.warn(
-    `[BS BioTracker] 宿主代理返回 ${status}${isCsrf ? '（CSRF token 无效）' : ''}，本次工作阶段改走直连。`
+    `[BioFusion] 宿主代理返回 ${status}${isCsrf ? '（CSRF token 无效）' : ''}，本次工作阶段改走直连。`
     + (isCsrf ? ' 硬重整页面（Ctrl+Shift+R）可恢复代理；在此之前不会再打代理，避免 ST 后端持续记录 ForbiddenError。' : ''),
   );
 }
@@ -635,7 +635,7 @@ async function fetchText(url, options = {}) {
   const previous = headers['X-CSRF-Token'];
   const token = await refreshHostCsrfToken();
   if (!token || token === previous) return first;
-  console.warn('[BS BioTracker] 酒馆回报 CSRF token 无效，已重新领取 token 并重送一次。若酒馆其他功能也出现 403，请重新整理页面。');
+  console.warn('[BioFusion] 酒馆回报 CSRF token 无效，已重新领取 token 并重送一次。若酒馆其他功能也出现 403，请重新整理页面。');
   return fetchTextOnce(url, { ...options, headers: { ...headers, 'X-CSRF-Token': token } });
 }
 
@@ -860,11 +860,11 @@ async function withGlobalApiRetries(task, options = {}) {
       lastError = error;
       if (isNonRetriableApiError(error) || attempt >= maxRetries) break;
       const delay = 1000 * (attempt + 1);
-      console.warn(`[BS BioTracker] ${label} 第 ${attempt + 1}/${totalTries} 次失败，将在 ${delay}ms 后重试`, error);
+      console.warn(`[BioFusion] ${label} 第 ${attempt + 1}/${totalTries} 次失败，将在 ${delay}ms 后重试`, error);
       try {
         // 附上失败原因的第一行：只写「第几次失败」时，使用者与作者都看不出是金钥、额度、模型名还是中转的问题
         const reason = String(error?.message || error || '').split('\n')[0].trim().slice(0, 120);
-        globalThis.toastr?.warning?.(`${label} 第 ${attempt + 1}/${totalTries} 次失败，${Math.round(delay / 1000)}s 后重试${reason ? `：${reason}` : ''}`, '[BS BioTracker]');
+        globalThis.toastr?.warning?.(`${label} 第 ${attempt + 1}/${totalTries} 次失败，${Math.round(delay / 1000)}s 后重试${reason ? `：${reason}` : ''}`, '[BioFusion]');
       } catch {}
       await sleepMs(delay, overallSignal);
     }
@@ -1053,7 +1053,7 @@ function buildPayloadWithMainflowCopy(payload, settings = null) {
   const filteredSystemMessages = capped.system;
   const trimmedMessages = capped.chat;
   if (capped.droppedMessages > 0 || capped.truncatedChars > 0) {
-    const notice = `[BS BioTracker] 主线复制超过字数上限（${charLimit} 字），已略去 ${capped.droppedMessages} 则较旧的讯息、截断 ${capped.truncatedChars} 字；可在系统页调整上限`;
+    const notice = `[BioFusion] 主线复制超过字数上限（${charLimit} 字），已略去 ${capped.droppedMessages} 则较旧的讯息、截断 ${capped.truncatedChars} 字；可在系统页调整上限`;
     console.warn(notice);
     globalThis.toastr?.warning?.(notice);
   }
@@ -1200,7 +1200,7 @@ async function getResolvedPreset(settings) {
     if (!preset || typeof preset !== 'object') return null;
     return { presetName, preset };
   } catch (error) {
-    console.warn('[BS BioTracker] failed to resolve ST preset', error);
+    console.warn('[BioFusion] failed to resolve ST preset', error);
     return null;
   }
 }
@@ -1801,7 +1801,7 @@ async function requestChatCompletion(apiBase, settings, body, runContext = {}) {
   const logApiDebug = (phase, details = {}) => {
     if (!globalThis.__bs_biotracker_debug_api__) return;
     try {
-      const label = `[BS BioTracker][API debug] ${phase}`;
+      const label = `[BioFusion][API debug] ${phase}`;
       if (typeof console.groupCollapsed === 'function') console.groupCollapsed(label);
       else console.log(label);
       Object.entries(details).forEach(([key, value]) => console.log(key, value));
@@ -2086,7 +2086,7 @@ async function requestChatCompletion(apiBase, settings, body, runContext = {}) {
     errorText = response.ok ? '' : responseText;
     if (response.ok) {
       rememberInSession(responseFormatRejected, getModelSessionKey(apiBase, result.format, body.model));
-      console.warn(`[BS BioTracker] 渠道不接受 response_format，本次会话里 ${body.model} 的格式化输出改用原生聊天消息`);
+      console.warn(`[BioFusion] 渠道不接受 response_format，本次会话里 ${body.model} 的格式化输出改用原生聊天消息`);
     } else if (response.status === 400) {
       const fallbackBody = stripTemperatureField(settings, {
         model: body.model,
@@ -2142,7 +2142,7 @@ async function requestChatCompletion(apiBase, settings, body, runContext = {}) {
       if (!parsed) {
         throw new Error(`回应是串流（SSE）格式，无法拼回完整回应：${sanitizeErrorText(responseText)}。${isGeminiGenerateContent ? '这个渠道把非串流请求也回成了串流，且内容拼不回来。' : '请在中转设定里关掉这个模型的强制串流。'}`);
       }
-      console.warn('[BS BioTracker] 回应是串流（SSE），已拼回完整回应');
+      console.warn('[BioFusion] 回应是串流（SSE），已拼回完整回应');
     } else {
       parsed = JSON.parse(responseText);
     }
@@ -2197,7 +2197,7 @@ function disableMakersuiteForSession(status, responseText) {
     ? '（看起来是 CSRF 或来源拦截：硬重整页面 Ctrl+Shift+R 后可恢复）'
     : '';
   console.warn(
-    `[BS BioTracker] 酒馆后端代发 Google AI Studio 返回 ${status}${hint}，本次工作阶段改走浏览器直连原生协议。`,
+    `[BioFusion] 酒馆后端代发 Google AI Studio 返回 ${status}${hint}，本次工作阶段改走浏览器直连原生协议。`,
   );
 }
 
@@ -2390,7 +2390,7 @@ export async function fetchModelList(settings) {
         ({ response, responseText } = await requestHostProxyModelList(apiBase, settings));
       } catch (error) {
         proxyError = error;
-        console.warn('[BS BioTracker] host proxy model list failed, trying direct', error);
+        console.warn('[BioFusion] host proxy model list failed, trying direct', error);
       }
       if (proxyError || (!response.ok && shouldFallbackFromHostProxy(responseText, response.status))) {
         transport = proxyError ? 'direct-after-proxy-error' : `direct-after-proxy-${response.status}`;
@@ -2482,7 +2482,7 @@ async function buildPresetEnvelope(settings, baseSystemPrompt, payloadText) {
     const sampling = buildPresetSamplingBodyFromPreset(preset);
     return { presetName, messages, sampling };
   } catch (error) {
-    console.warn('[BS BioTracker] failed to build preset envelope', error);
+    console.warn('[BioFusion] failed to build preset envelope', error);
     return null;
   }
 }
@@ -2649,19 +2649,19 @@ async function tryHostFallback({ settings, systemPrompt, payloadText, originalEr
   try {
     noteApiLogCall(log, '主连接失败，改用酒馆设定兜底');
     const result = await runHostGeneration({ systemPrompt, payloadText, log });
-    console.warn('[BS BioTracker] 主连接失败，已改用酒馆设定完成这次请求', originalError);
+    console.warn('[BioFusion] 主连接失败，已改用酒馆设定完成这次请求', originalError);
     if (!hostFallbackNotified) {
       hostFallbackNotified = true;
       try {
         globalThis.toastr?.warning?.(
           '主连接的 API 请求失败，这次改用「跟随酒馆设定」完成；频繁出现请检查 API 配置。',
-          '[BS BioTracker]',
+          '[BioFusion]',
         );
       } catch {}
     }
     return result;
   } catch (fallbackError) {
-    console.warn('[BS BioTracker] 改用酒馆设定兜底也没成功', fallbackError);
+    console.warn('[BioFusion] 改用酒馆设定兜底也没成功', fallbackError);
     return null;
   }
 }
@@ -2852,7 +2852,7 @@ async function callOpenAICompatibleCore(settings, payload, systemPrompt = DEFAUL
           if (!isNativeToolRejection(error)) throw error;
           nativeFallback = 'rejected';
           noteApiLogCall(log, `带工具调用的请求被上游拒绝（HTTP ${error?.status}），改用文本 JSON`);
-          console.warn('[BS BioTracker] 带工具调用的请求被上游拒绝，这次改用文本 JSON', error);
+          console.warn('[BioFusion] 带工具调用的请求被上游拒绝，这次改用文本 JSON', error);
         }
         if (nativeData) {
           const native = nativePlan.read(nativeData);
@@ -2861,11 +2861,11 @@ async function callOpenAICompatibleCore(settings, payload, systemPrompt = DEFAUL
             // 调用没发完（追踪没交检查清单）：不用这份残缺结果，改发文本请求
             nativeFallback = 'incomplete';
             noteApiLogCall(log, `模型的工具调用没发完（${native.toolCalls?.length || 0} 个调用，没交检查清单），改用文本 JSON`);
-            console.warn('[BS BioTracker] 模型的工具调用没发完（没交检查清单），这次改用文本 JSON', native.toolCalls);
+            console.warn('[BioFusion] 模型的工具调用没发完（没交检查清单），这次改用文本 JSON', native.toolCalls);
           } else if (native?.invalid) {
             // 有工具参数解析不了：整批不用，改发文本请求。多半是偶发的截断或转义错误，不记住
             noteApiLogCall(log, `工具参数解析不了（${(native.toolCalls || []).join('、')}），改用文本 JSON`);
-            console.warn('[BS BioTracker] 工具调用的参数解析不了，这次改用文本 JSON', native.toolCalls);
+            console.warn('[BioFusion] 工具调用的参数解析不了，这次改用文本 JSON', native.toolCalls);
           } else {
             // 模型没用工具，但正文里照文本协议写了 JSON：直接采用
             const nativeContent = extractReplyJson(nativeData).parsed;
@@ -2880,7 +2880,7 @@ async function callOpenAICompatibleCore(settings, payload, systemPrompt = DEFAUL
       if (nativeFallback && !isNativeToolsDisabled(sessionKey, flow)) {
         rememberNativeToolsDisabled(nativeFallback === 'rejected' ? getNativeToolsKey(sessionKey) : getNativeToolsKey(sessionKey, flow));
         const reason = nativeFallback === 'rejected' ? '上游不接受工具调用参数' : '模型没在一次回复里发完工具调用';
-        console.warn(`[BS BioTracker] ${reason}，本次会话里 ${model} 改用文本 JSON`);
+        console.warn(`[BioFusion] ${reason}，本次会话里 ${model} 改用文本 JSON`);
       }
       const first = extractReplyJson(data);
       const content = first.text;

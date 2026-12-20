@@ -523,7 +523,7 @@ function apiSection(container, onChange) {
                     try {
                         openApiEditor(row.id, () => { paintApiList(); paintApiHint(); onChange?.(); });
                     } catch (err) {
-                        console.error('[Bodycord] 打开接口编辑窗口失败', err);
+                        console.error('[BioFusion] 打开接口编辑窗口失败', err);
                         window.toastr?.error?.('打开编辑窗口失败：' + (err?.message || err));
                     }
                 }),
@@ -551,7 +551,7 @@ function apiSection(container, onChange) {
                 onChange?.();
                 openApiEditor(row.id, () => { paintApiList(); paintApiHint(); onChange?.(); });
             } catch (err) {
-                console.error('[Bodycord] 新建接口失败', err);
+                console.error('[BioFusion] 新建接口失败', err);
                 window.toastr?.error?.('新建渠道失败：' + (err?.message || err));
             }
         }, { variant: 'primary' }),
@@ -1643,7 +1643,7 @@ function exportChatArchive(st, withTime) {
         try { rel = exportOnlyStateDates(payload); }
         catch (e) {
             rel = null;
-            console.warn('[Bodycord] 导出相对日期失败，改为原样导出：', e);
+            console.warn('[BioFusion] 导出相对日期失败，改为原样导出：', e);
         }
     }
     if (!withTime) for (const k of EXPORT_TIME_KEYS) delete payload[k];
@@ -1836,13 +1836,13 @@ function dataSection(container, onChange) {
                             if (String(cur.fictionDate || '').trim()) {
                                 let moved = 0;
                                 try { moved = applyRelDates(rel); } catch { moved = 0; }
-                                console.log('[Bodycord] 导入：日期已按当前剧情日期落好（' + moved + ' 处）');
+                                console.log('[BioFusion] 导入：日期已按当前剧情日期落好（' + moved + ' 处）');
                             } else {
                                 try { setPendingRelDates(rel); } catch { /* 忽略 */ }
-                                console.log('[Bodycord] 导入：这个档还没有剧情日期，日期先挂着');
+                                console.log('[BioFusion] 导入：这个档还没有剧情日期，日期先挂着');
                             }
                         } else {
-                            console.log('[Bodycord] 导入：这份文件是旧版导出的（没有相对日期）');
+                            console.log('[BioFusion] 导入：这份文件是旧版导出的（没有相对日期）');
                         }
                         // ★ 2026-10-26：这批记录的**时间**属于另一条时间轴 ⇒ 打个标记，
                         //   界面只把它们显示成「第 N 轮 · 第 D 天」（正常游玩的记录不受影响 ✓）
@@ -1893,9 +1893,9 @@ function dataSection(container, onChange) {
                     try { const fl = await import('./ui-floors.js'); fl.refreshAllFloors?.(); } catch { /* 忽略 */ }
                     onChange?.(true);
                     // ★ 2026-10-26：导入完成也不弹右上角提示（需求方说不要弹）⇒ 只写控制台
-                    console.log('[Bodycord] 已迁移 ' + inKeys.length + ' 个对象进来');
+                    console.log('[BioFusion] 已迁移 ' + inKeys.length + ' 个对象进来');
                 } catch (e) {
-                    console.warn('[Bodycord] 导入档案失败', e);
+                    console.warn('[BioFusion] 导入档案失败', e);
                     window.toastr?.error?.('导入失败：' + (e?.message || e));
                 }
             });
@@ -2686,7 +2686,7 @@ function stageSection(container, onChange, actions = {}) {
                             window.toastr?.success?.(
                                 `已上传：${humanBytes(r.bytes)}（${r.width}×${r.height}）`);
                         } catch (e) {
-                            console.warn('[Bodycord] 阶段插图上传失败', e);
+                            console.warn('[BioFusion] 阶段插图上传失败', e);
                             window.toastr?.error?.('上传失败：' + (e?.message || e));
                         }
                     })),
@@ -4011,7 +4011,7 @@ export function shiftDaySection(container, onChange, opts = {}) {
             bits.push('已往过去退 ' + r.days + ' 天：' + r.from + ' → ' + r.to);
             if (r.moved) bits.push('一起改了 ' + r.moved + ' 处记下的日期');
             else bits.push('只退了日期：周期第几天 / 孕周跟着变回来了（已经结算过的账收不回来）');
-            try { syncAfterTimeBack(); } catch (e) { console.warn('[Bodycord] 退时间后对齐失败', e); }
+            try { syncAfterTimeBack(); } catch (e) { console.warn('[BioFusion] 退时间后对齐失败', e); }
         } else if (!bodyExperienced) {
             // ★ 「身体没经历」⇒ 只把日历（和所有已记日期）一起挪过去，**不算账** ✓
             clock(0);          // 不消痕迹，但锚点可以往前推（不然下一轮推演会把这段补算一遍 ✗）
@@ -4025,10 +4025,10 @@ export function shiftDaySection(container, onChange, opts = {}) {
             //   ⚠️ 只消"锚点到现在"这么多夜：之前退过时间的话，退掉的那段不再算一遍 ✓
             const nights = clock(r.days);
             let hitTr = 0;
-            try { hitTr = nights > 0 ? decayTracesForElapsedDays(nights) : 0; } catch (e) { console.warn('[Bodycord] 补时间后衰减痕迹失败', e); }
+            try { hitTr = nights > 0 ? decayTracesForElapsedDays(nights) : 0; } catch (e) { console.warn('[BioFusion] 补时间后衰减痕迹失败', e); }
             if (hitTr) bits.push('痕迹按 ' + nights + ' 夜衰减（' + hitTr + ' 个对象）');
             let res = null;
-            try { res = settleAfterTimeShift(); } catch (e) { console.warn('[Bodycord] 补时间后结算失败', e); }
+            try { res = settleAfterTimeShift(); } catch (e) { console.warn('[BioFusion] 补时间后结算失败', e); }
             if (res?.settled?.length) bits.push('结算：' + res.settled.map(x => x.name).join('、'));
             if (res?.judged?.length) bits.push('判定：' + res.judged.map(x => x.name).join('、'));
         }
@@ -4825,7 +4825,7 @@ export function fertilityNumbersBlock(key, onChange = () => {}) {
                 if (showSperm) body.appendChild(lifeRow('精子存活', 'sperm'));
                 if (showEgg) body.appendChild(lifeRow('卵子存活', 'egg'));
             }
-        } catch (e) { console.warn('[Bodycord] 画生育数值失败', e); }
+        } catch (e) { console.warn('[BioFusion] 画生育数值失败', e); }
         paintSummary();
     };
 
@@ -5293,7 +5293,7 @@ function cardSection(container, onChange) {
                 try { rebuildInjection(); } catch { /* 忽略 */ }
                 // ★ 排除 / 恢复都**不弹右上角**（2026-10-28 需求方要的）——
                 //   行里那行字和面板顶上那条已经说清了，再弹一下纯属打扰 ⇒ 只写控制台 ✓
-                console.log('[Bodycord] 角色卡' + (v ? '已排除' : '已恢复') + '：' + cardNameOf(cur));
+                console.log('[BioFusion] 角色卡' + (v ? '已排除' : '已恢复') + '：' + cardNameOf(cur));
                 onChange?.(true);
             }),
         ));
@@ -5384,7 +5384,7 @@ function openCardPicker(onDone) {
                             setCardExcluded(cd.avatar, v);
                             try { rebuildInjection(); } catch { /* 忽略 */ }
                             // ★ 不弹右上角：这行的字已经是结果了，弹一下纯属打扰（2026-10-28）✓
-                            console.log('[Bodycord] 角色卡' + (v ? '已排除' : '已恢复') + '：' + cd.name);
+                            console.log('[BioFusion] 角色卡' + (v ? '已排除' : '已恢复') + '：' + cd.name);
                             draw();
                             // 面板顶上那条提示跟着变（弹窗不重建，只刷外面 ✓）
                             try { onDone?.(); } catch { /* 忽略 */ }
@@ -5415,7 +5415,7 @@ function openCardPicker(onDone) {
                         h('div', { class: 'bc-spacer' }),
                         button('放回', () => {
                             setCardExcluded(x.avatar, false);
-                            console.log('[Bodycord] 已从排除名单里清掉：' + x.name);
+                            console.log('[BioFusion] 已从排除名单里清掉：' + x.name);
                             try { onDone?.(); } catch { /* 忽略 */ }
                             try { close(); } catch { /* 忽略 */ }
                         }),
