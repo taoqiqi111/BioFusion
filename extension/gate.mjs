@@ -1,0 +1,20 @@
+// Shared runtime gates: no chat or API secrets stored here.
+export function planFor(mode,primary='biotracker'){
+ if(mode==='fusion')return {engines:['bodycord','biotracker'],primary:primary==='bodycord'?'bodycord':'biotracker'};
+ return {engines:['bodycord','biotracker'].includes(mode)?[mode]:[],primary:['bodycord','biotracker'].includes(mode)?mode:'off'};
+}
+export function allowed(runtime,engine,kind='auto'){
+ if(!runtime||runtime.stop||!runtime.plan?.engines.includes(engine))return false;
+ if(kind==='manual')return runtime.plan.primary===engine||runtime.allowSecondaryManual===true;
+ return runtime.plan.primary===engine;
+}
+export function permit(engine,kind='auto'){return allowed(globalThis.__biofusion_runtime__,engine,kind)}
+// Native same-engine locks remain authoritative; this gate prevents cross-engine requests.
+export async function withEngine(runtime,engine,task,blocked){
+ if(!runtime||runtime.stop)return blocked();
+ if(runtime.lease&&runtime.lease.engine!==engine)return blocked();
+ const lease=runtime.lease??={engine,count:0};
+ lease.count++;
+ try{return await task()}finally{if(--lease.count===0&&runtime.lease===lease)runtime.lease=null}
+}
+export const runExclusive=(engine,task,blocked)=>withEngine(globalThis.__biofusion_runtime__,engine,task,blocked);
