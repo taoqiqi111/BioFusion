@@ -3657,6 +3657,8 @@ function getMetabolismCap(profile, key, currentFlux = 0) {
 
 export function getBioFusionUrinaryStatus(profile){return bfUrinaryProjection(profile?.metabolism?.urine,getMetabolismCap(profile,'urine'),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,'urine'));}
 globalThis.__biofusion_urinary_status__=getBioFusionUrinaryStatus;
+export function getBioFusionNeedStatus(profile,key){if(!['food','thirst','sleep','urine','stool','companionship'].includes(key))return bfUrinaryProjection(null,null);return bfUrinaryProjection(profile?.metabolism?.[key],getMetabolismCap(profile,key),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,key));}
+globalThis.__biofusion_need_status__=getBioFusionNeedStatus;
 
 function applyMetabolismCapacityLimits(profile) {
   const metabolism = profile?.metabolism || {};
