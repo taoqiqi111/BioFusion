@@ -13,6 +13,7 @@ import {isUrinaryField} from './urinary-health.mjs';
 import {selectedProfile,dailyNeeds,statusSummary} from './character-status.mjs';
 import {isLifeField} from './life-story.mjs';
 import {RELATIONSHIP_GROUPS,relationshipView,relationshipLabel,saveRelationshipObservation} from './relationship-health.mjs';
+import {maternalHealthView,maternalHealthRows,maternalSnapshotRows} from './maternal-health.mjs';
 import {clinicalRows,clinicalHistory,clinicalCurrent,saveClinicalObservation,MEASUREMENTS,RECOVERY_STATES,DISCOMFORT_STATES,isClinicalField} from './reproductive-health.mjs';
 import {LABOR_TYPES,laborLabel,laborView,laborSelection,laborEligible,saveLaborSelection} from './labor-story.mjs';
 import {organCoverage,isSensoryField,ensureOrganRecords,ORGAN_CHOICES,saveOrganPresence} from './sensory-profile.mjs';
@@ -122,7 +123,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    const info=section('剧情概况');info.append(el('strong',c.date||'剧情日期未记录'),note('已注册 '+c.roles.length+' 人 · 健康引擎累计 '+(c.minutes??'未记录')+' 分钟'));add(info);
    if(role){card('身心状态',role.health);card('周期与孕育',{...role.cycle,...role.pregnancy})}else add(empty('暂无已注册人物'));
    if(role){add(detailCard(group('当前人物 · 生理状态摘要',statusSummary(role,c))));add(dailyPanel(role,c));}
-   const actions=el('div',undefined,'bf-work-grid');for(const [label,id] of [['人物档案','characters'],['健康状态','health'],['亲密关系','relationship'],['生殖健康','reproductive'],['周期孕育','cycle'],['技能天赋','skills'],['家庭家谱','family']])actions.append(button(label,()=>navigate(id)));add(actions);add(button('立即推演',runPrimary,true));
+   const actions=el('div',undefined,'bf-work-grid');for(const [label,id] of [['人物档案','characters'],['健康状态','health'],['亲密关系','relationship'],['生殖健康','reproductive'],['周期孕育','cycle'],['假孕与泌乳','maternal-health'],['技能天赋','skills'],['家庭家谱','family']])actions.append(button(label,()=>navigate(id)));add(actions);add(button('立即推演',runPrimary,true));
   }else if(page==='characters'){
    const n=section('已注册人物');for(const r of c.roles){const line=el('div',undefined,'bf-work-line');line.append(el('strong',r.name),button('查看',()=>{activeId=r.id;return navigate('overview')}));n.append(line)}if(!c.roles.length)n.append(empty('暂无已注册人物'));add(n);
    const form=section('注册新人物'),name=input('bf-new-name','','人物名称'),notes=el('textarea');notes.id='bf-new-notes';notes.placeholder='人物设定、年龄、背景等（选填）';
@@ -165,7 +166,19 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    for(const x of coverage.present)appendOrgan(sensory,x);
    for(const [title,items] of [['待确认',coverage.unknown],['已设为不存在',coverage.absent]])if(items.length){const fold=el('details');fold.open=title==='待确认';fold.append(el('summary',title+'（'+items.length+' 项）'));for(const x of items)appendOrgan(fold,x);sensory.append(fold)}
    sensory.append(button('补齐器官档案',async()=>{await saveRoleMutation(c,role,'biofusion_organ_records',state=>ensureOrganRecords({characters:{[role.id]:state.characters[role.id]},minutesPassed:state.minutesPassed}));saveNotice(doc,'器官档案字段已补齐');await render(page)}),note('自动判断将在每次健康追踪核查待确认项；手动选择优先。缺少明确解剖依据时保留待确认。'));add(sensory);add(detailCard(group('健康变化自动记录',clinicalRows(describeRows(profile.descriptions?.normalDescription,c.minutes)))));const history=section('检查与恢复历史');history.append(itemList(clinicalHistory(profile),x=>[x.organ+' · '+(RECOVERY_STATES.find(y=>y[0]===x.recovery)?.[1]||'待观察'),[x.source,x.observation,x.minutes===null?'':'剧情累计 '+Math.floor(x.minutes)+' 分钟'].filter(Boolean).join(' · ')]));add(history);add(button('立即推演',runPrimary,true));
+  }else if(page==='maternal-health'){
+   if(!requireRole())return;const profile=selectedProfile(ctx(),role.id);if(!profile){add(empty('等待人物档案加载'));return}
+   let engine={};try{const T=await import('./scripts/tools.js');if(token!==renderToken)return;assertIdentity(ctx(),c.key,role.id);engine=T.getBioFusionMaternalHealth(profile)}catch(e){log('假孕泌乳状态读取失败：'+safeApiError(e))}
+   if(token!==renderToken)return;const v=maternalHealthView(profile,engine),day=x=>x===null?'未记录':Number(x.toFixed(2))+' 天';
+   add(detailCard(group('假孕状态',[field('引擎阶段',v.stage),field('假孕状态',v.pseudo===null?'未确认':v.pseudo?'当前为假孕阶段':'当前非假孕阶段'),...(v.pseudo?[field('阶段已经过',day(v.days)),field('原引擎阶段参考时长',day(v.limit)),field('预计剩余阶段时间',day(v.remaining),'仅为虚构引擎进度，阶段可能因剧情变化而改变。')]:[])])));
+   add(detailCard(group('泌乳与乳房健康',[field('原引擎泌乳条件',v.milkEligible===null?'待确认':v.milkEligible?'满足阶段或体质条件':'当前未满足'),field('已有状态来源',v.milkSource),field('非孕泌乳体质设定',v.constitution?'已有':'无明确设定'),...describeRows(profile.descriptions?.normalDescription,c.minutes).filter(x=>['乳房健康','乳头与乳晕健康'].includes(x.label))])));
+   add(detailCard(group('剧情健康观察',maternalHealthRows(profile).map(x=>field(x.label,x.value,x.updatedAt===null?'':'剧情累计 '+Math.floor(x.updatedAt)+' 分钟记录')))));
+   const hist=section('近期健康快照');hist.append(note('从现有楼层快照读取，最多30个近期快照；记录不等于临床诊断，泌乳条件不等于已经实际泌乳。'));add(hist);
+   try{const S=await import('./scripts/state.js');if(token!==renderToken)return;assertIdentity(ctx(),c.key,role.id);const state=trackerChat(ctx());hist.append(itemList(maternalSnapshotRows(c.trackerSnapshots,i=>S.getSnapshotCharacter(state,i,role.id)),x=>['第 '+(x.floor??'?')+' 楼 · '+x.stage,[x.days===null?'':'假孕阶段 '+day(x.days),x.milkSource,...x.notes.map(y=>y.label+'：'+y.value)].filter(Boolean).join(' · ')]))}catch(e){hist.append(note('历史读取失败：'+safeApiError(e)))}
+   add(button('查看生殖健康',()=>navigate('reproductive')));add(button('立即推演',runPrimary,true));
   }else if(page==='cycle'){
+   if(role?.health?.stage==='假孕期'){add(detailCard(group('假孕阶段',[field('当前阶段','假孕期'),field('阶段天数',role.health.days),field('胎儿与产检','不适用；假孕不是已确认妊娠')])));add(button('查看假孕与泌乳',()=>navigate('maternal-health'),true));add(button('立即推演',runPrimary));return}
+
    if(!requireRole())return;const summary=section('周期计算');summary.append(metrics(role.cycle));const details=el('div');summary.append(details);add(summary);if(role.bodyId){try{const B=await import('./src/store.js');if(token!==renderToken)return;assertIdentity(ctx(),c.key,role.id);const day=B.cycleDayNum(role.bodyId),len=day==null?null:B.cycleLenOf(role.bodyId),due=B.listAlerts().filter(x=>x.kind==='due'&&x.target===role.bodyId);details.append(detailCard(group('周期引擎计算明细',[field('当前周期日',day),field('周期长度',len),field('上次周期起始日期',B.cycleStartDateOf(role.bodyId)),field('最近周期结算日期',role.lastSettleDate),...due.map(x=>field('预产期记录',x.date,x.note||''))])))}catch(e){details.append(note('周期明细读取失败：'+safeApiError(e)))}}const detailed=textProfile(role,c);if(detailed){for(const item of detailed.cycle)add(detailCard({...item,rows:item.rows.filter(x=>!isNarrativeField(x.label))}))}else card('孕育与发育',role.pregnancy);const raw=trackerChat(ctx())?.characters?.[role.id]?.profile?.descriptions||{};const cycleNotes=narrativeRows(describeRows(raw.normalDescription,c.minutes),'cycle');const pregnancyNotes=narrativeRows(describeRows(raw.pregnantDescription,c.minutes),'pregnancy');if(cycleNotes.length)add(detailCard(group('周期体感与护理',cycleNotes)));if(pregnancyNotes.length)add(detailCard(group('孕育认知与护理记录',pregnancyNotes)));const laborProfile=trackerChat(ctx())?.characters?.[role.id]?.profile;const labor=section('难产与分娩并发情况');const observed=laborView(laborProfile),selected=laborSelection(ctx());
    labor.append(note('自动判断来自健康追踪与明确剧情线索，不代表医学诊断。'),detailCard(group('当前剧情判断',[field('判断',observed.assessment||'尚无明确判断；等待本轮健康追踪')])));
    const historyLabor=el('details');historyLabor.append(el('summary','已识别剧情线索（'+observed.history.length+' 项）'),itemList(observed.history,x=>[laborLabel(x.id),'第 '+x.floor+' 楼 · 历史线索，非当前确诊']));labor.append(historyLabor);
@@ -200,5 +213,5 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    for(const g of legacyGroups){const block=el('details');block.append(el('summary',g.label+' · 旧版工具'));for(const [id,label] of g.items){if(['overview','settings','logs','register','body-status'].includes(id))continue;block.append(button(label,()=>navigate(id)))}add(block)}
   }
  }
- return {render,refreshData(){if(!WORK_PAGES.includes(current))return;if(chat!==projectChat(ctx()).key||['overview','health','relationship','reproductive','cycle'].includes(current))void render(current)},reset(){activeId='';chat=''}};
+ return {render,refreshData(){if(!WORK_PAGES.includes(current))return;if(chat!==projectChat(ctx()).key||['overview','health','relationship','reproductive','cycle','maternal-health'].includes(current))void render(current)},reset(){activeId='';chat=''}};
 }

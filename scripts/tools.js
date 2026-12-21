@@ -3661,6 +3661,7 @@ globalThis.__biofusion_urinary_status__=getBioFusionUrinaryStatus;
 export function getBioFusionNeedStatus(profile,key){if(!['thirst','sleep','companionship'].includes(key))return bfUrinaryProjection(null,null);return bfUrinaryProjection(profile?.metabolism?.[key],getMetabolismCap(profile,key),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,key));}
 globalThis.__biofusion_need_status__=getBioFusionNeedStatus;
 
+export function getBioFusionMaternalHealth(profile){return {pseudoLimit:profile?.base?.stage==='假孕期'?getPseudoPregnancyLimit(profile):null,milkEligible:profile?.base?.stage?canProduceMilk(profile)&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,'milk'):null};}
 function applyMetabolismCapacityLimits(profile) {
   const metabolism = profile?.metabolism || {};
   for (const key of ['sleep', 'milk', 'odor', 'companionship']) {

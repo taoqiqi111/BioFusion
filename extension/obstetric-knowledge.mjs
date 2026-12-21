@@ -68,7 +68,7 @@ const modelText=g=>g?join(g.rows.filter(x=>x.label.startsWith('模型')).map(x=>
 export function buildObProjection(profile,{visibleCount=0,singleton=false}={}){
  const p=profile||{},base=p.base||{},preg=p.pregnant||{},stage=String(base.stage||'');
  const postpartum=/产后/.test(stage),labor=/产程|产兆/.test(stage),active=visibleCount>0||postpartum||labor;
- if(!active)return null;
+ if(!active||stage==='假孕期')return null;
  const days=preg.pregnantDays,validDays=finite(days)&&days>0;
  const ref=!postpartum?obstetricReference({days,confirmed:visibleCount>0,singleton}):[];
  const find=t=>ref.find(x=>x.title===t);

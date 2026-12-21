@@ -16,6 +16,6 @@ export function statusSummary(role,chat){
  if(typeof role.health?.isHere==='boolean')rows.push(['是否在场',role.health.isHere?'是':'否']);
  if(role.bodyId){rows.push(['周期引擎阶段',cycle.phase||'未记录'],['周期引擎进度',cycle.sub||'未记录'],['最近周期结算',role.lastSettleDate||'未记录']);}
  else rows.push(['周期档案','尚未关联']);
- if(/孕|妊娠|产兆|产程|临产/.test(String(stage||''))&&!/产后/.test(String(stage))&&Number.isFinite(preg.pregnantDays))rows.push(['模拟孕龄',Math.floor(preg.pregnantDays/7)+'周 '+Math.floor(preg.pregnantDays%7)+'天']);
+ if(/孕|妊娠|产兆|产程|临产/.test(String(stage||''))&&!/产后|假孕/.test(String(stage))&&Number.isFinite(preg.pregnantDays))rows.push(['模拟孕龄',Math.floor(preg.pregnantDays/7)+'周 '+Math.floor(preg.pregnantDays%7)+'天']);
  return rows.map(([label,value])=>({label,value:String(value)}));
 }
