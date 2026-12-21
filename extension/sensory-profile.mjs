@@ -10,7 +10,7 @@ export const SENSORY_FIELDS=Object.freeze([
  ['肛门与直肠健康','肛门、直肠及周围组织','排便疼痛、出血、瘙痒、肿胀及其他不适']
 ].map(([name,region,observations])=>Object.freeze({name,region,observations})));
 export const LEGACY_SENSORY_FIELDS=Object.freeze(['头面部敏感','颈肩敏感','胸背敏感','腹部敏感','腰髋敏感','上肢敏感','下肢敏感','触觉与敏感变化']);
-export const SENSORY_GUIDE=SENSORY_FIELDS.map(({name,region,observations})=>'*'+name+'|'+region+'；仅依据已有健康档案和剧情记录'+observations+'，注明已知位置、症状程度、持续时间、诱因与恢复情况；如日常衣物摩擦导致不适或主动避开疼痛部位，可记录已经发生的可观察动作及对生活的影响，不推定反应。内部器官的检查结果不可凭空推断，缺失信息保留未知。仅使用客观、非色情的医学健康记录措辞。').join('\n');
+export const SENSORY_GUIDE=SENSORY_FIELDS.map(({name,region,observations})=>'*'+name+'|'+region+'；仅依据已有健康档案和剧情记录'+observations+'，注明已知位置、症状程度、持续时间、诱因与恢复情况；如日常衣物摩擦导致不适或主动避开疼痛部位，可记录已经发生的可观察动作及对生活的影响，不推定反应。内部器官的检查结果不可凭空推断，必须注明器官存在情况（已确认存在／已确认不存在／存在情况待确认）。已确认存在时，即使没有新症状，也须记录当前已知健康状态；缺少检查依据时写健康状态待评估，不得把无记录当作健康正常。仅使用客观、非色情的医学健康记录措辞。').join('\n');
 const names=new Set(SENSORY_FIELDS.map(x=>x.name));
 const archived=new Set(LEGACY_SENSORY_FIELDS);
 export const isSensoryField=name=>names.has(name)||archived.has(name);
@@ -18,6 +18,38 @@ export function sensoryRows(rows){
  const source=Array.isArray(rows)?rows:[];
  return SENSORY_FIELDS.map(({name,region})=>{
   const found=source.find(x=>x?.label===name&&typeof x.value==='string'&&x.value.trim()&&!['未记录','待记录','待观察'].includes(x.value.trim()));
-  return {label:name,value:found?found.value:'未记录',detail:[region,found?.detail||'等待已有档案或剧情提供依据'].join(' · ')};
+  return {label:name,value:found?found.value:'未记录',detail:[region,found?.value===ORGAN_UNKNOWN?'尚无已确认的健康观察':found?.detail||'等待已有档案或剧情提供依据'].join(' · ')};
  });
+}
+
+export const ORGAN_UNKNOWN='存在情况待确认；健康状态待评估';
+export function organPresence(value){
+ const s=String(value||'').trim();
+ if(/^已确认不存在(?:[；;：:\s。]|$)/.test(s))return 'absent';
+ if(/^已确认存在(?:[；;：:\s。]|$)/.test(s))return 'present';
+ return 'unknown';
+}
+// Called only for initialized characters, after the native description schema migration.
+// Preserve existing records, including their timestamps; placeholders are not observations.
+export function ensureOrganRecords(chatState){
+ let added=0;
+ const now=Number.isFinite(chatState?.minutesPassed)?chatState.minutesPassed:0;
+ for(const c of Object.values(chatState?.characters||{})){
+  if(c?.initialized!==true||!c.profile||typeof c.profile!=='object')continue;
+  const p=c.profile;
+  if(!p.descriptions||typeof p.descriptions!=='object')p.descriptions={};
+  if(p.descriptions.normalDescription==null)p.descriptions.normalDescription=[];
+  const list=p.descriptions.normalDescription;
+  if(!Array.isArray(list))continue;
+  for(const {name} of SENSORY_FIELDS){
+   const found=list.find(x=>x?.name===name);
+   if(!found){list.push({name,value:ORGAN_UNKNOWN,updatedAt:now});added++}
+   else if(typeof found.value!=='string'||!found.value.trim()||['未记录','待记录','待观察'].includes(found.value.trim())){found.value=ORGAN_UNKNOWN;added++}
+  }
+ }
+ return added;
+}
+export function organCoverage(rows){
+ const records=sensoryRows(rows).map(row=>({...row,presence:organPresence(row.value)}));
+ return {present:records.filter(x=>x.presence==='present'),unknown:records.filter(x=>x.presence==='unknown'),absent:records.filter(x=>x.presence==='absent')};
 }
