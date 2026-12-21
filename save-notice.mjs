@@ -16,4 +16,4 @@ export function saveNotice(doc,message,options={}){
  node.replaceChildren(icon,content);node.hidden=false;
  timers.set(node,setTimeout(()=>{node.hidden=true;timers.delete(node)},data.duration));
 }
-export const isSaveAction=label=>/^保存|^关联选中|^解除关联|^新增衣物|^确认加入衣柜|^应用技能草稿|^添加技能定义|^验证并恢复备份/.test(String(label||''));
+export const isSaveAction=label=>/^保存|^关联选中|^解除关联|^新增衣物|^确认加入衣柜|^应用技能草稿|^添加技能定义|^验证并恢复备份|^推送选中难产情节|^撤销剧情推送/.test(String(label||''));

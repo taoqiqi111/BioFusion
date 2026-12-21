@@ -1,3 +1,4 @@
+import {recordLaborClues as bfRecordLaborClues} from '../labor-story.mjs';
 import {recordObProjection as bfRecordObProjection} from '../obstetric-knowledge.mjs';
 import {recordExamFloor as bfRecordExamFloor} from '../exam-records.mjs';
 import {ensureOrganRecords as bfEnsureOrgans} from '../sensory-profile.mjs';
@@ -2464,6 +2465,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   if (!shouldTrigger) {
     // 触发时机不符的楼层只记一笔 skip 快照，不发请求；这是纯记帐流程，必须全程静默
     bfRecordExamFloor(chatState,message,messageIndex);
+    bfRecordLaborClues(chatState,message,messageIndex);
     recordChatStateSnapshot(ctx, chatState, { messageCount: messageIndex + 1, reason: 'skip' });
     saveSettings(ctx);
     return { triggered: false };
@@ -2580,6 +2582,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   const trackedFloor = getHostChat(ctx)[messageIndex];
   const examAdded=bfRecordExamFloor(chatState,trackedFloor,messageIndex);
   bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);
+  bfRecordLaborClues(chatState,trackedFloor,messageIndex);
   if(examAdded)console.info('[BioFusion] 本轮已记录 '+examAdded+' 项明确产检结果');
   const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {
     messageCount: messageIndex + 1,

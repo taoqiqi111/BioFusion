@@ -12,6 +12,7 @@ import {normalizeTheme,palette,hostTokens,compactChatName} from './theme.mjs';
 import {GROUPS,LEGACY_GROUPS,resolvePage,snapBall,combinedRoles,showCompatReturn} from './navigation.mjs';
 import {WORK_PAGES} from './workbench.mjs';
 import {createWorkbench} from './workbench-ui.mjs';
+import {syncLaborPrompt} from './labor-story.mjs';
 const R = globalThis.__biofusion_runtime__ ??= {started:false,active:'off',logs:[],attempted:false,stop:false};
 const folder=decodeURIComponent(new URL('./',import.meta.url).pathname.split('/').filter(Boolean).at(-1));
 const ctx=()=>globalThis.SillyTavern?.getContext?.()||globalThis.Luker?.getContext?.();
@@ -21,7 +22,8 @@ const by=id=>document.getElementById(id);
 function log(s){R.logs.push(new Date().toLocaleTimeString()+' '+s);R.logs=R.logs.slice(-50);if(by('bf-log'))by('bf-log').textContent=R.logs.join('\n');console.info('[BioFusion]',s)}
 function btn(label,fn){const n=el('button',label,'bf-btn');n.type='button';n.onclick=async()=>{n.disabled=true;try{const task=taskLabel(label);if(task)await trackActivity(R,task,fn,20);else await fn()}catch(e){const msg=safeApiError(e,R.connection?.key);log(msg);if(isSaveAction(label))saveNotice(document,msg,{kind:'error'})}finally{n.disabled=false}};return n}
 let workbench;
-function refresh(update=true){const c=ctx();if(by('bf-links'))renderLinks(c);if(update&&!by('bf-window')?.hidden)workbench?.refreshData();}
+function refreshLaborPrompt(){try{syncLaborPrompt(ctx,R)}catch(e){log('分娩剧情注入失败：'+safeApiError(e,R.connection?.key))}}
+function refresh(update=true){const c=ctx();refreshLaborPrompt();if(by('bf-links'))renderLinks(c);if(update&&!by('bf-window')?.hidden)workbench?.refreshData();}
 async function load(mode){
  if(mode==='off'||R.stop)return;
  if(R.attempted)throw Error('本页已有加载尝试，请刷新');
@@ -205,7 +207,7 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.2 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.3 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
@@ -256,14 +258,15 @@ async function boot(){
  const c=ctx(),source=c?.eventSource,events=c?.eventTypes||c?.event_types||{};
  let refreshTimer;
  for(const k of ['CHAT_CHANGED','MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_DELETED','GENERATION_ENDED']){
-  if(events[k]&&source?.on){source.on(events[k],()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(!R.stop)refresh()},300)})}
+  if(events[k]&&source?.on){source.on(events[k],()=>{if(k==='CHAT_CHANGED')refreshLaborPrompt();clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(!R.stop)refresh()},300)})}
  }
+ for(const k of ['GENERATION_STARTED','GENERATION_AFTER_COMMANDS'])if(events[k]&&source?.on)source.on(events[k],()=>refreshLaborPrompt());
  try{await sleep(1000);if(disabled(ctx()?.extensionSettings,folder)||R.stop){by('bf-status').textContent='已禁用';return}
  await load(normalizeMode(settingsFor(ctx()).mode));by('bf-status').textContent='本页：'+(R.active==='fusion'?'融合功能已加载 · 自动来源 '+R.plan?.primary:ENGINES[R.active]?.label||'关闭');refresh()
  }catch(e){by('bf-status').textContent='启动异常，请检查日志';log(String(e?.message||e))}
 }
 export async function onDisable(){
- R.stop=true;
+ R.stop=true;refreshLaborPrompt();
  clearInterval(R.menuTimer);R.themeObserver?.disconnect();R.activityUI?.dispose();hideWindow();by('bf-fab')?.remove();by('bf-wand')?.remove();by('bf-root')?.remove();
  if(R.plan?.engines.includes('bodycord')){try{const m=await import('./bodycord-entry.js');await m.onDisable?.()}catch(e){log(String(e?.message||e))}}
  if(R.plan?.engines.includes('biotracker')){
