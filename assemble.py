@@ -152,7 +152,7 @@ def main():
   # Reuse native urine pool and capacity; projection and history never adjust physiology.
   prepend('scripts/tools.js',"import {urinaryProjection as bfUrinaryProjection} from '../urinary-health.mjs';")
   prepend('scripts/tracker.js',"import {recordUrinaryHealth as bfRecordUrinaryHealth} from '../urinary-health.mjs';")
-  inject("scripts/tools.js","function applyMetabolismCapacityLimits(profile) {","export function getBioFusionUrinaryStatus(profile){return bfUrinaryProjection(profile?.metabolism?.urine,getMetabolismCap(profile,'urine'),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,'urine'));}\nglobalThis.__biofusion_urinary_status__=getBioFusionUrinaryStatus;\n\nfunction applyMetabolismCapacityLimits(profile) {")
+  inject("scripts/tools.js","function applyMetabolismCapacityLimits(profile) {","export function getBioFusionUrinaryStatus(profile){return bfUrinaryProjection(profile?.metabolism?.urine,getMetabolismCap(profile,'urine'),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,'urine'));}\nglobalThis.__biofusion_urinary_status__=getBioFusionUrinaryStatus;\nexport function getBioFusionNeedStatus(profile,key){if(!['food','thirst','sleep','urine','stool','companionship'].includes(key))return bfUrinaryProjection(null,null);return bfUrinaryProjection(profile?.metabolism?.[key],getMetabolismCap(profile,key),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,key));}\nglobalThis.__biofusion_need_status__=getBioFusionNeedStatus;\n\nfunction applyMetabolismCapacityLimits(profile) {")
   inject("scripts/tracker.js","import { applyToolCallsResult,","import { getBioFusionUrinaryStatus, applyToolCallsResult,")
   inject("scripts/tracker.js","    bfRecordLaborClues(chatState,message,messageIndex);","    bfRecordLaborClues(chatState,message,messageIndex);\n    bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);")
   inject("scripts/tracker.js","  bfRecordLaborClues(chatState,trackedFloor,messageIndex);","  bfRecordLaborClues(chatState,trackedFloor,messageIndex);\n  bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);")
@@ -162,8 +162,8 @@ def main():
    branded=content.replace('[BS BioTracker]','[BioFusion]').replace('[Bodycord]','[BioFusion]')
    if notice_source==stage/'src/ui.js':branded=branded.replace('重新勾选 Bodycord，然后刷新页面','重新勾选 BioFusion，然后刷新页面')
    if branded!=content:notice_source.write_text(branded,encoding='utf-8')
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.4','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.4','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.5','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.5','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

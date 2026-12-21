@@ -13,7 +13,7 @@ export function projectRole(ctx,id){
  const pairs=registeredPairs(ctx),bodyId=[...pairs].find(([,v])=>v===id)?.[0]||null;
  const b=bodyId?ctx?.chatMetadata?.bodycord_state?.targets?.[bodyId]:null;
  const name=registeredEntries(ctx).find(x=>x.id===id)?.name||id;
- return {id,name,bodyId,
+ return {id,name,bodyId,lastSettleDate:scalar(b?.lastSettleDate),
   health:fields(p.base,['vitality','psyStress','isHere','selfCareLevel','age','stage','days','vitalityLevel','psyStressLevel']),
   needs:fields(p.metabolism,['hunger','sleep','excretion','companionship','flux']),
   cycle:fields(b?.profile,['phase','sub']),
