@@ -43,7 +43,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
   for(const x of dailyNeeds(profile,reader)){
    const item=el('div',undefined,'bf-work-item'),head=el('div',undefined,'bf-urinary-head');
    head.append(el('strong',x.label),el('span',x.percent===null?x.status==='exempt'?'不适用':'待记录':x.percent+'%'));item.append(head);
-   if(x.status==='tracked'){const bar=el('progress');bar.max=100;bar.value=x.percent;bar.setAttribute('aria-label',x.label+'模拟需求指数');bar.className='bf-urinary-progress';item.append(bar);if(detail)item.append(note('原引擎指数 '+x.value+' / '+x.capacity))}
+   if(x.status==='tracked'){const bar=el('progress');bar.max=100;bar.value=x.percent;bar.setAttribute('aria-label',x.label+'模拟需求指数');bar.className='bf-urinary-progress';item.append(bar);if(detail)item.append(note(x.levelLabel+' · 原引擎指数 '+x.value+' / '+x.capacity))}
    n.append(item);
   }
   n.append(note('显示当前注册人物的原引擎模拟需求，不额外增长或强制行为。'));

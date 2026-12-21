@@ -84,7 +84,7 @@ export function clinicalAutoFill(profile,organ){
  const observation=notes.join('；').slice(0,1000);
  if(observation||Object.keys(values).length)sources.push('人物基础档案／健康追踪');
  if(organ==='宫颈健康'){
-  const exams=(Array.isArray(profile?.biofusionExamRecords)?profile.biofusionExamRecords:[]).filter(x=>x?.key==='cervixLength'&&x.group==='maternal'&&/^\\d+(?:\\.\\d+)? mm$/.test(String(x.value))&&finiteMeasurement(parseFloat(x.value)));
+  const exams=(Array.isArray(profile?.biofusionExamRecords)?profile.biofusionExamRecords:[]).filter(x=>x?.key==='cervixLength'&&x.group==='maternal'&&/^\d+(?:\.\d+)? mm$/.test(String(x.value))&&finiteMeasurement(parseFloat(x.value)));
   const last=exams.at(-1);
   if(last){values.length=parseFloat(last.value);sources.push('已有宫颈检查记录'+(Number.isInteger(last.floor)?'（第'+last.floor+'楼）':''));}
  }

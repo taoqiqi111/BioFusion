@@ -6,7 +6,7 @@ export function selectedProfile(ctx,id){
 }
 export function dailyNeeds(profile,read){
  if(!profile||typeof read!=='function')return [];
- return DAILY_NEEDS.map(([key,label])=>({key,label,...read(profile,key)}));
+ return DAILY_NEEDS.map(([key,label])=>{const result=read(profile,key)||{};return {...result,key,label,levelLabel:result.label||'待记录'};});
 }
 export function statusSummary(role,chat){
  if(!role)return [];

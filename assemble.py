@@ -232,8 +232,8 @@ def main():
   # Evidence-only clinical form defaults for registered profiles.
   prepend("scripts/prompts/rules.js","import {CLINICAL_AUTOFILL_RULE as bfClinicalAutofillRule} from '../../reproductive-health.mjs';")
   inject("scripts/prompts/rules.js","  parts.push(bfRelationshipRule,bfMaternalHealthRule);","  parts.push(bfRelationshipRule,bfMaternalHealthRule,bfClinicalAutofillRule);")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.17','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.17','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.18','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.18','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)
