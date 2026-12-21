@@ -1,3 +1,4 @@
+import {urinaryProjection as bfUrinaryProjection} from '../urinary-health.mjs';
 import {
   calculatePregnancyPhysiology, getFetusCountBirthModifier, isFetusKnownToCharacter,
   PSEUDO_PREGNANCY_PROGRESS_CAP, combineBody, computeBodyIncrements, decayPostpartumBody, getAllocationAlpha, getMaternalShare, getBellySizeTier, getBodyBaseline, getBuildText,
@@ -3653,6 +3654,9 @@ function getMetabolismCap(profile, key, currentFlux = 0) {
   if (POOL_PARENT[key]) return getPoolCap(profile, key);
   return getActiveExpansion(profile, key, currentFlux) ? EXPANDED_METABOLISM_CAP : BASE_METABOLISM_CAP;
 }
+
+export function getBioFusionUrinaryStatus(profile){return bfUrinaryProjection(profile?.metabolism?.urine,getMetabolismCap(profile,'urine'),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,'urine'));}
+globalThis.__biofusion_urinary_status__=getBioFusionUrinaryStatus;
 
 function applyMetabolismCapacityLimits(profile) {
   const metabolism = profile?.metabolism || {};

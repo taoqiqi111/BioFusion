@@ -154,3 +154,5 @@ body.bf-window-open #bf-fab{visibility:hidden!important;pointer-events:none!impo
 @media(prefers-reduced-motion:reduce){#bf-task-notice .bf-task-spinner{animation:none!important}#bf-fab[data-bf-busy="true"]::before{animation:none!important;transform:scale(1.23);opacity:.55}#bf-fab[data-bf-busy="true"]::after{display:none!important}}
 
 #bf-window .bf-sensory-item{padding:7px 9px!important;background:var(--bf-surface)!important}#bf-window .bf-sensory-item>summary{font-size:13px!important;font-weight:600!important;cursor:pointer;white-space:normal!important}#bf-window .bf-sensory-text{font-size:13px!important;line-height:1.6!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;margin:7px 0!important}
+
+#bf-window .bf-urinary-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#bf-window .bf-urinary-head>span{font-size:12px!important;color:var(--bf-muted)}#bf-window .bf-urinary-progress{width:100%;height:8px;accent-color:var(--bf-accent);margin:5px 0;display:block}

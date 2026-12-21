@@ -4,8 +4,9 @@ import {displayMetric,wholeDays} from './display-values.mjs';
 import {CYCLE_GUIDES,PREG_GUIDES,guideText} from './narrative-health.mjs';
 import {OB_GUIDES,OB_SIM_GUIDES} from './obstetric-knowledge.mjs';
 import {LABOR_GUIDE} from './labor-story.mjs';
+import {URINARY_GUIDES} from './urinary-health.mjs';
 export const DETAIL_GUIDES=Object.freeze({
- normalDescription:'*身体健康|记录总体健康、活力、体力、疼痛或不适、病症及恢复情况，依据已知剧情和档案；无依据则说明待观察。\n*心理状态|记录实际情绪、压力来源、认知、想法、应对及心理变化，不编造内心活动。\n*日常需求|记录饮食饮水、睡眠休息、排泄、清洁和陪伴需求及已经采取的照料。\n*周期状态|记录已有周期阶段、经期症状及变化依据，不重复计算或自行确定数值。\n*行动与休养|记录活动能力、作息与休养安排。'+'\n'+SENSORY_GUIDE+'\n'+guideText(CYCLE_GUIDES),
+ normalDescription:'*身体健康|记录总体健康、活力、体力、疼痛或不适、病症及恢复情况，依据已知剧情和档案；无依据则说明待观察。\n*心理状态|记录实际情绪、压力来源、认知、想法、应对及心理变化，不编造内心活动。\n*日常需求|记录饮食饮水、睡眠休息、排泄、清洁和陪伴需求及已经采取的照料。\n*周期状态|记录已有周期阶段、经期症状及变化依据，不重复计算或自行确定数值。\n*行动与休养|记录活动能力、作息与休养安排。'+'\n'+SENSORY_GUIDE+'\n'+guideText(CYCLE_GUIDES)+'\n'+guideText(URINARY_GUIDES),
  pregnantDescription:'*母体状态|记录孕期身体负担、疲劳、不适及当前感受。\n*母体心理|记录已知的情绪、对妊娠的认知和想法。\n*胎儿发育|记录已经明确的发育变化、胎动和已知健康信息，以系统数值为准。\n*供养与羊水|记录已知供养、胎盘及羊水变化，不虚构检查结果或数值。\n*护理与风险|记录饮食、休息、产检和剧情中已有的风险线索，不擅自诊断。\n*母胎变化|记录已确认的母体健康及情绪与胎儿状态变化之间的联系，不把推测写成事实。'+'\n'+guideText(PREG_GUIDES)+'\n'+guideText([...OB_GUIDES,...OB_SIM_GUIDES])+'\n'+LABOR_GUIDE
 });
 export const known=v=>v!==null&&v!==undefined&&v!==''&&(typeof v==='string'||typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v));

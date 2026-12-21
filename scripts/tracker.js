@@ -1,3 +1,4 @@
+import {recordUrinaryHealth as bfRecordUrinaryHealth} from '../urinary-health.mjs';
 import {recordLaborClues as bfRecordLaborClues} from '../labor-story.mjs';
 import {recordObProjection as bfRecordObProjection} from '../obstetric-knowledge.mjs';
 import {recordExamFloor as bfRecordExamFloor} from '../exam-records.mjs';
@@ -35,7 +36,7 @@ export { buildMovementCue } from './tools.js';
 import { getFetalGrowthLag, getFetalSizeTier } from './fetal_size.js';
 import { describeAfterbirthForPrompt, getGestationPools } from './tools.js';
 import { getFluidGrade } from './gestation_fluid.js';
-import { applyToolCallsResult, buildMovementCue, canFeelFetalMovement, describeBirthNote, describeFetusSupply, describeLaborRecord, describeReproductivePain, describeBackSide, describeFetalPosition, getBellySize, getCurrentBody, getFetusAmnionDurability, getLaborEffort, getLaborEffortMode, isFetusKnownToCharacter, TOOL_DEFINITIONS } from './tools.js';
+import { getBioFusionUrinaryStatus, applyToolCallsResult, buildMovementCue, canFeelFetalMovement, describeBirthNote, describeFetusSupply, describeLaborRecord, describeReproductivePain, describeBackSide, describeFetalPosition, getBellySize, getCurrentBody, getFetusAmnionDurability, getLaborEffort, getLaborEffortMode, isFetusKnownToCharacter, TOOL_DEFINITIONS } from './tools.js';
 import { buildCognitionWindow, buildFetalEventWindow, describeFetalResilience, getPrenatalCareKey, PRENATAL_CARE_LEVELS, getFetalHarmFactor, getFetalHealthTier, labelFetalEventTarget } from './fetal_health.js';
 import {
   buildRecentMessages,
@@ -2466,6 +2467,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
     // 触发时机不符的楼层只记一笔 skip 快照，不发请求；这是纯记帐流程，必须全程静默
     bfRecordExamFloor(chatState,message,messageIndex);
     bfRecordLaborClues(chatState,message,messageIndex);
+    bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);
     recordChatStateSnapshot(ctx, chatState, { messageCount: messageIndex + 1, reason: 'skip' });
     saveSettings(ctx);
     return { triggered: false };
@@ -2583,6 +2585,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   const examAdded=bfRecordExamFloor(chatState,trackedFloor,messageIndex);
   bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);
   bfRecordLaborClues(chatState,trackedFloor,messageIndex);
+  bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);
   if(examAdded)console.info('[BioFusion] 本轮已记录 '+examAdded+' 项明确产检结果');
   const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {
     messageCount: messageIndex + 1,
