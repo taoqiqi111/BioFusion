@@ -139,14 +139,18 @@ def main():
   # Pregnancy knowledge: read-only reference projection using the same visible fetal roster as native UI.
   prepend('biotracker-entry.js',"import {obstetricReference as bfObstetricReference,obObservationGroups as bfObObservationGroups,isObField as bfIsObField} from './obstetric-knowledge.mjs';")
   inject('biotracker-entry.js',"  out.cycle.push(group('孕期完整文字记录',desc(des.pregnantDescription,minutesPassed)));","  out.cycle.push(group('孕期完整文字记录',desc(des.pregnantDescription,minutesPassed).filter(x=>!bfIsObField(x.label))));\n  if(visible.length>0 && !/产后/.test(String(base.stage||''))){const all=Array.isArray(preg.fetuses)?preg.fetuses:[];out.cycle.push(...bfObstetricReference({days:preg.pregnantDays,confirmed:true,singleton:visible.length===1&&all.length===1}));}\n  if(visible.length>0||/产后|产程|产兆/.test(String(base.stage||'')))out.cycle.push(...bfObObservationGroups(desc(des.pregnantDescription,minutesPassed)));")
+  # Record explicit examination facts in the native character snapshot, not simulation values.
+  prepend('scripts/tracker.js',"import {recordExamFloor as bfRecordExamFloor} from '../exam-records.mjs';")
+  inject("scripts/tracker.js","    recordChatStateSnapshot(ctx, chatState, { messageCount: messageIndex + 1, reason: 'skip' });","    bfRecordExamFloor(chatState,message,messageIndex);\n    recordChatStateSnapshot(ctx, chatState, { messageCount: messageIndex + 1, reason: 'skip' });")
+  inject("scripts/tracker.js","  const trackedFloor = getHostChat(ctx)[messageIndex];\n  const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {","  const trackedFloor = getHostChat(ctx)[messageIndex];\n  const examAdded=bfRecordExamFloor(chatState,trackedFloor,messageIndex);\n  if(examAdded)console.info('[BioFusion] 本轮已记录 '+examAdded+' 项明确产检结果');\n  const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {")
   # Rebrand native notification/log prefixes only in bundled engine JS; keep IDs, storage and callbacks unchanged.
   for notice_source in [stage/'biotracker-entry.js',stage/'bodycord-entry.js',*sorted((stage/'scripts').rglob('*.js')),*sorted((stage/'src').rglob('*.js'))]:
    content=notice_source.read_text(encoding='utf-8')
    branded=content.replace('[BS BioTracker]','[BioFusion]').replace('[Bodycord]','[BioFusion]')
    if notice_source==stage/'src/ui.js':branded=branded.replace('重新勾选 Bodycord，然后刷新页面','重新勾选 BioFusion，然后刷新页面')
    if branded!=content:notice_source.write_text(branded,encoding='utf-8')
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.0','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.0','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.1','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.1','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)
