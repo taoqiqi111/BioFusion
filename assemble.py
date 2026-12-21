@@ -160,7 +160,7 @@ def main():
   prepend('scripts/tracker.js',"import {organPresenceForPrompt as bfOrganPresenceForPrompt} from '../sensory-profile.mjs';")
   inject('scripts/tracker.js',"      if (!diaryLimit && view?.profile?.notify) view.profile.notify = withoutDiaryReminder(view.profile.notify);","      if (!diaryLimit && view?.profile?.notify) view.profile.notify = withoutDiaryReminder(view.profile.notify);\n      const bfManualOrgans=item?.initialized===true?bfOrganPresenceForPrompt(item.profile):{};\n      if(view?.profile&&Object.keys(bfManualOrgans).length)view.profile.biofusionOrganPresence=bfManualOrgans;")
   # Retired optional wardrobe/diary modules: preserve records but turn their native feature switches off.
-  inject('scripts/state.js',"  if (shouldSave) saveHostSettings(ctx);\n  return settings;","  if(settings.wardrobeSystemEnabled!==false||settings.diaryRecentLimit!==0){settings.wardrobeSystemEnabled=false;settings.diaryRecentLimit=0;shouldSave=true;}\n  if (shouldSave) saveHostSettings(ctx);\n  return settings;")
+  inject('scripts/state.js',"  if (shouldSave) saveHostSettings(ctx);\n  syncCardSettings(ctx, settings);\n  return settings;","  if(settings.wardrobeSystemEnabled!==false||settings.diaryRecentLimit!==0){settings.wardrobeSystemEnabled=false;settings.diaryRecentLimit=0;shouldSave=true;}\n  if (shouldSave) saveHostSettings(ctx);\n  syncCardSettings(ctx, settings);\n  return settings;")
   # Rebrand native notification/log prefixes only in bundled engine JS; keep IDs, storage and callbacks unchanged.
   for notice_source in [stage/'biotracker-entry.js',stage/'bodycord-entry.js',*sorted((stage/'scripts').rglob('*.js')),*sorted((stage/'src').rglob('*.js'))]:
    content=notice_source.read_text(encoding='utf-8')
