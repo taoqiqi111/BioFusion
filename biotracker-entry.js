@@ -13305,7 +13305,7 @@ globalThis.__biofusion_text_profile__ = (profile,minutesPassed) => {
   out.cycle.push(group('孕液与护理变化',[field('本轮液体流出量',round?.gush?.totalMl==null?null:round.gush.totalMl+' mL'),field('本轮持续流出量',round?.leak?.totalMl==null?null:round.leak.totalMl+' mL'),field('本轮液体调整量',round?.adjust?.totalMl==null?null:round.adjust.totalMl+' mL'),field('见红记录',round?.bloodyShow),field('护理说明',desc(des.pregnantDescription,minutesPassed).find(x=>/护理/.test(x.label))?.value)]));
   out.cycle.push(group('孕期完整文字记录',desc(des.pregnantDescription,minutesPassed).filter(x=>!bfIsObField(x.label))));
   if(visible.length>0 && !/产后/.test(String(base.stage||''))){const all=Array.isArray(preg.fetuses)?preg.fetuses:[];out.cycle.push(...bfObstetricReference({days:preg.pregnantDays,confirmed:true,singleton:visible.length===1&&all.length===1}));}
-  if(visible.length>0||/产后|产程|产兆/.test(String(base.stage||'')))out.cycle.push(...bfObObservationGroups(desc(des.pregnantDescription,minutesPassed)));
+  if(visible.length>0||/产后|产程|产兆/.test(String(base.stage||'')))out.cycle.push(...bfObObservationGroups(desc(des.pregnantDescription,minutesPassed),{profile:p,visibleCount:visible.length,singleton:visible.length===1&&(p.pregnant?.fetuses||[]).length===1}));
   const timeline=buildFetalEventTimelineView(preg);
   out.cycle.push(group('母胎变化与发育事件',[...(timeline.earlier?[field('更早记录',timeline.earlier)]:[]),...timeline.events.slice().reverse().map(x=>field([x.time,x.label,x.target].filter(Boolean).join(' · '),x.content,[x.effectText,x.counted===false?'未计入数值':''].filter(Boolean).join(' · ')))]));
  }

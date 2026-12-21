@@ -1,3 +1,4 @@
+import {recordObProjection as bfRecordObProjection} from '../obstetric-knowledge.mjs';
 import {recordExamFloor as bfRecordExamFloor} from '../exam-records.mjs';
 import {ensureOrganRecords as bfEnsureOrgans} from '../sensory-profile.mjs';
 import {DETAIL_GUIDES as bfDetailGuides} from '../detail-model.mjs';
@@ -2578,6 +2579,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   bfEnsureOrgans(chatState);
   const trackedFloor = getHostChat(ctx)[messageIndex];
   const examAdded=bfRecordExamFloor(chatState,trackedFloor,messageIndex);
+  bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);
   if(examAdded)console.info('[BioFusion] 本轮已记录 '+examAdded+' 项明确产检结果');
   const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {
     messageCount: messageIndex + 1,
