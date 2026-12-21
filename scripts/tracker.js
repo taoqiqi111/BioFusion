@@ -1,3 +1,4 @@
+import {ensureOrganRecords as bfEnsureOrgans} from '../sensory-profile.mjs';
 import {DETAIL_GUIDES as bfDetailGuides} from '../detail-model.mjs';
 import {permit as bfPermit, runExclusive as bfRun} from '../gate.mjs';
 import { describeProlapse } from './prolapse.js';
@@ -2572,6 +2573,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   chatState.lastProcessedSignature = silentReplacementDuringRun ? postCallSignature : attemptedSignature;
   chatState.lastFailedChatSignature = '';
   settings.hostMutSeqCounter = hostRunState.mutSeq;
+  bfEnsureOrgans(chatState);
   const trackedFloor = getHostChat(ctx)[messageIndex];
   const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {
     messageCount: messageIndex + 1,

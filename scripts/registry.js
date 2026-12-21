@@ -1,3 +1,4 @@
+import {ensureOrganRecords as bfEnsureOrgans} from '../sensory-profile.mjs';
 import { dateAt, describeCalendarForPrompt, fromLocalYears, getActiveCalendar, registrationEarthAge } from './calendar.js';
 import { normalizeIntimacySeeds, seedIntimacy } from './intimacy.js';
 import { eggQualityFromVitalityLevel, normalizeEggQuality } from './egg_quality.js';
@@ -2639,6 +2640,7 @@ export async function runRegistry(ctx, options = {}) {
     });
     if (sourceChildContext) character = applyRegistryChildInheritance(chatState, targetName, requestedSource).character;
     if (bundleOutput) character = applyRegistryBundle(chatState, targetName, bundleOutput, workingSkills, bundleReport);
+    bfEnsureOrgans(chatState);
     recordChatStateSnapshot(ctx, chatState, { reason: 'registry' });
     saveSettings(ctx);
     return character;

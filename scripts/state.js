@@ -1,3 +1,4 @@
+import {ensureOrganRecords as bfEnsureOrgans} from '../sensory-profile.mjs';
 import { normalizeExperience, normalizeCognitionRecords, normalizePaternityClaims, normalizeReproductiveSettings } from './reproductive.js';
 import { stripVariableUpdateBlocks } from './variable_isolation.js';
 import { syncCardSettings, importCardSkillSeed } from './card_settings.js';
@@ -1775,6 +1776,7 @@ export function getChatState(ctx, settings) {
     shouldSave = true;
   }
   if (migrateChatStateSchema(chatState)) shouldSave = true;
+  if (bfEnsureOrgans(chatState)) shouldSave = true;
   // 精方档案同 characters：读回来要重建成 null-proto
   if (!chatState.sires || typeof chatState.sires !== 'object' || Object.getPrototypeOf(chatState.sires) !== null) {
     chatState.sires = normalizeSires(chatState.sires, Number(chatState.minutesPassed) || 0);
