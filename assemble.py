@@ -162,8 +162,11 @@ def main():
    branded=content.replace('[BS BioTracker]','[BioFusion]').replace('[Bodycord]','[BioFusion]')
    if notice_source==stage/'src/ui.js':branded=branded.replace('重新勾选 Bodycord，然后刷新页面','重新勾选 BioFusion，然后刷新页面')
    if branded!=content:notice_source.write_text(branded,encoding='utf-8')
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.7','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.7','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # Replace only the native persistent progress toast; preserve completion and error notifications.
+  prepend('scripts/tracker.js',"import {beginActivity as bfBeginActivity} from '../activity.mjs';")
+  inject('scripts/tracker.js',"let trackerBusyToast = null;\n\nfunction showTrackerBusyToast() {\n  if (trackerBusyToast) return;\n  try {\n    // timeOut/extendedTimeOut = 0：不自动消失，由本轮结束时显式清掉。\n    // 点一下就终止本轮（模型陷入超长思维链或网络卡住时不必干等总时限）；\n    // tapToDismiss 关掉，免得误点只是把提示关了、请求却还在跑\n    trackerBusyToast = globalThis.toastr?.info?.('追踪更新中…（点此终止）', '[BioFusion]', {\n      timeOut: 0,\n      extendedTimeOut: 0,\n      tapToDismiss: false,\n      onclick: () => abortActiveApiRequests({ flow: 'tracker' }),\n    }) || null;\n  } catch {\n    trackerBusyToast = null;\n  }\n}\n\nfunction clearTrackerBusyToast() {\n  if (!trackerBusyToast) return;\n  try {\n    globalThis.toastr?.clear?.(trackerBusyToast);\n  } catch {\n    // toastr 缺失或已被宿主清空时无需处理\n  }\n  trackerBusyToast = null;\n}\n\n","let trackerBusyFinish = null;\nfunction showTrackerBusyToast() {\n  if (trackerBusyFinish) return;\n  trackerBusyFinish = bfBeginActivity(globalThis.__biofusion_runtime__, '健康档案处理', 15);\n}\nfunction clearTrackerBusyToast() {\n  const finish=trackerBusyFinish;\n  trackerBusyFinish=null;\n  finish?.();\n}\n\n")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.8','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.8','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)
