@@ -7,7 +7,7 @@ export const LEGACY_GROUPS=Object.freeze([
 export const GROUPS=Object.freeze([
  {label:'人物',items:[['overview','总览'],['characters','人物档案'],['health','身心健康'],['cycle','周期与孕育']]},
  {label:'剧情',items:[['calendar','时间与日程'],['history','历史记录'],['diary','日记与成就']]},
- {label:'拓展',items:[['inventory','衣柜'],['skills','技能与天赋'],['family','家庭与家谱']]},
+ {label:'拓展',items:[['inventory','衣柜'],['skills','技能与天赋'],['family','家庭与家谱'],['life','生活与剧情']]},
  {label:'系统',items:[['settings','统一设置'],['rules','功能开关'],['backup','档案备份'],['logs','运行日志'],['compat','高级兼容工具']]}
 ]);
 const local=new Set(GROUPS.flatMap(g=>g.items.map(x=>x[0])));
