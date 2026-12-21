@@ -1,4 +1,5 @@
 import {beginActivity as bfBeginActivity} from '../activity.mjs';
+import {organPresenceForPrompt as bfOrganPresenceForPrompt} from '../sensory-profile.mjs';
 import {recordUrinaryHealth as bfRecordUrinaryHealth} from '../urinary-health.mjs';
 import {recordLaborClues as bfRecordLaborClues} from '../labor-story.mjs';
 import {recordObProjection as bfRecordObProjection} from '../obstetric-knowledge.mjs';
@@ -1915,6 +1916,8 @@ function buildTrackerStateView(existingState, settings = null, minutesPassed = 0
         ? buildOffscreenCharacterState(item, diaryLimit, wardrobeOn, forMainFlow)
         : buildPromptFacingCharacterState(item, diaryLimit, wardrobeOn, minutesPassed, reproductiveSettings, guardingSireOf, forMainFlow);
       if (!diaryLimit && view?.profile?.notify) view.profile.notify = withoutDiaryReminder(view.profile.notify);
+      const bfManualOrgans=item?.initialized===true?bfOrganPresenceForPrompt(item.profile):{};
+      if(view?.profile&&Object.keys(bfManualOrgans).length)view.profile.biofusionOrganPresence=bfManualOrgans;
       // 扶她、孕夫自己的剑（1.6.0）：大小与外形，同名精方档案才有
       const sword = item?.profile?.base?.isHere === false ? '' : swordOf(name);
       if (sword && view?.profile?.base) view.profile.base.sword = sword;
