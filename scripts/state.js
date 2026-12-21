@@ -1473,6 +1473,7 @@ export function getSettings(ctx) {
     settings.temperatureMode = normalizedTemperatureMode;
     shouldSave = true;
   }
+  if(settings.wardrobeSystemEnabled!==false||settings.diaryRecentLimit!==0){settings.wardrobeSystemEnabled=false;settings.diaryRecentLimit=0;shouldSave=true;}
   if (shouldSave) saveHostSettings(ctx);
   syncCardSettings(ctx, settings);
   return settings;
