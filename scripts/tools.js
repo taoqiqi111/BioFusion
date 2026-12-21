@@ -14268,7 +14268,7 @@ function applyProlapseExperience(chatState, args) {
 }
 
 export function applyToolCall(chatState, call, { diaryEnabled = true } = {}) {
-  if (String(call?.name||'').trim()==='bfRecordRelationship') return bfApplyRelationship(chatState,resolvePersonNameArgs(normalizeToolCallArguments(call?.arguments)),call?.sourceId||'');
+  if (String(call?.name||'').trim()==='bfRecordRelationship') return bfApplyRelationship(chatState,resolvePersonNameArgs(normalizeToolCallArguments(call?.arguments)),call?.sourceId||'',call?.floor??null);
   if (!diaryEnabled && String(call?.name || '').trim() === 'bsWriteDiary') {
     return { applied: false, message: 'bsWriteDiary skipped: 日记系统已在系统页关闭。' };
   }
@@ -14494,7 +14494,7 @@ function restoreLostNotify(chatState, lost) {
   }
 }
 
-export function applyToolCallsResult(ctx, result, sourceId = '') {
+export function applyToolCallsResult(ctx, result, sourceId = '', {floor=null} = {}) {
   const settings = syncCardSettings(ctx, getSettings(ctx));
   const chatState = getChatState(ctx, settings);
   const diaryEnabled = isDiarySystemEnabled(settings);
@@ -14519,6 +14519,7 @@ export function applyToolCallsResult(ctx, result, sourceId = '') {
       name: String(call?.name || '').trim(),
       arguments: resolvePersonNameArgs(normalizeToolCallArguments(call?.arguments)),
       sourceId: sourceId ? `${sourceId}:${callIndex}` : String(call?.id || ''),
+      floor,
     };
     remapBatchFetusIndex(chatState, batchFetusOrder, normalizedCall);
     const disabledMessage = getDisabledSystemToolMessage(settings, normalizedCall.name, normalizedCall.arguments);

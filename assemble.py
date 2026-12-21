@@ -247,8 +247,16 @@ def main():
   inject("scripts/tracker.js","  return buildMainFlowCueBlock(chatState.narrativeCues, normalizeNarrativeStyle(settings?.narrativeStyle));","  if(bfPromptRatio(ctx)!==100)return '';return buildMainFlowCueBlock(chatState.narrativeCues, normalizeNarrativeStyle(settings?.narrativeStyle));")
   inject("src/prompt.js","    if (!s.enabled || !s.injectToMain) return;\n\n    const targets = injectTargets();","    if (!s.enabled || !s.injectToMain) return;\n    const ratio=bfPromptRatio(bfPromptContext());if(ratio===0)return;\n\n    const targets = injectTargets();")
   inject("src/prompt.js","    if (stateText) putTail(KEY_STATE, substitute(stateText));","    if(ratio!==100){const compact=bfCompactHealthPrompt(bfPromptContext(),stateText,ratio);if(compact)putTail(KEY_STATE,compact);return;}\n    if (stateText) putTail(KEY_STATE, substitute(stateText));")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.20','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.20','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # Dedicated psychology and autonomy review, with floor provenance.
+  prepend("scripts/tracker.js","import {relationshipReview as bfRelationshipReview,markRelationshipReview as bfMarkRelationshipReview} from '../relationship-health.mjs';")
+  inject("scripts/tracker.js","biofusion_clinical_review:bfClinicalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))","biofusion_clinical_review:bfClinicalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_relationship_review:bfRelationshipReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))")
+  inject("scripts/tracker.js","  applyToolCallsResult(ctx, result, attemptedSignature);","  applyToolCallsResult(ctx, result, attemptedSignature,{floor:messageIndex+1});")
+  inject("scripts/tracker.js","  bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);","  bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);\n  bfMarkRelationshipReview(chatState,result.character_check_coverage.checked.filter(id=>payload.tracked_females.includes(id)),messageIndex+1);")
+  inject("scripts/tools.js","call?.sourceId||'');\n  if (!diaryEnabled","call?.sourceId||'',call?.floor??null);\n  if (!diaryEnabled")
+  inject("scripts/tools.js","export function applyToolCallsResult(ctx, result, sourceId = '') {","export function applyToolCallsResult(ctx, result, sourceId = '', {floor=null} = {}) {")
+  inject("scripts/tools.js","      sourceId: sourceId ? `${sourceId}:${callIndex}` : String(call?.id || ''),","      sourceId: sourceId ? `${sourceId}:${callIndex}` : String(call?.id || ''),\n      floor,")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.21','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.21','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

@@ -1,3 +1,4 @@
+import {relationshipReview as bfRelationshipReview,markRelationshipReview as bfMarkRelationshipReview} from '../relationship-health.mjs';
 import {promptRatio as bfPromptRatio,compactHealthPrompt as bfCompactHealthPrompt} from '../prompt-budget.mjs';
 import {clinicalReview as bfClinicalReview} from '../reproductive-health.mjs';
 import {maternalReview as bfMaternalReview} from '../maternal-health.mjs';
@@ -2187,7 +2188,7 @@ export function buildTrackerPayload(ctx, settings, reason = 'manual', endIndexEx
     reason,
     mainflow_context_snapshot: mainflowContextSnapshot,
     tracked_females: getRegisteredTargetNames(ctx, settings, chatState),
-    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_clinical_review:bfClinicalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
+    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_clinical_review:bfClinicalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_relationship_review:bfRelationshipReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
     priority_character_names: getPriorityCharacterNames(ctx, settings, chatState),
     registered_sires: localizeSireAges(buildSirePromptEntries(chatState, {
       genitalDetail: settings?.genitalDetail === true,
@@ -2564,7 +2565,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
 
   const result = normalizeTrackerResult(rawResult);
   result.character_check_coverage = buildCharacterCheckCoverage(payload.tracked_females, result.character_checks);
-  applyToolCallsResult(ctx, result, attemptedSignature);
+  applyToolCallsResult(ctx, result, attemptedSignature,{floor:messageIndex+1});
   // Persist the event snapshot before awaiting the optional side inference.
   const branchKey = getChatKey(ctx);
   const acceptedSignature = silentReplacementDuringRun ? postCallSignature : attemptedSignature;
@@ -2584,6 +2585,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   const examAdded=bfRecordExamFloor(chatState,trackedFloor,messageIndex);
   bfEnsureOrgans(chatState);
   bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);
+  bfMarkRelationshipReview(chatState,result.character_check_coverage.checked.filter(id=>payload.tracked_females.includes(id)),messageIndex+1);
   bfRecordLaborClues(chatState,trackedFloor,messageIndex);
   if(examAdded)console.info('[BioFusion] 本轮已记录 '+examAdded+' 项明确产检结果');
   const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {

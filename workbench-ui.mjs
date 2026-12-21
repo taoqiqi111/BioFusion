@@ -12,7 +12,7 @@ import {examView} from './exam-records.mjs';
 import {isUrinaryField} from './urinary-health.mjs';
 import {selectedProfile,dailyNeeds,statusSummary} from './character-status.mjs';
 import {isLifeField} from './life-story.mjs';
-import {RELATIONSHIP_GROUPS,relationshipView,relationshipLabel,saveRelationshipObservation} from './relationship-health.mjs';
+import {RELATIONSHIP_GROUPS,relationshipView,relationshipLabel,saveRelationshipObservation,relationshipReviewMessage} from './relationship-health.mjs';
 import {maternalHealthView,maternalHealthRows,maternalSnapshotRows} from './maternal-health.mjs';
 import {clinicalSummary,clinicalChangeHistory,clinicalHistory,clinicalFormDefaults,saveClinicalObservation,MEASUREMENTS,RECOVERY_STATES,DISCOMFORT_STATES,isClinicalField} from './reproductive-health.mjs';
 import {LABOR_TYPES,laborLabel,laborView,laborSelection,laborEligible,saveLaborSelection} from './labor-story.mjs';
@@ -135,7 +135,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    if(!requireRole())return;const profile=selectedProfile(ctx(),role.id);if(!profile){add(empty('等待人物档案加载'));return}
    const view=relationshipView(profile),describe=x=>{const [kind,status]=relationshipLabel(x.category,x.status);return [kind+' · '+status+(x.partner?' · '+x.partner:''),[x.note,x.source==='manual'?'手动观察':'剧情追踪',x.floor?'第 '+x.floor+' 楼':'',x.minutes===null?'':'剧情累计 '+Math.floor(x.minutes)+' 分钟'].filter(Boolean).join(' · ')]};
    const summary=section('当前关系与身心状态');summary.append(note('仅记录已明确的关系和健康观察。历史意愿不代表当前同意；身体恢复以明确剧情或检查为准。'));
-   for(const g of RELATIONSHIP_GROUPS){const fold=el('details');fold.open=true;const records=view.current.filter(x=>x.category===g.id);fold.append(el('summary',g.label+'（'+records.length+'）'),note(g.help),itemList(records,describe));summary.append(fold)}add(summary);
+   for(const g of RELATIONSHIP_GROUPS){const fold=el('details');fold.open=true;const records=view.current.filter(x=>x.category===g.id);fold.append(el('summary',g.label+'（'+records.length+'）'),note(g.help),records.length?itemList(records,describe):note(relationshipReviewMessage(profile,g.id)));summary.append(fold)}add(summary);
    const form=section('新增或修正记录'),category=choices('bf-relationship-category',RELATIONSHIP_GROUPS.map(g=>[g.id,g.label]),'relationship'),status=choices('bf-relationship-status',RELATIONSHIP_GROUPS[0].statuses,'unknown'),partner=input('bf-relationship-partner','','关系对象；其他分类选填'),obs=el('textarea');obs.id='bf-relationship-note';obs.maxLength=240;obs.placeholder='填写有依据的事件、感受、选择或健康观察';
    category.onchange=()=>{const g=RELATIONSHIP_GROUPS.find(x=>x.id===category.value);status.replaceChildren();for(const [v,t] of g.statuses){const o=el('option',t);o.value=v;status.append(o)}status.value='unknown'};
    form.append(row('记录分类',category),row('状态',status),row('关联人物',partner),row('观察与依据',obs),button('保存观察记录',async()=>{const result=await saveRoleMutation(c,role,'biofusion_relationship_observation',state=>saveRelationshipObservation(state,role.id,{category:category.value,status:status.value,partner:partner.value,note:obs.value},{floor:Array.isArray(ctx()?.chat)?ctx().chat.length:null}));saveNotice(doc,result.added?'记录已保存':'相同记录已存在');await render(page)},true),note('修正以新记录追加，旧事件保留；不会修改原有心理指数、身体数值或剧情时钟。'));add(form);
