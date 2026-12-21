@@ -162,8 +162,8 @@ def main():
    branded=content.replace('[BS BioTracker]','[BioFusion]').replace('[Bodycord]','[BioFusion]')
    if notice_source==stage/'src/ui.js':branded=branded.replace('重新勾选 Bodycord，然后刷新页面','重新勾选 BioFusion，然后刷新页面')
    if branded!=content:notice_source.write_text(branded,encoding='utf-8')
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.5','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.5','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.6','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.6','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

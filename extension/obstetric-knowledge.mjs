@@ -41,20 +41,20 @@ export function developmentNote(days){
 }
 export function obstetricReference({days,confirmed=false,singleton=false}={}){
  if(!confirmed||typeof days!=='number'||!Number.isFinite(days)||days<=0||days>294)return [];
- const w=days/7,explain='按 Pregnancy 原版剧情曲线估算，非角色实际产检值；模拟孕龄不是临床校准孕龄。';
- const basic=group('产科知识 · 当前模拟孕龄',[row('模拟孕龄',weekText(days)),row('阶段发育参考',developmentNote(days)),row('使用说明',explain)]);
+ const w=days/7;
+ const basic=group('产科知识 · 当前模拟孕龄',[row('模拟孕龄',weekText(days)),row('阶段发育参考',developmentNote(days))]);
  // Only apply singleton approximations when singleton status is known. No scaling unknown or multiple sacs.
  if(!singleton)return [basic,group('多胎或胎数未确认',[row('参考说明','不套用单胎定量曲线；各胎儿及羊膜囊检查结果分开记录。')])];
  const bio=calcFetalBiometry(days),fluid=calcAmnioticFluid(days,'brace',1),placenta=calcPlacenta(days,1),m=calcMaternalPhysiology(days);
  const fetal=[];
- if(w>=6)fetal.push(row('模型胎重',bio.efwP50+' g',explain));
+ if(w>=6)fetal.push(row('模型胎重',bio.efwP50+' g'));
  if(w>=8)fetal.push(row('模型身长',bio.lengthCm+' cm', '原版简化身长规则；不等同超声 CRL。'));
- if(w>=8)fetal.push(row('模型胎心参考',bio.fhrMean+' bpm',explain));
- const waters=[row('模型羊水量',fluid.singleSacMl+' mL',explain),row('羊水形成与交换',w<16?'早期以母体及胎膜交换为主。':'胎儿尿液、吞咽及胎膜交换共同参与。')];
+ if(w>=8)fetal.push(row('模型胎心参考',bio.fhrMean+' bpm'));
+ const waters=[row('模型羊水量',fluid.singleSacMl+' mL'),row('羊水形成与交换',w<16?'早期以母体及胎膜交换为主。':'胎儿尿液、吞咽及胎膜交换共同参与。')];
  if(w>=20)waters.push(row('模型日生成通量',fluid.turnoverMlDay+' mL/日', '原版尿液及肺液估计之和，不等于羊水净增量。'));
- const placental=w>=8?[row('模型胎盘重量',placenta.trimmedP50+' g', '原版简化修剪胎盘重量曲线，非超声实测。'),row('模型胎盘厚度',placenta.thicknessMm+' mm',explain),row('模型子宫胎盘血流',placenta.uteroplacentalFlowMlMin+' mL/min',explain)]:[row('胎盘发育','早期形成，具体结构以检查为准。')];
- const maternal=[row('模型血容量变化','+'+m.bvIncreasePct+'%',explain),row('模型血浆容量变化','+'+m.plasmaPct+'%',explain),row('模型红细胞容量变化','+'+m.rbcPct+'%',explain),row('模型心输出量',m.coLMin+' L/min',explain)];
- if(w>=24&&w<=40&&m.fundalMid)maternal.push(row('模型宫底高度',m.fundalMid+' cm',explain));
+ const placental=w>=8?[row('模型胎盘重量',placenta.trimmedP50+' g', '原版简化修剪胎盘重量曲线，非超声实测。'),row('模型胎盘厚度',placenta.thicknessMm+' mm'),row('模型子宫胎盘血流',placenta.uteroplacentalFlowMlMin+' mL/min')]:[row('胎盘发育','早期形成，具体结构以检查为准。')];
+ const maternal=[row('模型血容量变化','+'+m.bvIncreasePct+'%'),row('模型血浆容量变化','+'+m.plasmaPct+'%'),row('模型红细胞容量变化','+'+m.rbcPct+'%'),row('模型心输出量',m.coLMin+' L/min')];
+ if(w>=24&&w<=40&&m.fundalMid)maternal.push(row('模型宫底高度',m.fundalMid+' cm'));
  return [basic,group('胎儿生长参考',fetal.length?fetal:[row('阶段','未进入可用曲线范围')]),group('羊水动力学参考',waters),group('胎盘与循环参考',placental),group('母体生理参考',maternal)];
 }
 export const OB_REFERENCE_NOTE='产科资料仅用于虚构剧情：按已知孕龄理解发育阶段、胎盘和羊水的生理变化。实际记录与模型估算分开；不按孕周生成确定胎心、胎盘成熟度、宫颈状态或健康诊断，不改变任何数值、推进时间或添加疾病。';
