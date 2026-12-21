@@ -14,7 +14,7 @@ import {selectedProfile,dailyNeeds,statusSummary} from './character-status.mjs';
 import {isLifeField} from './life-story.mjs';
 import {RELATIONSHIP_GROUPS,relationshipView,relationshipLabel,saveRelationshipObservation} from './relationship-health.mjs';
 import {maternalHealthView,maternalHealthRows,maternalSnapshotRows} from './maternal-health.mjs';
-import {clinicalRows,clinicalHistory,clinicalCurrent,saveClinicalObservation,MEASUREMENTS,RECOVERY_STATES,DISCOMFORT_STATES,isClinicalField} from './reproductive-health.mjs';
+import {clinicalRows,clinicalHistory,clinicalFormDefaults,saveClinicalObservation,MEASUREMENTS,RECOVERY_STATES,DISCOMFORT_STATES,isClinicalField} from './reproductive-health.mjs';
 import {LABOR_TYPES,laborLabel,laborView,laborSelection,laborEligible,saveLaborSelection} from './labor-story.mjs';
 import {organCoverage,isSensoryField,ensureOrganRecords,ORGAN_CHOICES,saveOrganPresence} from './sensory-profile.mjs';
 import {narrativeRows,isNarrativeField} from './narrative-health.mjs';
@@ -153,13 +153,13 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
     if(x.presence!=='absent'){block.append(el('p',x.value,'bf-sensory-text'),note(x.detail));if(x.manual!=='auto'&&x.autoPresence!==x.presence)block.append(note('上方为原有健康记录；存在情况以手动选择为准。'))}
     else block.append(note('当前设定不存在；原健康描述保留，不作为当前状态展示。'));
     if(x.presence==='present'){
-     const latest=clinicalCurrent(profile,x.label),fields=MEASUREMENTS[x.label]||[];
+     const defaults=clinicalFormDefaults(profile,x.label),latest=defaults.current,fields=MEASUREMENTS[x.label]||[];
      const sub=el('details');sub.append(el('summary','检查测量与恢复档案'));
-     if(latest){const summary=fields.filter(([k])=>Object.hasOwn(latest.values||{},k)).map(([k,label,unit])=>label+' '+latest.values[k]+' '+unit);
+     if(latest){sub.append(note(defaults.manual?'来源：已保存的手动检查记录':'已从人物基础档案及健康记录自动填入；尚未另存检查记录'));const summary=fields.filter(([k])=>Object.hasOwn(latest.values||{},k)).map(([k,label,unit])=>label+' '+latest.values[k]+' '+unit);
       sub.append(note([summary.join(' · '),DISCOMFORT_STATES.find(y=>y[0]===latest.discomfort)?.[1],RECOVERY_STATES.find(y=>y[0]===latest.recovery)?.[1],latest.source,latest.observation].filter(Boolean).join(' · ')))}
      const measurements=fields.map(([key,label,unit])=>{const field=input('bf-measure-'+x.label+'-'+key,String(latest?.values?.[key]??''),'选填');field.type='number';field.min='0';field.step='any';sub.append(row(label+'（'+unit+'）',field));return [key,field]});
      const discomfort=choices('bf-discomfort-'+x.label,DISCOMFORT_STATES,latest?.discomfort||'unknown'),recovery=choices('bf-recovery-'+x.label,RECOVERY_STATES,latest?.recovery||'unknown'),source=input('bf-medical-source-'+x.label,latest?.source||'','人物设定、检查记录或剧情来源'),obs=el('textarea');obs.placeholder='客观健康观察、持续时间、恢复情况';obs.value=latest?.observation||'';
-     sub.append(row('不适程度',discomfort),row('恢复状态',recovery),row('来源',source),el('label','健康观察'),obs,button('保存检查记录',async()=>{await saveRoleMutation(c,role,'biofusion_clinical_observation',state=>saveClinicalObservation(state,role.id,x.label,{values:Object.fromEntries(measurements.map(([k,v])=>[k,v.value])),source:source.value,observation:obs.value,discomfort:discomfort.value,recovery:recovery.value}));saveNotice(doc,'检查及恢复记录已保存');await render(page)},true));block.append(sub)
+     if(defaults.manual&&defaults.automatic){sub.append(button('读取最新人物档案',()=>{const auto=defaults.automatic;for(const [k,control] of measurements)control.value=String(auto.values[k]??'');discomfort.value=auto.discomfort;recovery.value=auto.recovery;source.value=auto.source;obs.value=auto.observation}));}if(!latest)sub.append(note('基础档案暂未提供明确检查或健康观察；测量值保留空白。'));sub.append(row('不适程度',discomfort),row('恢复状态',recovery),row('来源',source),el('label','健康观察'),obs,button('保存检查记录',async()=>{await saveRoleMutation(c,role,'biofusion_clinical_observation',state=>saveClinicalObservation(state,role.id,x.label,{values:Object.fromEntries(measurements.map(([k,v])=>[k,v.value])),source:source.value,observation:obs.value,discomfort:discomfort.value,recovery:recovery.value}));saveNotice(doc,'检查及恢复记录已保存');await render(page)},true));block.append(sub)
     }
     parent.append(block)
    };

@@ -229,8 +229,11 @@ def main():
   inject("scripts/prompts/rules.js","体力负担与恢复；pregnantDescription 的母体状态","体力负担与恢复、假孕健康观察、泌乳健康观察；pregnantDescription 的母体状态")
   inject("scripts/prompts/rules.js","    'relationshipObservations 仅是历史关系与健康观察，不能作为当前同意或自动恢复的依据；尊重人物明确选择、拒绝与边界。',","    'relationshipObservations 仅是历史关系与健康观察，不能作为当前同意或自动恢复的依据；尊重人物明确选择、拒绝与边界。',\n    '假孕阶段不是已确认妊娠，不描写真实胎儿、胎心、胎盘或羊水；泌乳状态只用于一般健康与护理连续性。',")
   inject("biotracker-entry.js"," const visible=(Array.isArray(preg.fetuses)?preg.fetuses:[]).filter(isFetusKnownToCharacter);\n const active=visible.length>0||/孕|产程|产兆|产后/.test(String(base.stage||''));"," if(base.stage==='假孕期'){out.cycle.push(group('假孕阶段',[field('当前阶段','假孕期'),field('阶段天数',base.days),field('胎儿与产检','不适用')]));return out;}\n const visible=(Array.isArray(preg.fetuses)?preg.fetuses:[]).filter(isFetusKnownToCharacter);\n const active=visible.length>0||/孕|产程|产兆|产后/.test(String(base.stage||''));")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.16','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.16','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # Evidence-only clinical form defaults for registered profiles.
+  prepend("scripts/prompts/rules.js","import {CLINICAL_AUTOFILL_RULE as bfClinicalAutofillRule} from '../../reproductive-health.mjs';")
+  inject("scripts/prompts/rules.js","  parts.push(bfRelationshipRule,bfMaternalHealthRule);","  parts.push(bfRelationshipRule,bfMaternalHealthRule,bfClinicalAutofillRule);")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.17','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.17','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

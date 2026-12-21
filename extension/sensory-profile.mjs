@@ -10,7 +10,7 @@ export const SENSORY_FIELDS=Object.freeze([
  ['肛门与直肠健康','肛门、直肠及周围组织','排便疼痛、出血、瘙痒、肿胀及其他不适']
 ].map(([name,region,observations])=>Object.freeze({name,region,observations})));
 export const LEGACY_SENSORY_FIELDS=Object.freeze(['头面部敏感','颈肩敏感','胸背敏感','腹部敏感','腰髋敏感','上肢敏感','下肢敏感','触觉与敏感变化']);
-export const SENSORY_GUIDE=SENSORY_FIELDS.map(({name,region,observations})=>'*'+name+'|'+region+'；仅依据已有健康档案和剧情记录'+observations+'，注明已知位置、症状程度、持续时间、诱因与恢复情况；如日常衣物摩擦导致不适或主动避开疼痛部位，可记录已经发生的可观察动作及对生活的影响，不推定反应。内部器官的检查结果不可凭空推断，必须注明器官存在情况（已确认存在／已确认不存在／存在情况待确认）。已确认存在时，即使没有新症状，也须记录当前已知健康状态；缺少检查依据时写健康状态待评估，不得把无记录当作健康正常。仅使用客观、非色情的医学健康记录措辞。').join('\n');
+export const SENSORY_GUIDE=SENSORY_FIELDS.map(({name,region,observations})=>'*'+name+'|'+region+'；仅依据已有健康档案和剧情记录'+observations+'，注明已知位置、症状程度、持续时间、诱因与恢复情况；如日常衣物摩擦导致不适或主动避开疼痛部位，可记录已经发生的可观察动作及对生活的影响，不推定反应。有明确基础档案或检查结果时，使用独立分号项记录对应器官的检查项目、数值及单位；已明确的不适程度与恢复状态分别使用「不适程度：轻度／中度／重度／无已知不适」「恢复状态：稳定／休养中／好转／已恢复／症状加重」，无依据保留未知。内部器官的检查结果不可凭空推断，必须注明器官存在情况（已确认存在／已确认不存在／存在情况待确认）。已确认存在时，即使没有新症状，也须记录当前已知健康状态；缺少检查依据时写健康状态待评估，不得把无记录当作健康正常。仅使用客观、非色情的医学健康记录措辞。').join('\n');
 const names=new Set(SENSORY_FIELDS.map(x=>x.name));
 const archived=new Set(LEGACY_SENSORY_FIELDS);
 export const isSensoryField=name=>names.has(name)||archived.has(name);
