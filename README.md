@@ -94,3 +94,6 @@
 
 ## v0.9.3
 新增难产与分娩并发情况页面区块：健康追踪增加难产剧情判断及已注册人物明确线索历史；九类可多选情节，区分产程困难和其他产科并发情况。确认后保存当前聊天的一组人物选择，通过宿主独立提示词注入主 API，当前阶段适用时生效，撤销、切换聊天或禁用时清除/过滤；不自动生成正文、不修改数值、不做临床诊断或治疗。选择保存在聊天 metadata 中，目前统一 JSON 备份未包括该选择。健康自动追踪受原主引擎设置约束；文本识别保守，真实宿主尚未验证。分类参考 [ACOG 2024 第一、第二产程管理](https://pubmed.ncbi.nlm.nih.gov/38096556/)、[Merck 产程延缓或停滞](https://www.merckmanuals.com/professional/gynecology-and-obstetrics/labor-and-delivery/protracted-or-arrested-labor) 与 [肩难产](https://www.merckmanuals.com/professional/gynecology-and-obstetrics/intrapartum-complications/shoulder-dystocia)。
+
+## v0.9.4
+参考《多角色生理系统监测世界书v3_尿意监测版》的一般健康管理结构：新增多人尿意汇总、单人泌尿健康、饮水与排尿记录、最近40项需求变化历史。读取原健康引擎独立 urine 池和真实模型容量，使用模拟百分比显示，不额外增长或强制归零；沿用原有剧情时间、饮水和如厕结算，支持注册人物的独立记录及原生快照。健康追踪（含跳过楼层）保存变化，显示实时读取；纯时间同步后的历史在下次健康追踪保存。未迁入世界书的性行为触发建档、受孕加法/暗骰、虚构近期行为、强制失禁、压制惩罚、性化排泄或饮尿写作提示。原始世界书未上传。没有把模拟指数视作医学数据；无新增 API 请求。真实酒馆尚未验证。
