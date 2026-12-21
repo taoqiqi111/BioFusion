@@ -1,3 +1,4 @@
+import {beginActivity as bfBeginActivity} from '../activity.mjs';
 import {recordUrinaryHealth as bfRecordUrinaryHealth} from '../urinary-health.mjs';
 import {recordLaborClues as bfRecordLaborClues} from '../labor-story.mjs';
 import {recordObProjection as bfRecordObProjection} from '../obstetric-knowledge.mjs';
@@ -2348,33 +2349,15 @@ function emitTrackerUpdateCue(detail = {}) {
 // ---- 追踪进行中提示 ----
 // 浮球脉动是「事后」才闪、且无变化时不闪，面板里的状态文字在手机上也看不见，
 // 于是整轮追踪期间没有任何可见反馈。用一条常驻 toast 顶住，结束时换成结果提示。
-let trackerBusyToast = null;
-
+let trackerBusyFinish = null;
 function showTrackerBusyToast() {
-  if (trackerBusyToast) return;
-  try {
-    // timeOut/extendedTimeOut = 0：不自动消失，由本轮结束时显式清掉。
-    // 点一下就终止本轮（模型陷入超长思维链或网络卡住时不必干等总时限）；
-    // tapToDismiss 关掉，免得误点只是把提示关了、请求却还在跑
-    trackerBusyToast = globalThis.toastr?.info?.('追踪更新中…（点此终止）', '[BioFusion]', {
-      timeOut: 0,
-      extendedTimeOut: 0,
-      tapToDismiss: false,
-      onclick: () => abortActiveApiRequests({ flow: 'tracker' }),
-    }) || null;
-  } catch {
-    trackerBusyToast = null;
-  }
+  if (trackerBusyFinish) return;
+  trackerBusyFinish = bfBeginActivity(globalThis.__biofusion_runtime__, '健康档案处理', 15);
 }
-
 function clearTrackerBusyToast() {
-  if (!trackerBusyToast) return;
-  try {
-    globalThis.toastr?.clear?.(trackerBusyToast);
-  } catch {
-    // toastr 缺失或已被宿主清空时无需处理
-  }
-  trackerBusyToast = null;
+  const finish=trackerBusyFinish;
+  trackerBusyFinish=null;
+  finish?.();
 }
 
 function notifyTrackerDone(hasChanges) {
