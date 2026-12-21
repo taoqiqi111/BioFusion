@@ -34,5 +34,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Build BioFusion v0.9.11 from pinned upstream sources"
+          git commit -m "Build BioFusion v0.9.12 from pinned upstream sources"
           git push origin HEAD:main

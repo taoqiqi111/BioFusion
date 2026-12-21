@@ -207,7 +207,7 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.11 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.12 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
@@ -256,6 +256,7 @@ async function boot(){
  if(!host||!ctx()?.extensionSettings){log('宿主未就绪');return}
  mount(host);
  const c=ctx(),source=c?.eventSource,events=c?.eventTypes||c?.event_types||{};
+ R.organRefresh=()=>{if(!R.stop)refresh()};globalThis.addEventListener?.('bs-biotracker:update-cue',R.organRefresh);
  let refreshTimer;
  for(const k of ['CHAT_CHANGED','MESSAGE_RECEIVED','MESSAGE_EDITED','MESSAGE_DELETED','GENERATION_ENDED']){
   if(events[k]&&source?.on){source.on(events[k],()=>{if(k==='CHAT_CHANGED')refreshLaborPrompt();clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(!R.stop)refresh()},300)})}
@@ -266,7 +267,7 @@ async function boot(){
  }catch(e){by('bf-status').textContent='启动异常，请检查日志';log(String(e?.message||e))}
 }
 export async function onDisable(){
- R.stop=true;refreshLaborPrompt();
+ R.stop=true;refreshLaborPrompt();globalThis.removeEventListener?.('bs-biotracker:update-cue',R.organRefresh);
  clearInterval(R.menuTimer);R.themeObserver?.disconnect();R.activityUI?.dispose();hideWindow();by('bf-fab')?.remove();by('bf-wand')?.remove();by('bf-root')?.remove();
  if(R.plan?.engines.includes('bodycord')){try{const m=await import('./bodycord-entry.js');await m.onDisable?.()}catch(e){log(String(e?.message||e))}}
  if(R.plan?.engines.includes('biotracker')){
