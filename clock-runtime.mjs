@@ -1,6 +1,6 @@
 import {captureClock,clockPlan} from './clock-sync.mjs';
 import {beginActivity} from './activity.mjs';
-import {sameTicket} from './coordinator.mjs';
+import {continuesTicket} from './coordinator.mjs';
 import {registeredEntries,registeredPairs} from './registry.mjs';
 import {cloneJson,restoreObject} from './editor-actions.mjs';
 import {safeApiError} from './connections.mjs';
@@ -8,7 +8,7 @@ export async function syncClock(runtime,before,currentTicket,ctx,primary,rows,lo
  if(runtime.autoClock===false||runtime.stop||!before?.clock||runtime.clockSync||runtime.lease||runtime.coordination)return;
  const lock={};runtime.clockSync=lock;const finish=beginActivity(runtime,'同步剧情时间',15);
  const record=(status,message)=>{runtime.clockStatus={key:before.key,status,message,at:Date.now()};log('时间同步：'+message)};
- const current=()=>sameTicket(before,currentTicket())&&!runtime.stop;
+ const current=()=>continuesTicket(before,currentTicket())&&!runtime.stop;
  try{
   if(!current())return record('blocked','聊天内容已变化，本轮跳过');
   if(rows.some(x=>x.error||x.result?.ok===false&&!x.result?.blocked))return record('blocked','有模块推演失败，暂不补算');
@@ -29,7 +29,7 @@ export async function syncClock(runtime,before,currentTicket,ctx,primary,rows,lo
     const next=S.cloneValue(tracker),out=T.applyToolCall(next,{name:'bsPassedTime',arguments:{minute:plan.healthMinutes}},{diaryEnabled:S.isDiarySystemEnabled(settings)});
     if(!out?.applied||Math.abs(next.minutesPassed-tracker.minutesPassed-plan.healthMinutes)>1e-6)throw Error('健康时间补算未完整执行');
     if(!current())throw Error('聊天已变化');
-    trackerChanged=true;settings.chatStates[key]=next;S.recordChatStateSnapshot(host,next,{reason:'biofusion_auto_clock'});await S.saveSettingsNow(host);
+    trackerChanged=true;settings.chatStates[key]=next;const boundary=S.getLatestMatchingSnapshot(host,tracker)?.messageCount;S.recordChatStateSnapshot(host,next,{reason:'biofusion_auto_clock',messageCount:Number.isInteger(boundary)?boundary:0});await S.saveSettingsNow(host);
     if(!current())throw Error('保存期间聊天已变化');
    }
    if(plan.bodyDays||plan.bodyMinute!==null){

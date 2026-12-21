@@ -1,7 +1,22 @@
 import {currentChatId} from './registry.mjs';
 import {beginActivity} from './activity.mjs';
-export function captureTicket(ctx){const key=currentChatId(ctx),chat=ctx?.chat;if(!key||!Array.isArray(chat)||!chat.length)return null;const last=chat.at(-1);return {key,length:chat.length,text:String(last?.mes??''),swipe:last?.swipe_id??null,user:!!last?.is_user}}
-export function sameTicket(a,b){return !!a&&!!b&&a.key===b.key&&a.length===b.length&&a.text===b.text&&a.swipe===b.swipe&&a.user===b.user}
+// Exact immutable prefix, including edits and swipe identity; new tail messages are not edits.
+const floorStamp=m=>m==null?null:JSON.stringify([String(m.mes??''),m.swipe_id??null,!!m.is_user,!!m.is_system,String(m.name??''),m.send_date??null]);
+export function captureTicket(ctx){const key=currentChatId(ctx),chat=ctx?.chat;if(!key||!Array.isArray(chat)||!chat.length)return null;const last=chat.at(-1);return {key,length:chat.length,text:String(last?.mes??''),swipe:last?.swipe_id??null,user:!!last?.is_user,prefix:Array.from(chat,floorStamp)}}
+export function continuesTicket(a,b){
+ if(!a||!b||a.key!==b.key||b.length<a.length)return false;
+ if(!Array.isArray(a.prefix)||!Array.isArray(b.prefix))return a.length===b.length&&a.text===b.text&&a.swipe===b.swipe&&a.user===b.user;
+ return a.prefix.length===a.length&&b.prefix.length===b.length&&a.prefix.every((v,i)=>v===b.prefix[i]);
+}
+export function sameTicket(a,b){return !!a&&!!b&&a.length===b.length&&continuesTicket(a,b)}
+// A run owns one native tracker lock across preflight, request, side inference and final write.
+export async function serialTracker(runtime,task,blocked){
+ if(!runtime||runtime.stop||runtime.trackerFlight)return blocked();
+ const token={};runtime.trackerFlight=token;
+ try{return await task()}finally{if(runtime.trackerFlight===token)runtime.trackerFlight=null}
+}
+export function pendingBodyDelay(ms){return Math.max(500,Math.min(3000,Number(ms)||1000))}
+
 export async function coordinate(runtime,ticket,current,engines,execute){
  if(runtime.stop||runtime.coordination||runtime.lease)throw Error('已有推演正在进行');
  if(!sameTicket(ticket,current()))throw Error('聊天已变化，请重新推演');

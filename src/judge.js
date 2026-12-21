@@ -1,3 +1,4 @@
+import {captureTicket as bfCaptureTicket, continuesTicket as bfContinuesTicket} from '../coordinator.mjs';
 import {ensureBaseTargets} from './store.js';
 import {permit as bfPermit, runExclusive as bfRun} from '../gate.mjs';
 /**
@@ -3717,6 +3718,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
     //      ⇒ 恒相等、永远不触发（死检查 ✗）；真正起作用的是
     //      下面第二处（buildPresetText / 世界书 await 之后）和第三处（拿到结果之后）✓
     const runChatKey = chatKeyNow();
+    const bfStartTicket=bfCaptureTicket(getCtx());
 
     // ★★ 回滚检查点 + 候选记录
     //   ⇒ ① 这条候选**算过** ⇒ 直接读它自己的记录恢复（零调用、不烧 token）✓
@@ -4220,6 +4222,7 @@ async function runJudgeNative({ signal = null, force = false, rejudge = [], allo
         return { ok: false, cancelled: true, superseded: true, error: '拿到结果时已经换了聊天，这次作废', log };
     }
 
+    if(bfStartTicket&&!bfContinuesTicket(bfStartTicket,bfCaptureTicket(getCtx())))return {ok:false,cancelled:true,superseded:true,error:'原楼层已被修改，旧推演未写入',log};
     const updated = [];
     // ★ 涩涩成就：这里只**收集**，落库要等日期那一段跑完（成就带剧情日期，得拿最新的那份 ✓）
     const achNew = [];

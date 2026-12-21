@@ -1,3 +1,4 @@
+import {pendingBodyDelay as bfPendingBodyDelay} from './coordinator.mjs';
 import {activeConnection as bfConnection, nativeBodyConfig as bfBodyConfig} from './connections.mjs';
 import {permit as bfPermit} from './gate.mjs';
 /**
@@ -330,24 +331,19 @@ function bindEvents() {
         //   整段是死代码（而且"推演会触发 GENERATION_ENDED"这个前提也不存在了），
         //   所以一起删了。要重新支持"借酒馆通道"的话，得连这套标记一起恢复。
         // ★ 排队交给 judge-queue 管（新的会顶掉旧的，而且玩家能从楼层上取消它）✓
-        scheduleRun(() => {
-            // ★★ 已经有一次在跑（多半是刚点的手动推演）⇒ **让位，不抢**（A3）✓
-            //   抢的话就是把玩家的请求掐掉换成自动的 —— 方向正好反了 ✗
-            //   （自动跑着时手动推演 ⇒ 中断自动、按手动的来 ✓）
-            if (isRunning()) {
-                if (_busyRetry < 1) {
-                    _busyRetry++;
-                    console.log('[BioFusion] 已经有一次推演在跑了，这次自动推演再等一轮');
-                    scheduleJudge(reason);
-                    return;
-                }
-                console.log('[BioFusion] 已经有一次推演在跑，这次自动推演跳过');
-                try { noteSkip('另一次推演还在跑'); } catch { /* 忽略 */ }
-                return;
+        const queuedChat=chatKeySafe(),queuedSerial=genGate.serial();
+        const drain=()=>{
+            if(chatKeySafe()!==queuedChat||globalThis.__biofusion_runtime__?.stop)return;
+            const runtime=globalThis.__biofusion_runtime__;
+            if(!runtime?.plan?.engines.includes('bodycord')||runtime.plan.primary!=='bodycord'||!settings().autoUpdate||isCardExcluded())return;
+            if(queuedSerial!==genGate.serial())return; // a newer generation owns the pending auto event
+            if(isRunning()||judging||runtime.lease||runtime.coordination||runtime.clockSync||runtime.trackerFlight){
+                scheduleRun(drain,bfPendingBodyDelay(delay));return;
             }
-            _busyRetry = 0;
-            doJudge(reason);
-        }, delay);
+            if(!bfPermit('bodycord'))return;
+            _busyRetry=0;void doJudge(reason);
+        };
+        scheduleRun(drain,delay);
     }
 
     on('GENERATION_ENDED', () => {

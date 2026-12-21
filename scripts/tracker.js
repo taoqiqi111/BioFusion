@@ -1,3 +1,4 @@
+import {serialTracker as bfSerialTracker, captureTicket as bfCaptureTicket, continuesTicket as bfContinuesTicket} from '../coordinator.mjs';
 import {beginActivity as bfBeginActivity} from '../activity.mjs';
 import {organPresenceForPrompt as bfOrganPresenceForPrompt} from '../sensory-profile.mjs';
 import {recordUrinaryHealth as bfRecordUrinaryHealth} from '../urinary-health.mjs';
@@ -2463,6 +2464,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   // 在 runTracker 开头就亮会让使用者看到「输入时也在追踪」的假象
   showTrackerBusyToast();
 
+  const bfRequestChat=getChatKey(ctx),bfRequestSignature=buildSignature(ctx,messageIndex+1);
   const payload = buildTrackerPayload(ctx, settings, reason, messageIndex + 1, settledBefore);
   if (payload.mainflow_context_snapshot) {
     payload.character_worldbook_name = null;
@@ -2493,8 +2495,9 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
     // 附加知识书与全局启用书合并传输，按书名去重
     payload.global_worldbooks = mergeTrackerWorldbookLists(globalBooks, additionalBooks);
   }
+  if(getChatKey(ctx)!==bfRequestChat||buildSignature(ctx,messageIndex+1)!==bfRequestSignature)return {discarded:true};
   chatState.lastRunAt = Date.now();
-  const attemptedSignature = buildSignature(ctx, messageIndex + 1);
+  const attemptedSignature = bfRequestSignature;
   chatState.lastAttemptedSignature = attemptedSignature;
   saveSettings(ctx);
   // 记下发出请求那一刻楼层的样子与编辑计数：返回时正文若有变化，用它区分
@@ -2523,6 +2526,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   } catch (error) {
     console.warn('[BioFusion] 分析后刷新聊天视图失败，改用现有视图比对', error);
   }
+  if(getChatKey(ctx)!==bfRequestChat)return {discarded:true};
   const postCallSignature = buildSignature(ctx, messageIndex + 1);
   // 在飞期间正文被改写：只有「替换戳相对发出时前进、且没有编辑/抽卡事件、
   // 同楼层同身份」才算正文替换（分析对象仍是替换前正文，结果对剧情有效）——
@@ -2650,9 +2654,11 @@ export async function runTracker(ctx,deps,reason='manual') {
   const blocked=()=>({skipped:true,reason:'biofusion_gate'});
   if (!bfPermit('biotracker',reason==='poll'?'auto':'manual')) return blocked();
   const ticket=globalThis.__biofusion_ticket__?.();
-  const result=await bfRun('biotracker',()=>runTrackerNative(ctx,deps,reason),blocked);
-  if(reason==='poll')await globalThis.__biofusion_after_primary__?.('biotracker',result,ticket);
-  return result;
+  return bfSerialTracker(globalThis.__biofusion_runtime__,async()=>{
+    const result=await bfRun('biotracker',()=>runTrackerNative(ctx,deps,reason),blocked);
+    if(reason==='poll')await globalThis.__biofusion_after_primary__?.('biotracker',result,ticket);
+    return result;
+  },()=>({skipped:true,reason:'already_running'}));
 }
 async function runTrackerNative(ctx, deps, reason = 'manual') {
   const settings = getSettings(ctx);
@@ -2812,6 +2818,7 @@ async function runTrackerNative(ctx, deps, reason = 'manual') {
   }
   // 门控全部通过、真正要干活了：上一轮待命的暂态提示作废，后续面板只展示真实结果
   clearPollWaitStatus(ctx);
+  const bfRunChat=getChatKey(ctx);
   const runToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   globalThis[RUN_RUNTIME_KEY] = runToken;
   markTrackerRunProgress();
@@ -2825,6 +2832,7 @@ async function runTrackerNative(ctx, deps, reason = 'manual') {
     let settledBefore = getLastAnalyzedMessageCount(chatState, nextMessageIndex);
     const end = reason === 'manual' ? chat.length : getAutoTrackEnd(chat, settings);
     for (let index = nextMessageIndex; index < end; index += 1) {
+      if(getChatKey(ctx)!==bfRunChat||globalThis[RUN_RUNTIME_KEY]!==runToken){discarded=true;break;}
       markTrackerRunProgress();
       const outcome = await processTrackerMessage(ctx, settings, chatState, deps, reason, index, settledBefore);
       if (outcome?.triggered) settledBefore = index + 1;
@@ -2855,6 +2863,7 @@ async function runTrackerNative(ctx, deps, reason = 'manual') {
     recordTrackerResultDebug(null, error);
     // 记下失败当下「整段对话」的签名：只要对话没变，自动重试就该被挡住。
     // 失败可能发生在回放的中间楼，只比对尾楼会让轮询无限重发。
+    if(getChatKey(ctx)!==bfRunChat)throw error;
     chatState.lastFailedChatSignature = buildSignature(ctx, getHostChat(ctx).length);
     clearPollWaitStatus(ctx);
     chatState.lastRawResult = {
