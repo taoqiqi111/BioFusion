@@ -172,8 +172,8 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    if(token!==renderToken)return;const v=maternalHealthView(profile,engine),day=x=>x===null?'未记录':Number(x.toFixed(2))+' 天';
    add(detailCard(group('假孕状态',[field('引擎阶段',v.stage),field('假孕状态',v.pseudo===null?'未确认':v.pseudo?'当前为假孕阶段':'当前非假孕阶段'),...(v.pseudo?[field('阶段已经过',day(v.days)),field('原引擎阶段参考时长',day(v.limit)),field('预计剩余阶段时间',day(v.remaining),'仅为虚构引擎进度，阶段可能因剧情变化而改变。')]:[])])));
    add(detailCard(group('泌乳与乳房健康',[field('原引擎泌乳条件',v.milkEligible===null?'待确认':v.milkEligible?'满足阶段或体质条件':'当前未满足'),field('已有状态来源',v.milkSource),field('非孕泌乳体质设定',v.constitution?'已有':'无明确设定'),...describeRows(profile.descriptions?.normalDescription,c.minutes).filter(x=>['乳房健康','乳头与乳晕健康'].includes(x.label))])));
-   add(detailCard(group('剧情健康观察',maternalHealthRows(profile).map(x=>field(x.label,x.value,x.updatedAt===null?'':'剧情累计 '+Math.floor(x.updatedAt)+' 分钟记录')))));
-   const hist=section('近期健康快照');hist.append(note('从现有楼层快照读取，最多30个近期快照；记录不等于临床诊断，泌乳条件不等于已经实际泌乳。'));add(hist);
+   add(detailCard(group('剧情健康观察',maternalHealthRows(profile).map(x=>field(x.label,x.value,[x.source,x.updatedAt===null?'':'剧情累计 '+Math.floor(x.updatedAt)+' 分钟记录'].filter(Boolean).join(' · '))))));
+   const hist=section('近期健康变化');hist.append(note('读取最近30个楼层快照，仅列阶段、来源或专项观察发生变化的记录。'));add(hist);
    try{const S=await import('./scripts/state.js');if(token!==renderToken)return;assertIdentity(ctx(),c.key,role.id);const state=trackerChat(ctx());hist.append(itemList(maternalSnapshotRows(c.trackerSnapshots,i=>S.getSnapshotCharacter(state,i,role.id)),x=>['第 '+(x.floor??'?')+' 楼 · '+x.stage,[x.days===null?'':'假孕阶段 '+day(x.days),x.milkSource,...x.notes.map(y=>y.label+'：'+y.value)].filter(Boolean).join(' · ')]))}catch(e){hist.append(note('历史读取失败：'+safeApiError(e)))}
    add(button('查看生殖健康',()=>navigate('reproductive')));add(button('立即推演',runPrimary,true));
   }else if(page==='cycle'){

@@ -1,3 +1,4 @@
+import {maternalReview as bfMaternalReview} from '../maternal-health.mjs';
 import {relationshipPrompt as bfRelationshipPrompt} from '../relationship-health.mjs';
 import {isUrinaryField as bfIsUrinaryField} from '../urinary-health.mjs';
 import {organReview as bfOrganReview} from '../sensory-profile.mjs';
@@ -2184,7 +2185,7 @@ export function buildTrackerPayload(ctx, settings, reason = 'manual', endIndexEx
     reason,
     mainflow_context_snapshot: mainflowContextSnapshot,
     tracked_females: getRegisteredTargetNames(ctx, settings, chatState),
-    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
+    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
     priority_character_names: getPriorityCharacterNames(ctx, settings, chatState),
     registered_sires: localizeSireAges(buildSirePromptEntries(chatState, {
       genitalDetail: settings?.genitalDetail === true,
