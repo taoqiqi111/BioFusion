@@ -97,3 +97,43 @@ export function clinicalFormDefaults(profile,organ){
  return {current:manual||automatic,automatic,manual};
 }
 export const CLINICAL_AUTOFILL_RULE='[检查与恢复档案自动填入] 每次健康追踪和补齐器官记录时，读取已注册人物的基础档案、角色卡及明确归属的健康观察。每个已确认存在的器官，若有已知事实，请通过原有 bsSetDescription 在该器官专属 normalDescription 中以分号分隔记录；可用「不适程度：轻度／中度／重度／无已知不适」「恢复状态：稳定／休养中／好转／已恢复／症状加重」，仅在有明确依据时写对应选项；已知的客观检查使用原项目名、数值和单位，例如子宫纵径、横径、前后径及宫颈长度。其他器官病灶直径仅在明确检查有病灶及测量结果时写入。没有检查值留空，不把常见尺寸、身体外观、性别、种族、模型估计或性化描写换算为检查数值；未知状态不当作正常。不确认存在或手动设为不存在的器官不自动填入。旧档案可用于补齐明确事实，不重算剧情时间或重复结算。';
+
+const clinicalKnown=v=>typeof v==='string'&&v.trim()&&!/^(?:暂无检查或观察记录|暂无明确观察记录|未记录|待记录|待观察|未知|未评估|健康状态待评估)[。；;\s]*$/.test(v.trim());
+export function clinicalReview(state,targets){
+ const allowed=new Set(Array.isArray(targets)?targets:[]);
+ return Object.entries(state?.characters||{}).flatMap(([id,c])=>{
+  if(c?.initialized!==true||!c.profile||!allowed.has(id))return [];
+  const rows=Array.isArray(c.profile.descriptions?.normalDescription)?c.profile.descriptions.normalDescription:[];
+  return [{character:id,missing:CLINICAL_GUIDES.map(x=>x[0]).filter(label=>!rows.some(x=>x?.name===label&&clinicalKnown(x.value)))}];
+ });
+}
+export function clinicalObservationRows(profile){
+ const list=Array.isArray(profile?.descriptions?.normalDescription)?profile.descriptions.normalDescription:[];
+ return CLINICAL_GUIDES.flatMap(([label])=>{const x=list.find(y=>y?.name===label&&clinicalKnown(y.value));return x?[{label,value:x.value,updatedAt:Number.isFinite(x.updatedAt)?x.updatedAt:null}]:[]});
+}
+export function clinicalChangeHistory(snapshots,read){
+ if(typeof read!=='function')return [];
+ const out=[];let previous=new Map();
+ for(const s of (Array.isArray(snapshots)?snapshots:[]).slice(-60)){
+  const c=read(s.index);if(c?.initialized!==true||!c.profile)continue;
+  const current=new Map(clinicalObservationRows(c.profile).map(x=>[x.label,x.value]));
+  const changes=[...current].filter(([label,value])=>previous.get(label)!==value);
+  if(changes.length)out.push({floor:s.floor??null,changes});
+  previous=current;
+ }
+ return out.reverse();
+}
+export function clinicalSummary(profile,rows){
+ const actual=clinicalObservationRows(profile);
+ const drafts=SENSORY_FIELDS.map(x=>clinicalAutoFill(profile,x.name)).filter(Boolean);
+ const measurements=drafts.flatMap(x=>(MEASUREMENTS[x.organ]||[]).filter(([k])=>Number.isFinite(x.values[k])).map(([k,label,unit])=>x.organ+'：'+label+' '+x.values[k]+' '+unit));
+ const discomfort=drafts.filter(x=>x.discomfort!=='unknown').map(x=>x.organ+'：'+DISCOMFORT_STATES.find(y=>y[0]===x.discomfort)?.[1]);
+ const recovery=drafts.filter(x=>x.recovery!=='unknown').map(x=>x.organ+'：'+RECOVERY_STATES.find(y=>y[0]===x.recovery)?.[1]);
+ return CLINICAL_GUIDES.map(([label],i)=>{
+  const old=actual.find(x=>x.label===label);
+  if(old)return (Array.isArray(rows)?rows:[]).find(x=>x.label===label)||{label,value:old.value,detail:'剧情健康追踪'};
+  const known=[measurements,discomfort,recovery][i];
+  return {label,value:known.length?known.join('；'):'等待本轮专项核查；尚无明确依据',detail:known.length?'已有结构化档案摘要':'不自动虚构检查或症状'};
+ });
+}
+export const CLINICAL_REVIEW_RULE='[BioFusion 健康变化专项核查] 每轮健康追踪逐一核查 biofusion_clinical_review 中的已注册人物。对器官检查与测量、局部不适与组织状态、体力负担与恢复三个 normalDescription 字段，首次缺失或明确健康事实变化时必须使用 bsSetDescription，female 为对应人物，options.normalDescription 使用上述原字段名。综合已知人物档案及新剧情中的客观健康事实，分别记录明确检查项目、已知不适及组织状态、活动负担与休养恢复；没有测量值、症状或检查依据时明确写待观察，不编造。不要直接复述露骨内容、不推演性反应、刺激耐受或器官开发，不把身体反应当作同意，不重复计算时间、体力或生理状态。幕外人物仅核查已有档案，不编造新活动。已有有效记录不因无变化而覆盖。';

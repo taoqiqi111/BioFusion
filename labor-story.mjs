@@ -1,3 +1,4 @@
+import {promptRatio} from './prompt-budget.mjs';
 // Fictional, non-graphic obstetric story cues. No clinical diagnostic or treatment engine.
 import {currentChatId,registeredEntries,trackerChat} from './registry.mjs';
 export const LABOR_KEY='biofusion_labor_story_v1';
@@ -35,9 +36,9 @@ export function laborPrompt(ctx){
 }
 export function syncLaborPrompt(getCtx,runtime){
  const c=getCtx();if(typeof c?.setExtensionPrompt!=='function')return false;
- const text=runtime?.active==='fusion'&&!runtime.stop?laborPrompt(c):'';
+ const text=runtime?.active==='fusion'&&!runtime.stop&&promptRatio(c)===100?laborPrompt(c):'';
  // Host filter is evaluated at generation time; a stale prompt cannot enter another chat.
- const filter=()=>{try{return !!text&&runtime?.active==='fusion'&&!runtime.stop&&laborPrompt(getCtx())===text}catch{return false}};
+ const filter=()=>{try{return !!text&&runtime?.active==='fusion'&&!runtime.stop&&promptRatio(getCtx())===100&&laborPrompt(getCtx())===text}catch{return false}};
  c.setExtensionPrompt(PROMPT_KEY,text,1,2,false,0,filter);
  return true;
 }

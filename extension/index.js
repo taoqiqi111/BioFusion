@@ -1,3 +1,4 @@
+import {normalizePromptRatio,promptRatio} from './prompt-budget.mjs';
 import { ENGINES, normalizeMode, disabled, legacyRunning, settingsFor, saveMode, readOverview, linksFor, changeLink, sourceRecords, validateApi, effectiveLinks, bodyCandidates } from './core.mjs';
 import {planFor} from './gate.mjs';
 import {captureTicket,coordinate,shouldFollow,sameTicket,continuesTicket} from './coordinator.mjs';
@@ -207,7 +208,7 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.19 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.20 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
@@ -226,6 +227,15 @@ function mount(host){
  const both=el('input');both.type='checkbox';both.checked=st.autoBoth===true;settings.append(checkRow(document,'联合自动推演（实验）',both),el('small','主引擎有新结果后再运行副模块；两套独立状态尚未合并，可能增加 API 用量。','bf-form-note'));
  const clock=el('input');clock.type='checkbox';clock.checked=st.autoClock!==false;settings.append(checkRow(document,'自动同步剧情时间',clock),el('small','默认开启。按本轮主引擎已推进的时间补齐另一模块，不重复结算；冲突或倒叙保留原状。','bf-form-note'));
  const saveRun=btn('保存运行设置',async()=>{const s=settingsFor(ctx()),old={primary:s.primary,allowSecondaryManual:s.allowSecondaryManual,autoBoth:s.autoBoth,autoClock:s.autoClock};s.primary=primary.value;s.allowSecondaryManual=manual.checked;s.autoBoth=both.checked;s.autoClock=clock.checked;try{await saveMode(ctx(),enabled.checked?'fusion':'off')}catch(e){Object.assign(s,old);throw e}log('已请求保存；请结束推演并刷新');status.textContent='已请求保存 · 刷新后生效';saveNotice(document,'运行设置',{kind:'pending',refresh:true})});saveRun.classList.add('bf-full-action','bf-primary');settings.append(saveRun,el('small','运行设置保存后刷新生效。','bf-form-note'));
+ const ratioCard=el('details',undefined,'bf-api-group');ratioCard.open=true;ratioCard.append(el('summary','正文提示词控制'));
+ const ratioInput=el('input');ratioInput.type='range';ratioInput.min='0';ratioInput.max='100';ratioInput.step='1';ratioInput.id='bf-main-prompt-ratio';ratioInput.value=String(promptRatio(ctx()));
+ const ratioValue=el('strong',ratioInput.value+'%');const ratioNumber=el('input');ratioNumber.type='number';ratioNumber.min='0';ratioNumber.max='100';ratioNumber.step='1';ratioNumber.value=ratioInput.value;
+ const syncRatio=v=>{const n=normalizePromptRatio(Number(v));ratioInput.value=String(n);ratioNumber.value=String(n);ratioValue.textContent=n+'%';};
+ ratioInput.oninput=()=>syncRatio(ratioInput.value);ratioNumber.onchange=()=>syncRatio(ratioNumber.value);
+ ratioCard.append(fieldRow(document,'注入比例',ratioInput),ratioValue,fieldRow(document,'精确比例（%）',ratioNumber),el('small','0%关闭正文注入；1–99%按原状态文本字符预算发送精简健康摘要，不截断字段；100%恢复原有完整注入。精简模式不发送独立剧情提示。实际 token 比例可能不同；后台推演和历史不受影响。','bf-form-note'));
+ const saveRatio=btn('保存正文注入比例',async()=>{const c=ctx(),s=settingsFor(c),old=s.mainPromptRatio;syncRatio(ratioNumber.value);s.mainPromptRatio=Number(ratioInput.value);try{await c.saveSettingsDebounced()}catch(e){if(old===undefined)delete s.mainPromptRatio;else s.mainPromptRatio=old;syncRatio(promptRatio(c));throw e}
+ try{globalThis.__biofusion_refresh_tracker__?.();const B=await import('./src/prompt.js');B.rebuildInjection();refreshLaborPrompt();}catch(e){log('正文提示词刷新失败，请刷新酒馆：'+safeApiError(e));}saveNotice(document,'正文注入比例已保存');log('正文注入比例 '+s.mainPromptRatio+'%');
+ });ratioCard.append(saveRatio);settings.append(ratioCard);
  const api=el('details',undefined,'bf-api-group');api.open=true;api.append(el('summary','API 连接设置'));
  const savedApi=savedConnection(st.connection);const source=el('select');source.id='bf-api-source';
  for(const [value,label] of [['legacy','原有模块配置（未切换）'],['host','跟随酒馆主 API'],['independent','BioFusion 独立 API（后台并行）']]){if(value==='legacy'&&savedApi.source!=='legacy')continue;const opt=el('option',label);opt.value=value;source.append(opt)}

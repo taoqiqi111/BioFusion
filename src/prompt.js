@@ -1,3 +1,5 @@
+import {getCtx as bfPromptContext} from './st.js';
+import {promptRatio as bfPromptRatio,compactHealthPrompt as bfCompactHealthPrompt} from '../prompt-budget.mjs';
 import {permit as bfPermit} from '../gate.mjs';
 /**
  * prompt.js —— 组装发给「主 API」的东西
@@ -1407,6 +1409,7 @@ export function rebuildInjection() {
 
     const s = settings();
     if (!s.enabled || !s.injectToMain) return;
+    const ratio=bfPromptRatio(bfPromptContext());if(ratio===0)return;
 
     const targets = injectTargets();
     // ★ 2026-11-08：轻档不进状态摘要，但**种族设定照发**（需求方要的：轻档也要性特征）
@@ -1417,6 +1420,7 @@ export function rebuildInjection() {
     // ★ 状态摘要：**每轮都在变** ⇒ 走尾巴注入（不然它后面的全部内容都不吃缓存 ✗ 见 putTail 的说明）
     //   ⚠️ 深度是 STATE_DEPTH（2），不是 0 —— d0 让给预设的破限条目 ✓
     const stateText = targets.length ? buildStateText(targets) : '';
+    if(ratio!==100){const compact=bfCompactHealthPrompt(bfPromptContext(),stateText,ratio);if(compact)putTail(KEY_STATE,compact);return;}
     if (stateText) putTail(KEY_STATE, substitute(stateText));
 
     // ★ 状态摘要的用法说明：基本不变 ⇒ 系统段（每轮都发，但它不动，不伤缓存 ✓）

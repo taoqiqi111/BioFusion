@@ -235,8 +235,20 @@ def main():
   # Targeted maternal health review within existing tracking request.
   prepend("scripts/tracker.js","import {maternalReview as bfMaternalReview} from '../maternal-health.mjs';")
   inject("scripts/tracker.js","    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),","    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),")
-  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.19','private':True,'type':'module'},indent=2))
-  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.19','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
+  # Clinical review and global main-story prompt budget.
+  prepend("scripts/tracker.js","import {clinicalReview as bfClinicalReview} from '../reproductive-health.mjs';")
+  prepend("scripts/prompts/rules.js","import {CLINICAL_REVIEW_RULE as bfClinicalReviewRule} from '../../reproductive-health.mjs';")
+  prepend("src/prompt.js","import {promptRatio as bfPromptRatio,compactHealthPrompt as bfCompactHealthPrompt} from '../prompt-budget.mjs';")
+  prepend("scripts/tracker.js","import {promptRatio as bfPromptRatio,compactHealthPrompt as bfCompactHealthPrompt} from '../prompt-budget.mjs';")
+  prepend("src/prompt.js","import {getCtx as bfPromptContext} from './st.js';")
+  inject("scripts/tracker.js","biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))","biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_clinical_review:bfClinicalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))")
+  inject("scripts/prompts/rules.js","parts.push(bfRelationshipRule,bfMaternalHealthRule,bfClinicalAutofillRule);","parts.push(bfRelationshipRule,bfMaternalHealthRule,bfClinicalAutofillRule,bfClinicalReviewRule);")
+  inject("scripts/tracker.js","  return buildMainFlowStatePrompt(buildTrackerPayload(ctx, settings, 'mainflow'));","  const ratio=bfPromptRatio(ctx);if(ratio===0)return '';const full=buildMainFlowStatePrompt(buildTrackerPayload(ctx, settings, 'mainflow'));return bfCompactHealthPrompt(ctx,full,ratio);")
+  inject("scripts/tracker.js","  return buildMainFlowCueBlock(chatState.narrativeCues, normalizeNarrativeStyle(settings?.narrativeStyle));","  if(bfPromptRatio(ctx)!==100)return '';return buildMainFlowCueBlock(chatState.narrativeCues, normalizeNarrativeStyle(settings?.narrativeStyle));")
+  inject("src/prompt.js","    if (!s.enabled || !s.injectToMain) return;\n\n    const targets = injectTargets();","    if (!s.enabled || !s.injectToMain) return;\n    const ratio=bfPromptRatio(bfPromptContext());if(ratio===0)return;\n\n    const targets = injectTargets();")
+  inject("src/prompt.js","    if (stateText) putTail(KEY_STATE, substitute(stateText));","    if(ratio!==100){const compact=bfCompactHealthPrompt(bfPromptContext(),stateText,ratio);if(compact)putTail(KEY_STATE,compact);return;}\n    if (stateText) putTail(KEY_STATE, substitute(stateText));")
+  (stage/'package.json').write_text(json.dumps({'name':'biofusion','version':'0.9.20','private':True,'type':'module'},indent=2))
+  (stage/'fusion-build.json').write_text(json.dumps({'version':'0.9.20','upstream':{k:v[1] for k,v in SOURCES.items()},'artIncluded':False,'mode':'feature-first workbench with native service adapters','sharedState':'registered identity projection, independent native state'},indent=2))
   for f in sorted(stage.rglob('*')):
    if f.suffix in ('.js','.mjs'):run('node','--check',str(f))
   stage.rename(out)

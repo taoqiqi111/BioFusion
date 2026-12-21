@@ -1,3 +1,5 @@
+import {promptRatio as bfPromptRatio,compactHealthPrompt as bfCompactHealthPrompt} from '../prompt-budget.mjs';
+import {clinicalReview as bfClinicalReview} from '../reproductive-health.mjs';
 import {maternalReview as bfMaternalReview} from '../maternal-health.mjs';
 import {relationshipPrompt as bfRelationshipPrompt} from '../relationship-health.mjs';
 import {isUrinaryField as bfIsUrinaryField} from '../urinary-health.mjs';
@@ -2185,7 +2187,7 @@ export function buildTrackerPayload(ctx, settings, reason = 'manual', endIndexEx
     reason,
     mainflow_context_snapshot: mainflowContextSnapshot,
     tracked_females: getRegisteredTargetNames(ctx, settings, chatState),
-    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
+    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_maternal_review:bfMaternalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState)),biofusion_clinical_review:bfClinicalReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
     priority_character_names: getPriorityCharacterNames(ctx, settings, chatState),
     registered_sires: localizeSireAges(buildSirePromptEntries(chatState, {
       genitalDetail: settings?.genitalDetail === true,
@@ -2205,14 +2207,14 @@ export function buildTrackerPayload(ctx, settings, reason = 'manual', endIndexEx
 export function buildMainFlowPrompt(ctx, settings) {
   const chatState = getChatState(ctx, settings);
   reconcileChatStateSnapshots(ctx, chatState, settings);
-  return buildMainFlowStatePrompt(buildTrackerPayload(ctx, settings, 'mainflow'));
+  const ratio=bfPromptRatio(ctx);if(ratio===0)return '';const full=buildMainFlowStatePrompt(buildTrackerPayload(ctx, settings, 'mainflow'));return bfCompactHealthPrompt(ctx,full,ratio);
 }
 
 /** 本楼生理提示（1.6.2）：单独注入在最近一则讯息之前；状态照旧由 buildMainFlowPrompt 注入在较深处 */
 export function buildMainFlowCuePrompt(ctx, settings) {
   const chatState = getChatState(ctx, settings);
   reconcileChatStateSnapshots(ctx, chatState, settings);
-  return buildMainFlowCueBlock(chatState.narrativeCues, normalizeNarrativeStyle(settings?.narrativeStyle));
+  if(bfPromptRatio(ctx)!==100)return '';return buildMainFlowCueBlock(chatState.narrativeCues, normalizeNarrativeStyle(settings?.narrativeStyle));
 }
 
 function normalizeTrackerCall(call) {
