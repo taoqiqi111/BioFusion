@@ -91,3 +91,6 @@
 
 ## v0.9.2
 产科与母胎九项记录默认随健康追踪主动推演：使用已有模拟孕龄、原版状态和 Pregnancy 参考曲线生成分项摘要，在健康追踪成功后记录于注册人物原生快照；独立九项 AI 推演描述接入既有请求及 bsSetDescription，无需额外 API。页面动态读取最新状态，即使无新检查也有当前阶段模型/状态说明；明确剧情检查、AI推演和状态/模型推演分别标记，不把估算保存为实测，不重复结算。未知或多胎不套用单胎模型，分娩产后按已有阶段描述。周期优先仍需联合自动推演。实机待验证。
+
+## v0.9.3
+新增难产与分娩并发情况页面区块：健康追踪增加难产剧情判断及已注册人物明确线索历史；九类可多选情节，区分产程困难和其他产科并发情况。确认后保存当前聊天的一组人物选择，通过宿主独立提示词注入主 API，当前阶段适用时生效，撤销、切换聊天或禁用时清除/过滤；不自动生成正文、不修改数值、不做临床诊断或治疗。选择保存在聊天 metadata 中，目前统一 JSON 备份未包括该选择。健康自动追踪受原主引擎设置约束；文本识别保守，真实宿主尚未验证。分类参考 [ACOG 2024 第一、第二产程管理](https://pubmed.ncbi.nlm.nih.gov/38096556/)、[Merck 产程延缓或停滞](https://www.merckmanuals.com/professional/gynecology-and-obstetrics/labor-and-delivery/protracted-or-arrested-labor) 与 [肩难产](https://www.merckmanuals.com/professional/gynecology-and-obstetrics/intrapartum-complications/shoulder-dystocia)。
