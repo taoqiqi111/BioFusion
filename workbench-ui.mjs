@@ -34,7 +34,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
  function roleHeader(c){const r=el('div',undefined,'bf-role-picker');const picker=choices('bf-selected-person',c.roles.map(x=>[x.id,x.name]),activeId);picker.disabled=!c.roles.length;if(!c.roles.length){const o=el('option','尚未注册人物');o.value='';picker.append(o)}picker.onchange=()=>{activeId=picker.value;void render(current)};r.append(row('当前人物',picker),button('人物管理',()=>navigate('characters')));return r}
  function detailCard(data){const n=section(data.title);if(!data.rows?.length){n.append(empty('暂无记录'));return n}for(const x of data.rows){const line=el('div',undefined,'bf-detail-row');line.append(el('span',x.label,'bf-detail-label'),el('strong',x.value,'bf-detail-value'));if(x.detail)line.append(note(x.detail));n.append(line)}return n}
  function dailyPanel(role,c,detail=false){
-  const n=section(detail?'日常需求与泌尿健康':'当前人物 · 日常需求');
+  const n=section(detail?'日常生理需求':'当前人物 · 日常需求');
   const reader=globalThis.__biofusion_need_status__,profile=selectedProfile(ctx(),role?.id);
   if(!profile){n.append(empty('请选择已注册人物'));return n}
   if(typeof reader!=='function'){n.append(empty('等待健康引擎加载'));return n}
@@ -44,7 +44,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    if(x.status==='tracked'){const bar=el('progress');bar.max=100;bar.value=x.percent;bar.setAttribute('aria-label',x.label+'模拟需求指数');bar.className='bf-urinary-progress';item.append(bar);if(detail)item.append(note('原引擎指数 '+x.value+' / '+x.capacity))}
    n.append(item);
   }
-  if(detail){const rows=describeRows(profile.descriptions?.normalDescription,c.minutes).filter(x=>isUrinaryField(x.label));for(const x of rows)n.append(detailCard(group(x.label,[field('记录',x.value,x.detail)])));const history=urinaryHistory(profile),fold=el('details');fold.append(el('summary','尿意变化历史（'+history.length+' 项）'),itemList(history,x=>[x.percent+'% · 第 '+x.floor+' 楼',x.minutes===null?'剧情时间未记录':'累计剧情时间 '+Math.floor(x.minutes)+' 分钟']));n.append(fold)}
+  if(detail){const history=urinaryHistory(profile),fold=el('details');fold.append(el('summary','尿意变化历史（'+history.length+' 项）'),itemList(history,x=>[x.percent+'% · 第 '+x.floor+' 楼',x.minutes===null?'剧情时间未记录':'累计剧情时间 '+Math.floor(x.minutes)+' 分钟']));n.append(fold)}
   n.append(note('显示当前注册人物的原引擎模拟需求，不额外增长或强制行为。'));
   return n;
  }

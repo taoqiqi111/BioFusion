@@ -5829,10 +5829,14 @@ function getDerivedFluxLevel(value, cap = BASE_METABOLISM_CAP) {
 }
 
 /** 主线用的需求分级（1.5.3）：数值换成与通知同一套字，按各需求的实际容量判定；免疫的需求不列 */
-export function getNarrativeNeedLevels(profile) {
+export function getNarrativeNeedLevels(profile, hideUrine = false) {
   const metabolism = profile?.metabolism || {};
   const levels = {};
   for (const key of ['excretion', 'hunger', 'sleep', 'milk', 'odor', 'companionship']) {
+    if (hideUrine && key === 'excretion') {
+      if (metabolism.stool !== undefined && !isMetabolismExempt(profile, key) && !isMetabolismExempt(profile, 'stool')) levels[key] = getMetabolismLevel(Number(metabolism.stool) || 0, getMetabolismCap(profile, 'stool'));
+      continue;
+    }
     if (metabolism[key] === undefined || isMetabolismExempt(profile, key)) continue;
     const level = getMetabolismLevel(Number(metabolism[key]) || 0, getMetabolismCap(profile, key));
     // 泄意、食意（1.5.4）：中以上且有明显主导时标出是哪一池

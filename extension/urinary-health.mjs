@@ -1,9 +1,7 @@
 // Read-only daily-health projection of the existing independent urine pool.
-export const URINARY_GUIDES=Object.freeze([
- ['排尿与饮水记录','仅记录剧情已明确的饮水、正常如厕及排尿情况，区分尿意与便意，注明时间与来源；不要凭空补写事件，不重复调用代谢调整工具。'],
- ['泌尿健康观察','记录已知尿频、尿急、排尿疼痛或其他明确健康症状及持续变化；无依据注明尚无新观察，不推断诊断或编造检查结果。']
-]);
-const names=new Set(URINARY_GUIDES.map(x=>x[0]));
+// Legacy description names are recognized only to hide them; numeric tracking is unchanged.
+export const URINARY_GUIDES=Object.freeze([]);
+const names=new Set(['排尿与饮水记录','泌尿健康观察','尿意','尿意描述','尿意状态']);
 export const isUrinaryField=name=>names.has(name);
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 export function urinaryProjection(value,capacity,enabled=true){

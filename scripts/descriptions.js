@@ -1,3 +1,4 @@
+import {isUrinaryField as bfIsUrinaryField} from '../urinary-health.mjs';
 import {isOrganRecord as bfIsOrganRecord,mergeOrganText as bfMergeOrganText} from '../sensory-profile.mjs';
 import {canonicalFields as bfCanonicalFields} from '../detail-model.mjs';
 /**
@@ -89,7 +90,7 @@ export function applyDescriptionPatch(currentList, patch, minutesPassed = 0) {
   // 模型偶尔把范本的 * 照抄进字段名；* 只是范本标记，不是名字的一部分
   const patchEntries = toEntries(patch)
     .map((entry) => ({ ...entry, name: String(entry.name || '').replace(/^\*+/, '').trim() }))
-    .filter((entry) => entry.name);
+    .filter((entry) => entry.name && !bfIsUrinaryField(entry.name));
   const result = { list, updated: [], refreshed: [], unknown: [], established: false };
   if (list.length === 0) {
     const established = normalizeDescriptionList(patchEntries.filter((entry) => entry.value), now)

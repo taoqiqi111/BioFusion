@@ -1,3 +1,4 @@
+import {isUrinaryField as bfIsUrinaryField} from '../urinary-health.mjs';
 import {organReview as bfOrganReview} from '../sensory-profile.mjs';
 import {serialTracker as bfSerialTracker, captureTicket as bfCaptureTicket, continuesTicket as bfContinuesTicket} from '../coordinator.mjs';
 import {beginActivity as bfBeginActivity} from '../activity.mjs';
@@ -1545,9 +1546,9 @@ function buildPromptFacingCharacterState(item, diaryLimit = 0, wardrobeOn = true
     const stale = {};
     for (const field of DESCRIPTION_FIELDS) {
       if (profile.descriptions[field] === undefined) continue;
-      const names = getStaleDescriptionFields(profile.descriptions[field], minutesPassed);
+      const names = getStaleDescriptionFields(profile.descriptions[field], minutesPassed).filter(name=>!bfIsUrinaryField(name));
       if (names.length > 0) stale[field] = names;
-      profile.descriptions[field] = descriptionListToObject(profile.descriptions[field]);
+      profile.descriptions[field] = Object.fromEntries(Object.entries(descriptionListToObject(profile.descriptions[field])).filter(([name])=>!bfIsUrinaryField(name)));
     }
     if (Object.keys(stale).length > 0) profile.staleDescriptionFields = stale;
   }
@@ -1787,7 +1788,7 @@ function describeSpermAmount(value) {
 }
 
 /** 合并的需求（泄意、食意）底下的两池：任一池忍着就算忍着 */
-const NARRATIVE_NEED_CHILDREN = Object.freeze({ excretion: ['urine', 'stool'], hunger: ['food', 'thirst'] });
+const NARRATIVE_NEED_CHILDREN = Object.freeze({ excretion: ['stool'], hunger: ['food', 'thirst'] });
 
 /**
  * 描写密度（1.6.2 叙事导演）：「沉浸」之外，日常需求已在镜头外处理，主线只看忍着的需求与到爆的需求
@@ -1837,7 +1838,7 @@ function narrateProfileNumbers(view, source, density = 'balanced') {
   }
   if (view.metabolism && typeof view.metabolism === 'object') {
     // 两池数值只给追踪模型；主线看合并后的分级，主导的那一池已经写在括号里
-    const levels = filterNarrativeNeeds(getNarrativeNeedLevels(source), source, density);
+    const levels = filterNarrativeNeeds(getNarrativeNeedLevels(source, true), source, density);
     view.metabolism = Object.fromEntries(Object.entries(levels).filter(([, level]) => level !== '无'));
     if (!Object.keys(view.metabolism).length) delete view.metabolism;
   }
