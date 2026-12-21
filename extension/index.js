@@ -1,6 +1,6 @@
 import { ENGINES, normalizeMode, disabled, legacyRunning, settingsFor, saveMode, readOverview, linksFor, changeLink, sourceRecords, validateApi, effectiveLinks, bodyCandidates } from './core.mjs';
 import {planFor} from './gate.mjs';
-import {captureTicket,coordinate,shouldFollow} from './coordinator.mjs';
+import {captureTicket,coordinate,shouldFollow,sameTicket,continuesTicket} from './coordinator.mjs';
 import {captureClock,successfulRound} from './clock-sync.mjs';
 import {saveNotice,isSaveAction} from './save-notice.mjs';
 import {mountActivity,trackActivity,taskLabel} from './activity.mjs';
@@ -177,7 +177,7 @@ globalThis.__biofusion_ticket__=ticket;
 globalThis.__biofusion_after_primary__=async(engine,result,before)=>{
  if(R.stop||R.coordination||R.clockSync||R.plan?.primary!==engine||!successfulRound(engine,result))return;
  const secondary=engine==='bodycord'?'biotracker':'bodycord';const rows=[{engine,result}];
- try{if(shouldFollow(R,engine,result)){const follow=await coordinate(R,before,ticket,[secondary],name=>engineAction(name,true));rows.push(...follow);reportResults(follow)}await syncClock(R,before,ticket,ctx,engine,rows,log);refresh()}
+ try{const latest=ticket();if(!continuesTicket(before,latest))return;if(shouldFollow(R,engine,result)){if(sameTicket(before,latest)){const follow=await coordinate(R,before,ticket,[secondary],name=>engineAction(name,true));rows.push(...follow);reportResults(follow)}else log('后台追踪已完成原楼层；新增正文不抢占，未开始的次级推演留待下一次自动追踪')}await syncClock(R,before,ticket,ctx,engine,rows,log);refresh()}
  catch(e){log('联合自动推演或时间同步未继续：'+safeApiError(e,R.connection?.key))}
 };
 function mountFloating(){
@@ -207,7 +207,7 @@ function mount(host){
  if(by('bf-window'))return;
  mountExtensionDrawer(document,host,showWindow);
  const shell=el('section',undefined,'bf-window');shell.id='bf-window';shell.hidden=true;shell.setAttribute('role','dialog');shell.setAttribute('aria-label','BioFusion 生理状态');shell.setAttribute('data-tt-mobile-surface','fullscreen-window');
- const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.10 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
+ const head=el('header',undefined,'bf-head');const brand=el('div',undefined,'bf-brand');brand.append(el('strong','BioFusion'),el('small','v0.9.11 · 生理状态'));const actions=el('div',undefined,'bf-head-actions');const run=btn('推演',runPrimary);run.classList.add('bf-primary');run.title='立即推演';const close=btn('×',hideWindow);close.classList.add('bf-close');close.title='关闭';close.setAttribute('aria-label','关闭窗口');actions.append(run,close);head.append(brand,actions);shell.append(head);
  const select=el('select',undefined,'bf-nav-select');select.id='bf-nav-select';select.setAttribute('aria-label','切换功能');
  const layout=el('div',undefined,'bf-layout'),nav=el('nav',undefined,'bf-nav');nav.id='bf-nav';
  for(const group of GROUPS){const block=el('details');block.open=group.label==='角色';block.append(el('summary',group.label));const opt=el('optgroup');opt.label=group.label;for(const [id,label] of group.items){const n=btn(label,()=>navigate(id));n.dataset.page=id;block.append(n);const o=el('option',label);o.value=id;opt.append(o)}nav.append(block);select.append(opt)}
@@ -228,7 +228,7 @@ function mount(host){
  const saveRun=btn('保存运行设置',async()=>{const s=settingsFor(ctx()),old={primary:s.primary,allowSecondaryManual:s.allowSecondaryManual,autoBoth:s.autoBoth,autoClock:s.autoClock};s.primary=primary.value;s.allowSecondaryManual=manual.checked;s.autoBoth=both.checked;s.autoClock=clock.checked;try{await saveMode(ctx(),enabled.checked?'fusion':'off')}catch(e){Object.assign(s,old);throw e}log('已请求保存；请结束推演并刷新');status.textContent='已请求保存 · 刷新后生效';saveNotice(document,'运行设置',{kind:'pending',refresh:true})});saveRun.classList.add('bf-full-action','bf-primary');settings.append(saveRun,el('small','运行设置保存后刷新生效。','bf-form-note'));
  const api=el('details',undefined,'bf-api-group');api.open=true;api.append(el('summary','API 连接设置'));
  const savedApi=savedConnection(st.connection);const source=el('select');source.id='bf-api-source';
- for(const [value,label] of [['legacy','原有模块配置（未切换）'],['host','跟随酒馆主 API'],['independent','BioFusion 独立 API']]){if(value==='legacy'&&savedApi.source!=='legacy')continue;const opt=el('option',label);opt.value=value;source.append(opt)}
+ for(const [value,label] of [['legacy','原有模块配置（未切换）'],['host','跟随酒馆主 API'],['independent','BioFusion 独立 API（后台并行）']]){if(value==='legacy'&&savedApi.source!=='legacy')continue;const opt=el('option',label);opt.value=value;source.append(opt)}
  source.value=savedApi.source;source.onchange=renderConnectionMode;api.append(fieldRow(document,'连接来源',source));
  const hostNote=el('p','使用酒馆当前主连接','bf-form-note');hostNote.id='bf-api-host';api.append(hostNote);
  const legacyNote=el('p','保留原有配置；请选择新的连接模式后保存。','bf-form-note');legacyNote.id='bf-api-legacy';api.append(legacyNote);
