@@ -5035,6 +5035,7 @@ function getDerivedFluxSummary(value, cap = 150) {
 const METABOLISM_NEED_LABELS = Object.freeze({
   excretion: '泄意',
   hunger: '食意',
+  thirst: '口渴',
   sleep: '困意',
   milk: '乳意',
   odor: '臭意',
@@ -5129,6 +5130,7 @@ function getMetabolismSummary(metabolism = {}, immune = {}, derivedType = null, 
     return {
       flux: normalizeMetabolismNeed('flux', metabolism, blockage, acceleration, expansion),
       hunger: visible('hunger'),
+      thirst: exemptions.has('hunger')||exemptions.has('thirst')?null:normalizeMetabolismNeed('thirst', metabolism, blockage, acceleration, expansion),
       sleep: visible('sleep'),
       excretion: visible('excretion'),
       milk: visible('milk'),
@@ -5139,6 +5141,7 @@ function getMetabolismSummary(metabolism = {}, immune = {}, derivedType = null, 
   }
   return {
     hunger: normalizeMetabolismNeed('hunger', metabolism, blockage, acceleration, expansion),
+    thirst: normalizeMetabolismNeed('thirst', metabolism, blockage, acceleration, expansion),
     sleep: normalizeMetabolismNeed('sleep', metabolism, blockage, acceleration, expansion),
     excretion: normalizeMetabolismNeed('excretion', metabolism, blockage, acceleration, expansion),
     milk: normalizeMetabolismNeed('milk', metabolism, blockage, acceleration, expansion),
@@ -5147,7 +5150,7 @@ function getMetabolismSummary(metabolism = {}, immune = {}, derivedType = null, 
   };
 }
 
-const METABOLISM_DISPLAY_ORDER = Object.freeze(['excretion', 'hunger', 'sleep', 'milk', 'odor', 'companionship']);
+const METABOLISM_DISPLAY_ORDER = Object.freeze(['thirst', 'sleep', 'milk', 'odor', 'companionship']);
 
 function getMetabolismNeedItems(summary) {
   if (!summary || typeof summary !== 'object') return [];
@@ -5203,7 +5206,7 @@ const HOLDING_NEED_LABELS = Object.freeze({
 function buildHoldingView(profile) {
   const holding = profile?.metabolism?.holding && typeof profile.metabolism.holding === 'object' ? profile.metabolism.holding : {};
   const derived = Boolean(String(profile?.base?.derivedType || '').trim());
-  const needs = HOLDABLE_NEEDS.filter((key) => key !== 'flux' || derived).map((key) => ({
+  const needs = HOLDABLE_NEEDS.filter((key) => !['urine','stool','food','excretion','hunger'].includes(key)&&(key !== 'flux' || derived)).map((key) => ({
     key,
     label: HOLDING_NEED_LABELS[key],
     held: isNeedHeld(profile, key),

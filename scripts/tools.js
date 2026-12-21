@@ -3657,7 +3657,7 @@ function getMetabolismCap(profile, key, currentFlux = 0) {
 
 export function getBioFusionUrinaryStatus(profile){return bfUrinaryProjection(profile?.metabolism?.urine,getMetabolismCap(profile,'urine'),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,'urine'));}
 globalThis.__biofusion_urinary_status__=getBioFusionUrinaryStatus;
-export function getBioFusionNeedStatus(profile,key){if(!['food','thirst','sleep','urine','stool','companionship'].includes(key))return bfUrinaryProjection(null,null);return bfUrinaryProjection(profile?.metabolism?.[key],getMetabolismCap(profile,key),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,key));}
+export function getBioFusionNeedStatus(profile,key){if(!['thirst','sleep','companionship'].includes(key))return bfUrinaryProjection(null,null);return bfUrinaryProjection(profile?.metabolism?.[key],getMetabolismCap(profile,key),!!profile&&!profile.immune?.metabolism&&!isMetabolismExempt(profile,key));}
 globalThis.__biofusion_need_status__=getBioFusionNeedStatus;
 
 function applyMetabolismCapacityLimits(profile) {
@@ -5833,8 +5833,9 @@ export function getNarrativeNeedLevels(profile, hideUrine = false) {
   const metabolism = profile?.metabolism || {};
   const levels = {};
   for (const key of ['excretion', 'hunger', 'sleep', 'milk', 'odor', 'companionship']) {
-    if (hideUrine && key === 'excretion') {
-      if (metabolism.stool !== undefined && !isMetabolismExempt(profile, key) && !isMetabolismExempt(profile, 'stool')) levels[key] = getMetabolismLevel(Number(metabolism.stool) || 0, getMetabolismCap(profile, 'stool'));
+    if (hideUrine && key === 'excretion') continue;
+    if (hideUrine && key === 'hunger') {
+      if (metabolism.thirst !== undefined && !isMetabolismExempt(profile, 'thirst')) levels.thirst = getMetabolismLevel(Number(metabolism.thirst) || 0, getMetabolismCap(profile, 'thirst'));
       continue;
     }
     if (metabolism[key] === undefined || isMetabolismExempt(profile, key)) continue;

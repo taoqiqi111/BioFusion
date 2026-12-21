@@ -15,7 +15,7 @@ export function projectRole(ctx,id){
  const name=registeredEntries(ctx).find(x=>x.id===id)?.name||id;
  return {id,name,bodyId,lastSettleDate:scalar(b?.lastSettleDate),
   health:fields(p.base,['vitality','psyStress','isHere','selfCareLevel','age','stage','days','vitalityLevel','psyStressLevel']),
-  needs:fields(p.metabolism,['hunger','sleep','excretion','companionship','flux']),
+  needs:fields(p.metabolism,['thirst','sleep','companionship','flux']),
   cycle:fields(b?.profile,['phase','sub']),
   pregnancy:fields(p.pregnant,['pregnantDays','effectivePregnantDays','fetusesCount','laborPhase','laborHours','effectiveLaborHours','deliveredCount']),
   wardrobe:list(p.wardrobe?.items).map(x=>fields(x,['id','name','title','category','slot','description','note'])),

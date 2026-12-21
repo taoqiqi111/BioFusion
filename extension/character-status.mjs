@@ -1,5 +1,5 @@
 import {registeredEntries,trackerChat} from './registry.mjs';
-export const DAILY_NEEDS=Object.freeze([['food','饥饿'],['thirst','口渴'],['sleep','睡眠需求'],['urine','尿意'],['stool','便意'],['companionship','陪伴需求']].map(x=>Object.freeze(x)));
+export const DAILY_NEEDS=Object.freeze([['thirst','口渴'],['sleep','睡眠需求'],['companionship','陪伴需求']].map(x=>Object.freeze(x)));
 export function selectedProfile(ctx,id){
  if(!registeredEntries(ctx).some(x=>x.id===id))return null;
  const c=trackerChat(ctx)?.characters?.[id];return c?.initialized===true&&c.profile?c.profile:null;

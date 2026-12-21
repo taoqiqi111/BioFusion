@@ -9,7 +9,7 @@ import {trackActivity,taskLabel} from './activity.mjs';
 import {DETAIL_GUIDES,field,group,describeRows} from './detail-model.mjs';
 import {displayMetric} from './display-values.mjs';
 import {examView} from './exam-records.mjs';
-import {urinaryHistory,isUrinaryField} from './urinary-health.mjs';
+import {isUrinaryField} from './urinary-health.mjs';
 import {selectedProfile,dailyNeeds,statusSummary} from './character-status.mjs';
 import {isLifeField} from './life-story.mjs';
 import {clinicalRows,clinicalHistory,clinicalCurrent,saveClinicalObservation,MEASUREMENTS,RECOVERY_STATES,DISCOMFORT_STATES,isClinicalField} from './reproductive-health.mjs';
@@ -17,7 +17,7 @@ import {LABOR_TYPES,laborLabel,laborView,laborSelection,laborEligible,saveLaborS
 import {organCoverage,isSensoryField,ensureOrganRecords,ORGAN_CHOICES,saveOrganPresence} from './sensory-profile.mjs';
 import {narrativeRows,isNarrativeField} from './narrative-health.mjs';
 import {assertIdentity,additionOnlyWardrobe,diaryDraft} from './feature-actions.mjs';
-const labels={vitality:'活力',psyStress:'心理压力',isHere:'是否在场',selfCareLevel:'自理状态',age:'年龄',stage:'阶段',days:'阶段天数',hunger:'饥饿',sleep:'睡眠',excretion:'排泄需求',companionship:'陪伴需求',flux:'代谢状态',phase:'周期阶段',sub:'周期进度',pregnantDays:'孕期天数',effectivePregnantDays:'有效孕期天数',fetusesCount:'胎儿数量',laborPhase:'分娩阶段',vitalityLevel:'活力等级',psyStressLevel:'压力等级',laborHours:'产程小时',effectiveLaborHours:'有效产程小时',deliveredCount:'已出生数量'};
+const labels={vitality:'活力',psyStress:'心理压力',isHere:'是否在场',selfCareLevel:'自理状态',age:'年龄',stage:'阶段',days:'阶段天数',thirst:'口渴',sleep:'睡眠',companionship:'陪伴需求',flux:'代谢状态',phase:'周期阶段',sub:'周期进度',pregnantDays:'孕期天数',effectivePregnantDays:'有效孕期天数',fetusesCount:'胎儿数量',laborPhase:'分娩阶段',vitalityLevel:'活力等级',psyStressLevel:'压力等级',laborHours:'产程小时',effectiveLaborHours:'有效产程小时',deliveredCount:'已出生数量'};
 export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary,legacyGroups}){
  let activeId='',chat='',renderToken=0,current='overview';
  const by=id=>doc.getElementById(id);
@@ -44,7 +44,6 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    if(x.status==='tracked'){const bar=el('progress');bar.max=100;bar.value=x.percent;bar.setAttribute('aria-label',x.label+'模拟需求指数');bar.className='bf-urinary-progress';item.append(bar);if(detail)item.append(note('原引擎指数 '+x.value+' / '+x.capacity))}
    n.append(item);
   }
-  if(detail){const history=urinaryHistory(profile),fold=el('details');fold.append(el('summary','尿意变化历史（'+history.length+' 项）'),itemList(history,x=>[x.percent+'% · 第 '+x.floor+' 楼',x.minutes===null?'剧情时间未记录':'累计剧情时间 '+Math.floor(x.minutes)+' 分钟']));n.append(fold)}
   n.append(note('显示当前注册人物的原引擎模拟需求，不额外增长或强制行为。'));
   return n;
  }

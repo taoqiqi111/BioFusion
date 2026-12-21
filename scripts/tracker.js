@@ -3,7 +3,6 @@ import {organReview as bfOrganReview} from '../sensory-profile.mjs';
 import {serialTracker as bfSerialTracker, captureTicket as bfCaptureTicket, continuesTicket as bfContinuesTicket} from '../coordinator.mjs';
 import {beginActivity as bfBeginActivity} from '../activity.mjs';
 import {organPresenceForPrompt as bfOrganPresenceForPrompt} from '../sensory-profile.mjs';
-import {recordUrinaryHealth as bfRecordUrinaryHealth} from '../urinary-health.mjs';
 import {recordLaborClues as bfRecordLaborClues} from '../labor-story.mjs';
 import {recordObProjection as bfRecordObProjection} from '../obstetric-knowledge.mjs';
 import {recordExamFloor as bfRecordExamFloor} from '../exam-records.mjs';
@@ -41,7 +40,7 @@ export { buildMovementCue } from './tools.js';
 import { getFetalGrowthLag, getFetalSizeTier } from './fetal_size.js';
 import { describeAfterbirthForPrompt, getGestationPools } from './tools.js';
 import { getFluidGrade } from './gestation_fluid.js';
-import { getBioFusionUrinaryStatus, applyToolCallsResult, buildMovementCue, canFeelFetalMovement, describeBirthNote, describeFetusSupply, describeLaborRecord, describeReproductivePain, describeBackSide, describeFetalPosition, getBellySize, getCurrentBody, getFetusAmnionDurability, getLaborEffort, getLaborEffortMode, isFetusKnownToCharacter, TOOL_DEFINITIONS } from './tools.js';
+import { applyToolCallsResult, buildMovementCue, canFeelFetalMovement, describeBirthNote, describeFetusSupply, describeLaborRecord, describeReproductivePain, describeBackSide, describeFetalPosition, getBellySize, getCurrentBody, getFetusAmnionDurability, getLaborEffort, getLaborEffortMode, isFetusKnownToCharacter, TOOL_DEFINITIONS } from './tools.js';
 import { buildCognitionWindow, buildFetalEventWindow, describeFetalResilience, getPrenatalCareKey, PRENATAL_CARE_LEVELS, getFetalHarmFactor, getFetalHealthTier, labelFetalEventTarget } from './fetal_health.js';
 import {
   buildRecentMessages,
@@ -1788,7 +1787,7 @@ function describeSpermAmount(value) {
 }
 
 /** 合并的需求（泄意、食意）底下的两池：任一池忍着就算忍着 */
-const NARRATIVE_NEED_CHILDREN = Object.freeze({ excretion: ['stool'], hunger: ['food', 'thirst'] });
+const NARRATIVE_NEED_CHILDREN = Object.freeze({ thirst: ['thirst'] });
 
 /**
  * 描写密度（1.6.2 叙事导演）：「沉浸」之外，日常需求已在镜头外处理，主线只看忍着的需求与到爆的需求
@@ -1928,6 +1927,9 @@ function buildTrackerStateView(existingState, settings = null, minutesPassed = 0
       if (settings?.genitalDetail !== true && view?.profile?.base) {
         for (const key of ['outletLayout', 'outletLook', 'canalTexture', 'analPenetration', 'penetrationChannel', 'analSemen', 'penetrationLocked']) delete view.profile.base[key];
       }
+      if(view?.profile?.metabolism){for(const key of ['urine','stool','food','excretion','hunger'])delete view.profile.metabolism[key];}
+      if(Array.isArray(view?.profile?.pregnant?.symptoms))view.profile.pregnant.symptoms=view.profile.pregnant.symptoms.filter(x=>!/尿意|频尿|尿频|尿急|残尿|便意|便秘|饥饿|饿意/.test(String(x)));
+      if(view?.profile?.notify&&typeof view.profile.notify==='object'){view.profile.notify=Object.fromEntries(Object.entries(view.profile.notify).map(([key,value])=>[key,typeof value==='string'?value.split('；').filter(x=>!/尿意|频尿|尿频|尿急|残尿|便意|便秘|饥饿|饿意|失禁/.test(x)).join('；'):value]));}
       return [name, pruneEmptyFields(trimPaternityClaims(skillOn ? view : stripSkillFields(view)))];
     }),
   );
@@ -2457,7 +2459,6 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
     // 触发时机不符的楼层只记一笔 skip 快照，不发请求；这是纯记帐流程，必须全程静默
     bfRecordExamFloor(chatState,message,messageIndex);
     bfRecordLaborClues(chatState,message,messageIndex);
-    bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);
     recordChatStateSnapshot(ctx, chatState, { messageCount: messageIndex + 1, reason: 'skip' });
     saveSettings(ctx);
     return { triggered: false };
@@ -2579,7 +2580,6 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   bfEnsureOrgans(chatState);
   bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);
   bfRecordLaborClues(chatState,trackedFloor,messageIndex);
-  bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);
   if(examAdded)console.info('[BioFusion] 本轮已记录 '+examAdded+' 项明确产检结果');
   const trackedSnapshot = recordChatStateSnapshot(ctx, chatState, {
     messageCount: messageIndex + 1,
