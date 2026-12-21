@@ -6,7 +6,7 @@
   "js": "index.js",
   "css": "fusion.css",
   "author": "soduiz / Liuuuu54 / taoqiqi111",
-  "version": "0.8.8",
+  "version": "0.9.0",
   "homePage": "https://github.com/taoqiqi111/BioFusion",
   "auto_update": false,
   "hooks": {
