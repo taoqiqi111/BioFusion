@@ -49,7 +49,26 @@ export function ensureOrganRecords(chatState){
  }
  return added;
 }
-export function organCoverage(rows){
- const records=sensoryRows(rows).map(row=>({...row,presence:organPresence(row.value)}));
+export const ORGAN_CHOICES=Object.freeze([['auto','自动判断'],['present','确认存在'],['absent','确认不存在'],['unknown','待确认']].map(Object.freeze));
+const validManual=v=>['present','absent','unknown'].includes(v);
+export function manualOrganPresence(profile,name){
+ const map=profile?.biofusionOrganPresence;
+ return names.has(name)&&map&&Object.hasOwn(map,name)&&validManual(map[name])?map[name]:'auto';
+}
+export function organPresenceForPrompt(profile){
+ return Object.fromEntries(SENSORY_FIELDS.flatMap(({name})=>{const value=manualOrganPresence(profile,name);return value==='auto'?[]:[[name,ORGAN_CHOICES.find(x=>x[0]===value)[1]]]}));
+}
+export function saveOrganPresence(state,id,name,value){
+ if(!names.has(name)||!ORGAN_CHOICES.some(x=>x[0]===value))throw Error('无效器官存在状态');
+ const c=Object.hasOwn(state?.characters||{},id)?state.characters[id]:null;
+ if(c?.initialized!==true||!c.profile)throw Error('仅可编辑已注册人物');
+ const map=Object.fromEntries(SENSORY_FIELDS.flatMap(({name})=>{const v=manualOrganPresence(c.profile,name);return v==='auto'?[]:[[name,v]]}));
+ if(value==='auto')delete map[name];else map[name]=value;
+ if(Object.keys(map).length)c.profile.biofusionOrganPresence=map;else delete c.profile.biofusionOrganPresence;
+ return value;
+}
+export function organCoverage(rows,profile=null){
+ const records=sensoryRows(rows).map(row=>{const autoPresence=organPresence(row.value),manual=manualOrganPresence(profile,row.label);return {...row,autoPresence,manual,presence:manual==='auto'?autoPresence:manual}});
+
  return {present:records.filter(x=>x.presence==='present'),unknown:records.filter(x=>x.presence==='unknown'),absent:records.filter(x=>x.presence==='absent')};
 }
