@@ -1,3 +1,4 @@
+import {isOrganRecord as bfIsOrganRecord,mergeOrganText as bfMergeOrganText} from '../sensory-profile.mjs';
 import {canonicalFields as bfCanonicalFields} from '../detail-model.mjs';
 /**
  * 角色文字描述：profile.descriptions.normalDescription／pregnantDescription 各是一个有序阵列
@@ -107,9 +108,10 @@ export function applyDescriptionPatch(currentList, patch, minutesPassed = 0) {
       continue;
     }
     if (!value) continue;
-    if (value === entry.value) result.refreshed.push(name);
+    const nextValue=bfIsOrganRecord(name)?bfMergeOrganText(entry.value,value):value;
+    if (nextValue === entry.value) result.refreshed.push(name);
     else {
-      entry.value = value;
+      entry.value = nextValue;
       result.updated.push(name);
     }
     entry.updatedAt = now;

@@ -23,12 +23,57 @@ export function sensoryRows(rows){
 }
 
 export const ORGAN_UNKNOWN='存在情况待确认；健康状态待评估';
+// Accept common explicit status wording, never treat an anatomical term alone as evidence.
+const stripStatus=v=>String(v??'').trim().replace(/^[*【\[]+/,'').replace(/^(?:器官)?(?:存在状态|存在情况|状态)\s*[:：]\s*/,'').trim();
 export function organPresence(value){
- const s=String(value||'').trim();
- if(/^已确认不存在(?:[；;：:\s。]|$)/.test(s))return 'absent';
- if(/^已确认存在(?:[；;：:\s。]|$)/.test(s))return 'present';
+ const s=stripStatus(value),boundary='(?:[；;：:，,。！\\s）)】\\]]|$)';
+ if(new RegExp('^(?:已确认不存在|确认不存在|确定不存在|明确不存在|不存在|已缺失|已切除)'+boundary).test(s))return 'absent';
+ if(new RegExp('^(?:已确认存在|确认存在|确定存在|明确存在|存在|器官存在|保留完整|结构存在)'+boundary).test(s))return 'present';
  return 'unknown';
 }
+const prefixFor=v=>v==='present'?'已确认存在':'已确认不存在';
+export const isOrganRecord=name=>names.has(name);
+// A symptom-only update must not erase a known existence status; a new explicit status can.
+export function mergeOrganText(previous,next){
+ const old=organPresence(previous),incoming=organPresence(next);
+ if(incoming!=='unknown'||old==='unknown')return next;
+ if(/^(?:存在情况待确认|存在状态待确认|待确认|未知|未记录|健康状态待评估)(?:[；;。\\s]|$)/.test(String(next).trim()))return previous;
+ return prefixFor(old)+'；'+String(next).trim();
+}
+// Only explicit, attributed and unambiguous clinical measurements are used as local evidence.
+export function organEvidence(profile,name){
+ const list=Array.isArray(profile?.biofusionExamRecords)?profile.biofusionExamRecords:[];
+ if(name==='宫颈健康'&&list.some(x=>x?.key==='cervixLength'&&x.group==='maternal'&&/^[0-9]+(?:\.[0-9]+)? mm$/.test(String(x.value))&&parseFloat(x.value)>0))return '已有宫颈长度检查记录';
+ const records=Array.isArray(profile?.biofusionClinicalHistory)?profile.biofusionClinicalHistory:[];
+ if(records.some(x=>x?.organ===name&&typeof x.source==='string'&&x.source.trim()&&Object.values(x.values||{}).some(v=>Number.isFinite(v)&&v>0)))return '已有该器官检查测量记录';
+ return '';
+}
+export function resolvedOrganPresence(profile,name,value){
+ const explicit=organPresence(value);
+ if(explicit!=='unknown')return {presence:explicit,source:'档案记录'};
+ const evidence=organEvidence(profile,name);
+ return evidence?{presence:'present',source:evidence}:{presence:'unknown',source:'等待设定或剧情依据'};
+}
+// Pass explicit pending work to the existing health request, including offscreen profiles.
+export function organReview(chatState,targets){
+ const out=[];
+ const keys=new Set(Array.isArray(targets)?targets:[]);
+ for(const [id,c] of Object.entries(chatState?.characters||{})){
+  if(c?.initialized!==true||!c.profile||!keys.has(id))continue;
+  const rows=Array.isArray(c.profile.descriptions?.normalDescription)?c.profile.descriptions.normalDescription:[];
+  const pending=[],known={},manual={};
+  for(const {name} of SENSORY_FIELDS){
+   const override=manualOrganPresence(c.profile,name);
+   const record=rows.find(x=>x?.name===name);
+   const status=resolvedOrganPresence(c.profile,name,record?.value).presence;
+   if(override!=='auto'){manual[name]=override;continue}
+   if(status==='unknown')pending.push(name);else known[name]=status;
+  }
+  if(pending.length)out.push({character:id,pending,known,manual});
+ }
+ return out;
+}
+export const ORGAN_REVIEW_RULE='[器官档案待确认专项核查]\n本轮必须核查 biofusion_organ_review 中每名已注册人物的 pending 字段，即使人物不在场、此前已经建档或本楼没有新的检查，也应利用明确归属的角色卡、世界书及既有剧情背景核查解剖设定。普通人体的明确解剖设定可用于补齐相应器官存在情况，不把性别身份、种族默认值或单纯器官名称当作证据；特殊设定优先。旧剧情仅用于核对稳定的解剖事实，不重新结算任何事件或时间。能确认时，务必调用现有 bsSetDescription，female 使用对应 character，options.normalDescription 以 pending 中的原字段名为键，值以「已确认存在；」或「已确认不存在；」开头，后附简短依据及已知健康状态；健康未检查则写健康状态待评估。无可靠依据仍保留待确认，不把待确认当成不存在。manual 中的手动选择不得改写，known 中的已知状态除非有明确新设定或医学记录否则保留。仅记录客观、非色情的解剖及健康信息。';
 // Called only for initialized characters, after the native description schema migration.
 // Preserve existing records, including their timestamps; placeholders are not observations.
 export function ensureOrganRecords(chatState){
@@ -45,6 +90,10 @@ export function ensureOrganRecords(chatState){
    const found=list.find(x=>x?.name===name);
    if(!found){list.push({name,value:ORGAN_UNKNOWN,updatedAt:now});added++}
    else if(typeof found.value!=='string'||!found.value.trim()||['未记录','待记录','待观察'].includes(found.value.trim())){found.value=ORGAN_UNKNOWN;added++}
+   const entry=list.find(x=>x?.name===name);
+   if(manualOrganPresence(p,name)==='auto'&&organPresence(entry?.value)==='unknown'){
+    const evidence=organEvidence(p,name);if(evidence&&entry){entry.value='已确认存在；'+evidence+'；健康状态待评估'+(entry.value===ORGAN_UNKNOWN?'':'；原记录：'+entry.value);added++;}
+   }
   }
  }
  return added;
@@ -68,7 +117,7 @@ export function saveOrganPresence(state,id,name,value){
  return value;
 }
 export function organCoverage(rows,profile=null){
- const records=sensoryRows(rows).map(row=>{const autoPresence=organPresence(row.value),manual=manualOrganPresence(profile,row.label);return {...row,autoPresence,manual,presence:manual==='auto'?autoPresence:manual}});
+ const records=sensoryRows(rows).map(row=>{const auto=resolvedOrganPresence(profile,row.label,row.value),autoPresence=auto.presence,manual=manualOrganPresence(profile,row.label);return {...row,autoPresence,autoSource:auto.source,manual,presence:manual==='auto'?autoPresence:manual}});
 
  return {present:records.filter(x=>x.presence==='present'),unknown:records.filter(x=>x.presence==='unknown'),absent:records.filter(x=>x.presence==='absent')};
 }

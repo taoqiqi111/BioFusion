@@ -1,3 +1,4 @@
+import {organReview as bfOrganReview} from '../sensory-profile.mjs';
 import {serialTracker as bfSerialTracker, captureTicket as bfCaptureTicket, continuesTicket as bfContinuesTicket} from '../coordinator.mjs';
 import {beginActivity as bfBeginActivity} from '../activity.mjs';
 import {organPresenceForPrompt as bfOrganPresenceForPrompt} from '../sensory-profile.mjs';
@@ -2178,6 +2179,7 @@ export function buildTrackerPayload(ctx, settings, reason = 'manual', endIndexEx
     reason,
     mainflow_context_snapshot: mainflowContextSnapshot,
     tracked_females: getRegisteredTargetNames(ctx, settings, chatState),
+    ...(!forMainFlow?{biofusion_organ_review:bfOrganReview(chatState,getRegisteredTargetNames(ctx,settings,chatState))}:{}),
     priority_character_names: getPriorityCharacterNames(ctx, settings, chatState),
     registered_sires: localizeSireAges(buildSirePromptEntries(chatState, {
       genitalDetail: settings?.genitalDetail === true,
@@ -2573,6 +2575,7 @@ async function processTrackerMessage(ctx, settings, chatState, deps, reason, mes
   bfEnsureOrgans(chatState);
   const trackedFloor = getHostChat(ctx)[messageIndex];
   const examAdded=bfRecordExamFloor(chatState,trackedFloor,messageIndex);
+  bfEnsureOrgans(chatState);
   bfRecordObProjection(chatState,messageIndex,isFetusKnownToCharacter);
   bfRecordLaborClues(chatState,trackedFloor,messageIndex);
   bfRecordUrinaryHealth(chatState,messageIndex,getBioFusionUrinaryStatus);
