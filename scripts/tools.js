@@ -1,3 +1,4 @@
+import {applyRelationshipTool as bfApplyRelationship} from '../relationship-health.mjs';
 import {urinaryProjection as bfUrinaryProjection} from '../urinary-health.mjs';
 import {
   calculatePregnancyPhysiology, getFetusCountBirthModifier, isFetusKnownToCharacter,
@@ -14266,6 +14267,7 @@ function applyProlapseExperience(chatState, args) {
 }
 
 export function applyToolCall(chatState, call, { diaryEnabled = true } = {}) {
+  if (String(call?.name||'').trim()==='bfRecordRelationship') return bfApplyRelationship(chatState,resolvePersonNameArgs(normalizeToolCallArguments(call?.arguments)),call?.sourceId||'');
   if (!diaryEnabled && String(call?.name || '').trim() === 'bsWriteDiary') {
     return { applied: false, message: 'bsWriteDiary skipped: 日记系统已在系统页关闭。' };
   }

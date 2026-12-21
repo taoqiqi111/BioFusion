@@ -1,3 +1,4 @@
+import {relationshipPrompt as bfRelationshipPrompt} from '../relationship-health.mjs';
 import {isUrinaryField as bfIsUrinaryField} from '../urinary-health.mjs';
 import {organReview as bfOrganReview} from '../sensory-profile.mjs';
 import {serialTracker as bfSerialTracker, captureTicket as bfCaptureTicket, continuesTicket as bfContinuesTicket} from '../coordinator.mjs';
@@ -1918,6 +1919,7 @@ function buildTrackerStateView(existingState, settings = null, minutesPassed = 0
         ? buildOffscreenCharacterState(item, diaryLimit, wardrobeOn, forMainFlow)
         : buildPromptFacingCharacterState(item, diaryLimit, wardrobeOn, minutesPassed, reproductiveSettings, guardingSireOf, forMainFlow);
       if (!diaryLimit && view?.profile?.notify) view.profile.notify = withoutDiaryReminder(view.profile.notify);
+      if(view?.profile){delete view.profile.biofusionRelationship;const observations=item?.initialized===true?bfRelationshipPrompt(item.profile,{mainFlow:forMainFlow}):[];if(observations.length)view.profile.relationshipObservations=observations;}
       const bfManualOrgans=item?.initialized===true?bfOrganPresenceForPrompt(item.profile):{};
       if(view?.profile&&Object.keys(bfManualOrgans).length)view.profile.biofusionOrganPresence=bfManualOrgans;
       // 扶她、孕夫自己的剑（1.6.0）：大小与外形，同名精方档案才有

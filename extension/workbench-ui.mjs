@@ -12,6 +12,7 @@ import {examView} from './exam-records.mjs';
 import {isUrinaryField} from './urinary-health.mjs';
 import {selectedProfile,dailyNeeds,statusSummary} from './character-status.mjs';
 import {isLifeField} from './life-story.mjs';
+import {RELATIONSHIP_GROUPS,relationshipView,relationshipLabel,saveRelationshipObservation} from './relationship-health.mjs';
 import {clinicalRows,clinicalHistory,clinicalCurrent,saveClinicalObservation,MEASUREMENTS,RECOVERY_STATES,DISCOMFORT_STATES,isClinicalField} from './reproductive-health.mjs';
 import {LABOR_TYPES,laborLabel,laborView,laborSelection,laborEligible,saveLaborSelection} from './labor-story.mjs';
 import {organCoverage,isSensoryField,ensureOrganRecords,ORGAN_CHOICES,saveOrganPresence} from './sensory-profile.mjs';
@@ -121,7 +122,7 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    const info=section('剧情概况');info.append(el('strong',c.date||'剧情日期未记录'),note('已注册 '+c.roles.length+' 人 · 健康引擎累计 '+(c.minutes??'未记录')+' 分钟'));add(info);
    if(role){card('身心状态',role.health);card('周期与孕育',{...role.cycle,...role.pregnancy})}else add(empty('暂无已注册人物'));
    if(role){add(detailCard(group('当前人物 · 生理状态摘要',statusSummary(role,c))));add(dailyPanel(role,c));}
-   const actions=el('div',undefined,'bf-work-grid');for(const [label,id] of [['人物档案','characters'],['健康状态','health'],['生殖健康','reproductive'],['周期孕育','cycle'],['技能天赋','skills'],['家庭家谱','family']])actions.append(button(label,()=>navigate(id)));add(actions);add(button('立即推演',runPrimary,true));
+   const actions=el('div',undefined,'bf-work-grid');for(const [label,id] of [['人物档案','characters'],['健康状态','health'],['亲密关系','relationship'],['生殖健康','reproductive'],['周期孕育','cycle'],['技能天赋','skills'],['家庭家谱','family']])actions.append(button(label,()=>navigate(id)));add(actions);add(button('立即推演',runPrimary,true));
   }else if(page==='characters'){
    const n=section('已注册人物');for(const r of c.roles){const line=el('div',undefined,'bf-work-line');line.append(el('strong',r.name),button('查看',()=>{activeId=r.id;return navigate('overview')}));n.append(line)}if(!c.roles.length)n.append(empty('暂无已注册人物'));add(n);
    const form=section('注册新人物'),name=input('bf-new-name','','人物名称'),notes=el('textarea');notes.id='bf-new-notes';notes.placeholder='人物设定、年龄、背景等（选填）';
@@ -129,6 +130,15 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    const n2=section('管理现有人物');const picker=choices('bf-manage-role',c.roles.map(x=>[x.id,x.name]),activeId);n2.append(row('人物',picker),button('注销当前人物',async()=>{assertReady();assertChat(c.key);if(!picker.value)throw Error('请选择人物');if(!globalThis.confirm('注销此人物会删除当前健康档案，历史快照和原周期档案仍保留。继续？'))return;if(typeof globalThis.__biofusion_unregister__!=='function')throw Error('注销服务尚未就绪');await globalThis.__biofusion_unregister__(picker.value);assertChat(c.key);refresh();await render(page)}));add(n2)
   }else if(page==='health'){
    if(!requireRole())return;add(dailyPanel(role,c,true));const detailed=textProfile(role,c);if(detailed){for(const item of detailed.health)add(detailCard({...item,rows:item.rows.filter(x=>!isSensoryField(x.label)&&!isNarrativeField(x.label)&&!isUrinaryField(x.label)&&!isLifeField(x.label)&&!isClinicalField(x.label))}))}else{card('身体与心理',role.health);card('日常生理需求',role.needs);add(detailCard(group('文字记录',describeRows(role.description,c.minutes).filter(x=>!isSensoryField(x.label)&&!isNarrativeField(x.label)&&!isUrinaryField(x.label)&&!isLifeField(x.label)&&!isClinicalField(x.label)))))}add(button('查看生殖健康',()=>navigate('reproductive')));add(button('立即推演',runPrimary,true));
+  }else if(page==='relationship'){
+   if(!requireRole())return;const profile=selectedProfile(ctx(),role.id);if(!profile){add(empty('等待人物档案加载'));return}
+   const view=relationshipView(profile),describe=x=>{const [kind,status]=relationshipLabel(x.category,x.status);return [kind+' · '+status+(x.partner?' · '+x.partner:''),[x.note,x.source==='manual'?'手动观察':'剧情追踪',x.floor?'第 '+x.floor+' 楼':'',x.minutes===null?'':'剧情累计 '+Math.floor(x.minutes)+' 分钟'].filter(Boolean).join(' · ')]};
+   const summary=section('当前关系与身心状态');summary.append(note('仅记录已明确的关系和健康观察。历史意愿不代表当前同意；身体恢复以明确剧情或检查为准。'));
+   for(const g of RELATIONSHIP_GROUPS){const fold=el('details');fold.open=true;const records=view.current.filter(x=>x.category===g.id);fold.append(el('summary',g.label+'（'+records.length+'）'),note(g.help),itemList(records,describe));summary.append(fold)}add(summary);
+   const form=section('新增或修正记录'),category=choices('bf-relationship-category',RELATIONSHIP_GROUPS.map(g=>[g.id,g.label]),'relationship'),status=choices('bf-relationship-status',RELATIONSHIP_GROUPS[0].statuses,'unknown'),partner=input('bf-relationship-partner','','关系对象；其他分类选填'),obs=el('textarea');obs.id='bf-relationship-note';obs.maxLength=240;obs.placeholder='填写有依据的事件、感受、选择或健康观察';
+   category.onchange=()=>{const g=RELATIONSHIP_GROUPS.find(x=>x.id===category.value);status.replaceChildren();for(const [v,t] of g.statuses){const o=el('option',t);o.value=v;status.append(o)}status.value='unknown'};
+   form.append(row('记录分类',category),row('状态',status),row('关联人物',partner),row('观察与依据',obs),button('保存观察记录',async()=>{const result=await saveRoleMutation(c,role,'biofusion_relationship_observation',state=>saveRelationshipObservation(state,role.id,{category:category.value,status:status.value,partner:partner.value,note:obs.value},{floor:Array.isArray(ctx()?.chat)?ctx().chat.length:null}));saveNotice(doc,result.added?'记录已保存':'相同记录已存在');await render(page)},true),note('修正以新记录追加，旧事件保留；不会修改原有心理指数、身体数值或剧情时钟。'));add(form);
+   const history=section('关系与恢复历史');history.append(note('最近200条，按新到旧显示。'),itemList(view.history,describe));add(history);add(button('立即推演',runPrimary,true));
   }else if(page==='reproductive'){
    if(!requireRole())return;const profile=selectedProfile(ctx(),role.id);if(!profile){add(empty('等待人物档案加载'));return}
    const sensory=section('生殖及相关器官健康'),coverage=organCoverage(describeRows(profile.descriptions?.normalDescription,c.minutes),profile);
@@ -190,5 +200,5 @@ export function createWorkbench({doc,ctx,runtime,navigate,log,refresh,runPrimary
    for(const g of legacyGroups){const block=el('details');block.append(el('summary',g.label+' · 旧版工具'));for(const [id,label] of g.items){if(['overview','settings','logs','register','body-status'].includes(id))continue;block.append(button(label,()=>navigate(id)))}add(block)}
   }
  }
- return {render,refreshData(){if(!WORK_PAGES.includes(current))return;if(chat!==projectChat(ctx()).key||['overview','health','reproductive','cycle'].includes(current))void render(current)},reset(){activeId='';chat=''}};
+ return {render,refreshData(){if(!WORK_PAGES.includes(current))return;if(chat!==projectChat(ctx()).key||['overview','health','relationship','reproductive','cycle'].includes(current))void render(current)},reset(){activeId='';chat=''}};
 }

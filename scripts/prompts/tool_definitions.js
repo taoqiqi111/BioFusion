@@ -1,3 +1,4 @@
+import {RELATIONSHIP_TOOL as bfRelationshipTool} from '../../relationship-health.mjs';
 // 送给模型的工具说明集中在这里：追踪工具（TOOL_DEFINITIONS），以及原生工具调用时附加的
 // 检查清单、备装、起始着衣三个提交工具与它们的使用说明。
 // 这里只放「模型看到什么」；工具的执行逻辑在 tools.js，原生工具的转换与解析在 native_tools.js。
@@ -41,6 +42,7 @@ export function describeReproductiveInterventionTool(allowed = Object.keys(REPRO
 }
 
 export const TOOL_DEFINITIONS = Object.freeze([
+  bfRelationshipTool,
   {
     name: 'bsPassedTime',
     description: '推进当前聊天中所有已注册角色的时间（不是单一角色）。会处理月经阶段、受精着床、孕期推进、产兆前驱、第一至第三产程、产后恢复，以及最近性行为计时。'

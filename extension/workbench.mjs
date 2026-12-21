@@ -1,6 +1,6 @@
 // One registered identity drives all feature projections; no native state is overwritten by rendering.
 import {registeredEntries,registeredPairs,trackerChat,currentChatId} from './registry.mjs';
-export const WORK_PAGES=Object.freeze(['overview','characters','health','reproductive','cycle','history','skills','family','rules','backup','compat']);
+export const WORK_PAGES=Object.freeze(['overview','characters','health','relationship','reproductive','cycle','history','skills','family','rules','backup','compat']);
 export const list=v=>Array.isArray(v)?v:[];
 export const scalar=v=>typeof v==='string'||typeof v==='number'&&Number.isFinite(v)||typeof v==='boolean'?v:null;
 const fields=(obj,keys)=>Object.fromEntries(keys.map(k=>[k,scalar(obj?.[k])]).filter(([,v])=>v!==null&&v!==''));
